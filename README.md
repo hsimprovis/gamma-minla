@@ -1,0 +1,34 @@
+# Minimum Linear Arrangement on Γ-oriented graphs
+
+For a directed graph, a feasible arrangement numbers the vertices so that every arc points forward. Its cost is the sum of the lengths of **all** arcs, including transitive arcs. A graph is Γ-oriented when its out-neighborhoods are nested by inclusion.
+
+**The research manuscript proves that the decision problem is NP-complete on three-partite Γ-oriented graphs.** The reduction from Independent Set produces instances of height exactly three. On bipartite Γ-oriented graphs the problem has a polynomial-time algorithm. H. E. Sargsyan posed the question for the unrestricted Γ class in 2013. [Rafayelyan’s bipartite result](https://mpcs.sci.am/index.php/mpcs/article/view/356) · [Sargsyan’s 2013 paper, p. 96](https://csit.am/2013/proceedings/DMCA15.pdf#page=3) · [Sargsyan’s recursive proof](https://doi.org/10.46991/PYSUA.2014.48.1.048)
+
+## Reading and reproducing the results
+
+| Directory | Contents |
+| --- | --- |
+| [papers](papers/) | Research manuscript, proof notes, corrected 2012 audit and a literature map with links to the authors’ results. |
+| [lean/three-partite](lean/three-partite/) | Independent Set reduction, graph-class proof, correctness in both directions, polynomial bounds and certificate verification. The main equivalence is `Gamma.Reduction.correct`. |
+| [lean/audit-2012](lean/audit-2012/) | Formal audit of the earlier bipartite reduction. Start with `Audit.lean` for the explicit arc-list equivalence and the counterexample to the printed sign. |
+| [examples](examples/) | Exact compressed reductions for the three-vertex chain, three-edge path and four-cycle, with multiplicities, thresholds and witnesses. |
+| [media](media/) | Graph drawings, animated walkthroughs and interactive illustrations. |
+
+Both Lean projects use **Lean 4.24.0** and the standard library. From a clone of this repository, with Lean and Lake installed, run each command from the repository root.
+
+```sh
+(cd lean/three-partite && lake build)
+(cd lean/audit-2012 && lake build)
+```
+
+On Windows, enter each of the two project directories in turn and run `lake build`. Each project has its own `lean-toolchain` file.
+
+## Worked example
+
+For the three-edge path on vertices 0, 1, 2 and 3, the small orientation **0 → 1 ← 2 → 3** has nested out-neighborhoods ∅ ⊂ {1} ⊂ {1, 3}. The actual complexity reduction encodes an Independent Set instance using sources, middle vertices and sinks. At target size two it gives **24 middle-vertex types** for that path and **25** for the four-cycle. The examples store the repeated vertices by type so the exact instances can be inspected on an ordinary computer. The set {0, 2} is a witness for both inputs. [Exact instances](examples/Gamma-path-cycle-instances.json)
+
+## What Lean verifies
+
+The three-partite project checks the decision equivalence, the target graph properties, the verifier and polynomial bounds in its stated cost model. The NP-completeness conclusion uses the classical NP-completeness of Independent Set. The manuscript is supplied as a research manuscript.
+
+The 2012 paper addresses the larger family of transitively oriented bipartite graphs. Its printed condition (2) reverses the sign of the arc length. The independent audit uses the positive length and one arc from each edge predecessor to each endpoint. It proves both directions with the published threshold and gives concrete counterexamples to two printed shift counts. [Sargsyan and Markosyan (2012)](https://doi.org/10.46991/PYSUA.2012.46.2.050)

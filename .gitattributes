@@ -1,0 +1,9 @@
+* text=auto
+*.lean text eol=lf
+*.typ text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.pdf binary
+*.png binary
+*.mp4 binary
+*.zip binary
