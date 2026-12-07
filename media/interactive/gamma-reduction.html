@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>From the three-vertex path to a Γ-oriented graph</title><style>*{box-sizing:border-box} :root{--foreground:#182f40;--background:#fff;--muted-foreground:#526873;--border:#c5d0d0;--viz-series-1:#11756c;--viz-series-2:#a74c28;--font-size-base:16px} body{margin:0;background:#f6f7f2;color:var(--foreground);font:16px/1.48 system-ui,sans-serif} main{max-width:57rem;margin:1rem auto;background:white;padding:clamp(.8rem,3vw,2.2rem);border:1px solid var(--border);border-radius:12px} h1{font:600 clamp(1.5rem,4vw,2.25rem)/1.16 Georgia,serif;margin:.2em 0 .8em} h3,h4{margin:.2em 0} .viz-row,.viz-controls{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin:.4rem 0} .form-label{display:grid;gap:.25rem} select,button{font:inherit;border:1px solid #8ea4a6;border-radius:.35rem;background:#fff;color:var(--foreground);padding:.35em .65em} button{cursor:pointer} button:disabled{opacity:.5;cursor:default}.btn-primary{background:#17665a;color:#fff} .text-muted,.text-small{color:var(--muted-foreground)}.text-small{font-size:.93rem} table{border-collapse:collapse;width:100%}th,td{padding:.25em .5em;border-bottom:1px solid var(--border);text-align:center} svg{max-width:100%} [hidden]{display:none!important}</style></head><body><main>
+<h1>From the three-vertex path to a Γ-oriented graph</h1>
+<!-- graphic-start -->
+<div id="gamma-path-tour">
+  <div class="viz-row"><span class="text-muted" data-step></span><h3 data-title></h3></div>
+  <svg class="field" role="img" aria-label="Animated example of the reduction from the three-vertex path to directed MinLA and back"></svg>
+  <div class="text-muted" aria-live="polite" data-detail></div>
+  <label class="form-label" data-choice hidden>Core pattern
+    <select class="form-select" data-pattern aria-label="Choose a core pattern">
+      <option>000</option><option>001</option><option>010</option><option>011</option>
+      <option>100</option><option selected>101</option><option>110</option><option>111</option>
+    </select>
+  </label>
+  <div class="viz-row controls">
+    <button class="btn btn-primary" type="button" data-play>Play</button>
+    <button class="btn btn-secondary" type="button" data-back>Previous</button>
+    <button class="btn btn-secondary" type="button" data-forward>Next</button>
+  </div>
+</div>
+<style>
+#gamma-path-tour {display:grid;gap:calc(var(--font-size-base,14px)*.7);color:var(--foreground,#243746);font-family:inherit}
+#gamma-path-tour .field {display:block;width:100%;overflow:visible}
+#gamma-path-tour .field text {font-family:inherit;fill:var(--foreground,#243746);dominant-baseline:central}
+#gamma-path-tour [data-detail] {min-height:2.5em;max-width:72ch}
+#gamma-path-tour [data-step] {white-space:nowrap}
+#gamma-path-tour [data-choice][hidden] {display:none}
+#gamma-path-tour .controls {padding-top:.25em}
+</style>
+<script>
+(() => {
+ const root=document.getElementById('gamma-path-tour'),field=root.querySelector('.field');
+ const fg='var(--foreground,#253948)', bg='var(--background,#fff)', muted='var(--muted-foreground,#5e7280)', ink='var(--viz-series-1,#087c78)', warm='var(--viz-series-2,#b45a28)';
+ const ns='http://www.w3.org/2000/svg', titles=['Find two nonadjacent vertices','Replace each vertex with four locations','Add one point per edge','Make each point a middle vertex','Place the middle groups on a line','Measure an arc in the order','Compare 256 valid Γ arrangements','Read the independent set back'];
+ const descriptions=[
+ 'The input path has edges 0–1 and 1–2. The target is an independent set of size two.',
+ 'Each location represents many copies. A and B take the same side in a minimum-energy labeling. C and D take the opposite side.',
+ 'Each diamond compares the endpoint choices. Together with the local points, these comparisons penalize selecting adjacent vertices.',
+ 'Highlighted group A₀ follows the first 7 sources and precedes the first 511,999 sinks. Every source also points to every sink.',
+ 'For a left group, insert its copies just after the last required source. For a right group, insert them just before the highest-index sink they precede.',
+ 'In the best tested order for 000, the first A₀ sits next to S₇. In the best tested order for 101, that arc is much longer. The total includes every arc.',
+ 'For each of 8 core patterns, test 32 auxiliary labelings. A direct sum of arc lengths finds a valid order within the bound for pattern 101.',
+ 'In the passing order, A and B sit on the right for vertices 0 and 2. These vertices share no input edge, so they give the required set.'
+ ];
+ titles.splice(3,0,'Build the three-layer Γ graph');
+ descriptions.splice(3,0,'Each mark groups vertices with identical neighbors. The full graph has 17 ordinary middle types and one special type Z. Trace the highlighted arrows for A₀.');
+ const duration=[4,6,6,7,8,8,8,9,6], starts=[0];
+ duration.forEach(d=>starts.push(starts[starts.length-1]+d));
+ const end=starts.at(-1), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let time=0,playing=false,last=0,stage=-1,raf=0;
+ const key=n=>root.querySelector('[data-'+n+']');
+ const clip=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)), ease=n=>{n=clip(n);return n*n*(3-2*n)}, mix=(a,b,t)=>a+(b-a)*t;
+ function el(name,attrs,parent=field){const e=document.createElementNS(ns,name);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));parent.appendChild(e);return e}
+ function line(x1,y1,x2,y2,col=muted,w=1.5,dash=''){el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w,'stroke-dasharray':dash})}
+ function txt(x,y,s,opt={}){const e=el('text',{x,y,'text-anchor':opt.align||'middle','font-size':opt.font||14,'font-weight':opt.strong?500:400});if(opt.tone)e.style.fill=opt.tone;e.textContent=s;return e}
+ function dot(x,y,lab,opt={}){const rad=opt.rad||16,col=opt.col||ink;el('circle',{cx:x,cy:y,r:rad,fill:opt.solid?col:bg,stroke:col,'stroke-width':opt.solid?1:2});if(lab!==null){let e=txt(x,y+.4,lab,{font:opt.font||14});if(opt.solid)e.style.fill=bg}}
+ function diamond(x,y,col=warm){el('polygon',{points:[[x,y-7],[x+7,y],[x,y+7],[x-7,y]].map(p=>p.join(',')).join(' '),fill:col})}
+ function arrow(x1,y1,x2,y2,col=muted,frac=1){const xx=mix(x1,x2,frac),yy=mix(y1,y2,frac),a=Math.atan2(y2-y1,x2-x1);line(x1,y1,xx,yy,col,1.7);if(frac>.03)el('polygon',{points:[[xx,yy],[xx-7*Math.cos(a-.44),yy-7*Math.sin(a-.44)],[xx-7*Math.cos(a+.44),yy-7*Math.sin(a+.44)]].map(p=>p.join(',')).join(' '),fill:col})}
+ function labelBox(x,y,w,h,t,col=ink){el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:5,fill:bg,stroke:col,'stroke-width':1.5});txt(x,y,t,{font:13})}
+ function render(){
+   const W=Math.max(305,Math.round(root.getBoundingClientRect().width)),small=W<490,H=small?320:300;
+   const previous=stage;stage=Math.min(8,starts.findIndex((v,i)=>i>0&&time<v)-1);if(stage<0)stage=8;
+   const scene=stage===3?8:stage>3?stage-1:stage;
+   const p=clip((time-starts[stage])/duration[stage]),m=reduced?1:ease(p*2.4);
+   if(previous!==stage){key('step').textContent=(stage+1)+' / 9';key('title').textContent=titles[stage];key('detail').textContent=descriptions[stage]}
+   const bits=key('pattern').value, chosen=[0,1,2].filter(i=>bits[i]==='1'), passes=bits==='101';
+   key('choice').hidden=scene!==6&&scene!==7;
+   if(scene===6||scene===7){
+     const independent=!(bits[0]==='1'&&bits[1]==='1'||bits[1]==='1'&&bits[2]==='1');
+     const why=independent?'The candidate has fewer than two vertices.':'The candidate contains both endpoints of an edge.';
+     key('detail').textContent=passes?descriptions[stage]:('Pattern '+bits+' exceeds the bound. '+why);
+   }
+   field.setAttribute('viewBox','0 0 '+W+' '+H);field.style.height=H+'px';field.replaceChildren();
+   const xs=[.16,.50,.84].map(v=>v*W),cen=i=>[xs[i],small?56+i*71:54+i*72];
+   const rr=small?10.5:13,ox=small?23:39,oy=small?27:33,midH=139;
+   const vv=['B','D','A','C'],dx=[-ox,-ox*.3,ox*.3,ox],dy=[0,-oy,oy, -oy*.35];
+   if(scene===0||scene===7){
+     const y=142,sel=scene===7,off=small?30:60;
+     for(let i=0;i<2;i++)line(xs[i],y,xs[i+1],y,muted,2);
+     xs.forEach((x,i)=>{
+       if(sel&&bits[i]==='1'){const yy=mix(y-off,y,m);dot(x,yy,i,{solid:true,rad:23});txt(x,y+48,'selected',{tone:ink})}
+       else dot(x,y,i,{rad:23,col:sel?muted:ink});
+     });
+     if(sel){xs.forEach((x,i)=>{const r=bits[i]==='1';txt(x,51,r?'A, B   R':'A, B   L',{tone:r?ink:muted});arrow(x,70,x,108,r?ink:muted,m)})}
+     else txt(W/2,48,'Independent Set   ·   target k = 2',{font:small?14:17});
+     txt(W/2,H-39,sel?((passes?'Recovered set   ':'Candidate   ')+'{'+chosen.join(', ')+'}'):'Input graph   G',{font:18,strong:true});
+   } else if(scene===1||scene===2){
+     const centers=xs.map((_,i)=>cen(i)),u=scene===1?m:1;
+     const corners=centers.map(([x,y])=>vv.map((_,k)=>[x+dx[k]*u,mix(midH,y,u)+dy[k]*u]));
+     if(scene===2){
+       for(let i=0;i<2;i++){
+         const x=mix(xs[i],xs[i+1],m),y=mix(cen(i)[1],cen(i)[1]+oy*.48,m);
+         [[i,2],[i+1,0],[i+1,1]].forEach(([g,k])=>line(x,y,...corners[g][k],warm,1,'4 3'));
+         diamond(x,y);txt(x+12,y-20,'e'+i+(i+1),{font:12,tone:warm});
+       }
+     }
+     corners.forEach((pts,i)=>{
+       for(const [a,b] of [[1,0],[0,3],[3,2]])line(...pts[a],...pts[b],ink,1.5);
+       pts.forEach(([x,y],k)=>dot(x,y,u>.15?vv[k]:String(i),{rad:rr,font:12}));
+       txt(xs[i],cen(i)[1]+oy+39,'vertex '+i,{font:14});
+     });
+     txt(W/2,H-20,scene===1?'Core locations   ·   offsets enlarged':'Diamonds = edge points   ·   3 local points omitted',{font:small?11:13,tone:muted});
+   } else if(scene===8){
+     const unit=256000,A=1280002,types=[];
+     for(let i=0;i<3;i++)for(const [dx,dy] of [[2,6],[4,10],[6,2],[8,8],[5,0]])
+        types.push([i*unit+dx+1,A-1-((3-i)*unit+dy)]);
+     for(const [i,j] of [[0,1],[1,2]])types.push([j*unit+6,A-1-((3-i)*unit+4)]);
+     types.push([A,A]);
+     const slices=k=>[...new Set(types.map(pt=>pt[k]))].sort((a,b)=>a-b);
+     const src=slices(0),snk=slices(1),xx=(i,count)=>W*(.12+.79*i/(count-1));
+     const sy=60,my=146,ty=231,bgline='color-mix(in srgb, '+muted+' 24%, transparent)';
+     for(let pass=0;pass<2;pass++)types.forEach(([q,j],i)=>{
+       if((i===2)!==Boolean(pass))return;
+       const x=xx(i,types.length);
+       src.forEach((upper,k)=>{if(upper<=q){const a=xx(k,src.length);line(a,sy,mix(a,x,pass?m:1),mix(sy,my,pass?m:1),pass?ink:bgline,pass?1.7:1)}});
+       snk.forEach((upper,k)=>{if(upper<=j){const a=xx(k,snk.length);line(x,my,mix(x,a,pass?m:1),mix(my,ty,pass?m:1),pass?ink:bgline,pass?1.7:1)}});
+     });
+     src.forEach((_,i)=>dot(xx(i,src.length),sy,null,{rad:small?3:4,col:muted}));
+     snk.forEach((_,i)=>dot(xx(i,snk.length),ty,null,{rad:small?3:4,col:muted}));
+     types.forEach((_,i)=>dot(xx(i,types.length),my,null,{rad:i===2?6:small?3:4,col:i===2?ink:muted,solid:i===2}));
+     txt(xx(2,types.length),my-18,'A₀',{tone:ink,strong:true});txt(xx(17,types.length),my-18,'Z');
+     txt(W*.52,24,'Sources ↓',{font:14});txt(W*.52,ty+23,'↓ Sinks',{font:14});
+     txt(W*.52,H-18,'Every source group also points directly to every sink group.',{font:small?10.9:13,tone:muted});
+   } else if(scene===3){
+     const x=[.16*W,.50*W,.84*W],y=[64,102,140,207];
+     txt(x[0],22,'Sources');txt(x[1],22,'Middles');txt(x[2],22,'Sinks');
+     const yr=[73,119,196];const q=small?31:46;
+     arrow(x[0]+q,yr[0],x[1]-23,118,ink,m);
+     arrow(x[1]+23,118,x[2]-q,yr[0],ink,m);
+     arrow(x[0]+q,yr[2],x[1]-20,214,muted);arrow(x[1]+20,214,x[2]-q,yr[2],muted);
+     labelBox(x[0],yr[0],2*q,29,'S₁ … S₇');labelBox(x[2],yr[0],2*q,29,'T prefix');
+     labelBox(x[0],yr[2],2*q,29,'All S',muted);labelBox(x[2],yr[2],2*q,29,'All T',muted);
+     dot(x[1],118,'A₀',{rad:21,solid:true});dot(x[1],214,'Z',{col:muted});
+     txt(x[0],96,'7 sources',{font:12});txt(x[2],96,'511,999 sinks',{font:small?11:12});
+     txt(W/2,266,'All S → all T     ·     A = 1,280,002 per outer layer',{font:small?11:14});
+   } else if(scene===4){
+     const lef=.12*W,rig=.88*W,cy=156;
+     arrow(lef,cy,rig+12,cy,muted);
+     const anchors=[[.17,'S₁'],[.31,'S₇'],[.50,'Z'],[.72,'Tⱼ'],[.89,'T₁']];
+     anchors.forEach(([a,lab])=>dot(W*a,cy,lab,{rad:small?13:16,font:12,col:muted}));
+     txt(W*.25,cy+47,'sources ↑');txt(W*.80,cy+47,'sinks ↓');
+     const t=reduced?1:ease((p-.30)*2.2),lx=.39*W,rx=.635*W;
+     dot(mix(lx,rx,t),mix(86,cy,t),'A₀',{solid:true,rad:small?16:19});
+     txt(W/2,32,'A₀ can go left or right',{font:17});
+     txt(W/2,H-36,'Here j = 511,999. The passing order places A₀ on the right.',{font:small?10.9:14});
+   } else if(scene===5){
+     const a=W*.12,b=W*.28,c=W*.86,py=[84,199];
+     for(let z=0;z<2;z++){
+       const y=py[z],far=z?mix(b,c,m):b;
+       txt(a,y-37,z?'Order 101':'Order 000',{align:'start',font:14});
+       line(a,y,far,y,ink,2);
+       dot(a,y,'S₇',{rad:17});dot(far,y,'A₀',{rad:17,solid:true});
+       txt(W*.53,y+31,z?'≈ 5.74 × 10⁶² positions':'1 position',{font:16});
+       if(z&&m>.85)txt((a+c)/2,y-15,'⋯',{font:17});
+     }
+     txt(W/2,H-25,'One source → one copy of A₀    ·    distances compressed',{font:small?11:13,tone:muted});
+   } else {
+     const patterns=['000','001','010','011','100','101','110','111'];
+     const idx=reduced?7:Math.min(7,Math.floor(p*10));
+     const centers=[.16,.39,.62,.85].map(a=>a*W);
+     txt(W/2,31,'Exact arc-length sums   ·   target k = 2',{font:small?13:17});
+     patterns.forEach((bits,i)=>{const x=centers[i%4],y=i<4?94:184,on=i<=idx;labelBox(x,y,small?58:87,34,bits,on?(i===5?ink:muted):'var(--border,#ccd7d9)');if(on)txt(x,y+32,i===5?'within bound':'over bound',{font:small?11:13,tone:i===5?ink:muted})});
+     txt(W/2,H-29,'A bit is 1 when A and B of that vertex go right.',{font:small?12:14});
+   }
+   key('back').disabled=stage===0;key('forward').disabled=stage===8;
+ }
+ function stop(){playing=false;cancelAnimationFrame(raf);key('play').textContent=time>=end?'Replay':'Play'}
+ function seek(t){time=clip(t,0,end);render()}
+ function tick(now){if(!playing)return;time=Math.min(end,time+(now-last)/1000);last=now;render();if(time>=end){stop()}else raf=requestAnimationFrame(tick)}
+ key('play').onclick=()=>{if(playing){stop();return}if(time>=end)seek(0);playing=true;key('play').textContent='Pause';last=performance.now();raf=requestAnimationFrame(tick)};
+ function step(delta){stop();const next=clip(stage+delta,0,8);seek(starts[next]+duration[next]*.94)}
+ key('back').onclick=()=>step(-1);key('forward').onclick=()=>step(1);
+ new ResizeObserver(render).observe(root);
+ key('pattern').onchange=()=>{stop();seek(starts[8]+5)};
+ render();
+ window.addEventListener('gamma-film-frame',e=>{stop();seek(e.detail)});
+})();
+</script>
+
+<!-- graphic-end -->
+</main></body></html>

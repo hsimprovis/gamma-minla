@@ -1,0 +1,109 @@
+Independent GPT review of the height-three reduction
+
+This is the review of the earlier proof draft. The job counts and page references below refer to that draft. The current Lean projects and their build instructions are in the repository's lean directory. This review was conducted by a GPT agent independently of the drafting agent.
+
+Independent referee report
+Directed minimum linear arrangement at height three
+
+Verdict
+
+I found no gap in either direction of the reduction. The proof establishes
+NP-completeness for explicit loopless Γ-oriented graphs of height at most
+three with the stated forward-arc cost. The hard instances have height
+exactly three and every source points to every sink. The construction uses
+an unbounded number of sources. I found one minor ambiguity on page 5.
+
+Independent Set to points
+
+I recomputed the interactions among the four core locations by testing
+strict coordinate order.
+The three interacting pairs form the path D–B–C–A. A monochromatic path
+edge costs at least 2M². A proper coloring of all cores costs less than this
+even after including all auxiliary pairs. In the model omitting auxiliary
+pairs, a fixed proper coloring costs M(3−r_i) per optimized local point.
+For an edge i<j of span d,
+the interior cost in the rounded calculation is 3ML times binom(d,2).
+The cheaper endpoint contribution is MdL r_i(1+r_j). The choice of h_i
+cancels the term linear in r_i from these endpoints. Each omitted auxiliary
+pair costs at most U, and each rounded edge-to-core cost differs by at
+most 10 per interacting copy. The resulting total error is strictly below
+ML/4. An independent set of size k therefore gives a labeling below b.
+Conversely, deleting an endpoint of any selected edge improves the rounded
+objective by at least ML/2. If all independent sets have size at most k−1,
+the true optimum is strictly above b. This also handles equality in the
+decision test. The threshold is a nonnegative integer for 0≤k≤n.
+
+Points to arrangements
+
+Counting each arc once and each interior vertex separately gives the stated
+baseline C. For an earlier/later pair of middles, the shared predecessor and
+successor prefixes contribute their two minimum sizes. For each free middle,
+every individual Z contributes at least one extra, whichever comes first.
+These K extras cover its entire incident labeling cost, bounded by (m−1)a.
+An interaction between two free vertices only makes this allowance more
+generous. For a locked mixed pair, intersecting the two source prefixes and
+the two sink prefixes gives exactly the shared contribution. Equal source
+indices or equal sink indices can add excess in an arbitrary order. The
+canonical order removes this excess using its specified tie breaks.
+
+Thus every feasible order supplies labels with cost at most length minus
+C. For every labeling the canonical order has length at most C+E+5ma²,
+with the last term covering triples involving exactly one ordinary middle
+and two boundary vertices. With all other labels fixed the objective is
+affine in the number of left copies at any one location. An optimum can
+therefore be made uniform successively at all locations. Replication scales
+the optimum by D², including when copies can split. Precisely D²−5ma²=D,
+so the upper construction meets the threshold for a yes-instance and the
+lower bound rules out every order for an original energy of b+1 or larger.
+
+Minor wording
+
+Page 5 says “all pair bounds are attained.” This refers to the shared
+contribution plus the prescribed labeling energy. For example a left pair
+of types (1,2),(2,1) contributes 3 in canonical order. Its shared lower
+bound is 2 and its energy is 1. The displayed sandwich uses the correct sum.
+
+Formal and computational checks
+
+I built Complete, Membership and RuntimeWords from copied .lean sources in
+a clean directory with Lean 4.24.0. All 43 jobs succeeded. The kernel
+reported only propext, Classical.choice and Quot.sound for Reduction.correct,
+MemberRAM.verifier_correct and MemberRAM.polynomial_steps. Reduction.correct
+proves the decision equivalence for n>0 and k≤n under the strict-upper-
+triangle input convention. Reduction.reduction_family separately proves
+nesting, looplessness and the height bound. Every Z lies on a three-vertex
+path. The paper's Γ definition and forward-arc objective agree with
+Sargsyan's definitions on page 48. https://doi.org/10.46991/PYSUA.2014.48.1.048
+
+An independent Python program tested the following finite families.
+
+  • All 11 labeled simple graphs on one through three vertices, all 40
+    admissible thresholds, and 887,840 full uniform-group colorings of
+    their point instances, including improper cores.
+  • All 292 multisets of up to four ordinary middles at a=2,3 and up to
+    three at a=4, excluding the empty multiset. For each of the 2,316
+    labelings, dynamic programming covers every compatible topological
+    order up to permutation of identical special middles, allowing either
+    label for free middles. Removing the actual ordinary one-middle triples
+    gave minimum C+E every time. Direct arc-length evaluation of the
+    prescribed canonical order attained equality and respected the slack.
+  • All individual labels of replicated points in 576 small amplification
+    cases with D=2,3. Across 263,436 assignments, permitting split copies
+    always gave the predicted D² scaling of the minimum.
+
+Complexity and scope
+
+The construction emits an explicit matrix on O(n^57) vertices. Its Lean
+operation bound has degree 114 in n under the specified word charges. The
+relation to a bit-machine model is a separate mathematical step. In the
+explicit source encoding n is bounded by the input length. The counters,
+coordinates, multiplicities, memory addresses and all arithmetic results
+have polynomial magnitude. For instance the pair baseline is at most
+2a times the number of middle pairs. Hence the construction uses words
+of O(log(n+2)) bits. Ordinary binary arithmetic and simulation of accesses
+to polynomially many words preserve polynomial time. On a general target
+instance, the input length also includes the binary threshold. Reading and
+comparing it is polynomial in that length, and a negative threshold can be
+rejected immediately. The external ingredients are the standard hardness
+of Independent Set and this bit-model argument. This review covers the
+height-three reduction. The separate two-source example was outside scope.

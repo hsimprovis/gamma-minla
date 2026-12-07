@@ -1,0 +1,227 @@
+1
+00:00:00,250 --> 00:00:03,095
+Start with a path on three vertices.
+
+2
+00:00:03,095 --> 00:00:07,566
+Zero is adjacent to one, and one is adjacent
+to two.
+
+3
+00:00:07,566 --> 00:00:12,850
+Our question is whether we can select two
+vertices that share no edge.
+
+4
+00:00:13,850 --> 00:00:16,754
+Replace each input vertex with four groups.
+
+5
+00:00:16,754 --> 00:00:20,488
+Read their names as A, B, C, and D.
+
+6
+00:00:20,488 --> 00:00:27,127
+A low-cost solution gives A and B the same
+label, and C and D the opposite
+
+7
+00:00:27,127 --> 00:00:27,541
+label.
+
+8
+00:00:27,541 --> 00:00:33,350
+This is how a single yes or no choice
+survives inside the larger graph.
+
+9
+00:00:34,350 --> 00:00:39,681
+The two original edges become two extra
+points, shown as diamonds.
+
+10
+00:00:39,681 --> 00:00:43,073
+Each diamond compares choices at its
+endpoints.
+
+11
+00:00:43,073 --> 00:00:48,404
+Together with three local points, the
+construction rewards selecting a vertex
+
+12
+00:00:48,404 --> 00:00:53,250
+and charges a larger penalty for selecting
+two adjacent vertices.
+
+13
+00:00:54,250 --> 00:00:57,087
+Here is the resulting directed graph.
+
+14
+00:00:57,087 --> 00:01:00,397
+Read the arrows from top to bottom.
+
+15
+00:01:00,397 --> 00:01:05,599
+Seventeen groups of ordinary middle vertices
+sit between sources and sinks.
+
+16
+00:01:05,599 --> 00:01:08,436
+Z is the special eighteenth group.
+
+17
+00:01:08,436 --> 00:01:12,219
+All sources also point directly to all
+sinks.
+
+18
+00:01:12,219 --> 00:01:17,421
+We draw identical vertices together because
+the exact construction has about
+
+19
+00:01:17,421 --> 00:01:22,150
+five point seven times ten to the sixty-
+second power vertices.
+
+20
+00:01:23,150 --> 00:01:25,965
+Zoom in on group A zero.
+
+21
+00:01:25,965 --> 00:01:30,188
+It receives arrows from precisely the first
+seven sources.
+
+22
+00:01:30,188 --> 00:01:36,288
+It sends arrows to precisely the first five
+hundred and eleven thousand, nine
+
+23
+00:01:36,288 --> 00:01:38,165
+hundred and ninety-nine sinks.
+
+24
+00:01:38,165 --> 00:01:41,450
+Every middle group uses prefixes like these.
+
+25
+00:01:41,450 --> 00:01:47,081
+Their nesting, and the nesting of the source
+neighborhoods, gives the Gamma
+
+26
+00:01:47,081 --> 00:01:47,550
+property.
+
+27
+00:01:48,550 --> 00:01:54,200
+To build a candidate order, put the sources
+in increasing order and the sinks
+
+28
+00:01:54,200 --> 00:01:55,411
+in decreasing order.
+
+29
+00:01:55,411 --> 00:01:59,043
+The special group Z sits between the two
+layers.
+
+30
+00:01:59,043 --> 00:02:03,079
+A left middle goes just after its last
+required source.
+
+31
+00:02:03,079 --> 00:02:08,325
+A right middle goes just before its first
+required sink in this order.
+
+32
+00:02:08,325 --> 00:02:11,150
+Watch A zero move to the right.
+
+33
+00:02:12,150 --> 00:02:14,529
+How do we score an order?
+
+34
+00:02:14,529 --> 00:02:20,081
+For each arrow, subtract the position of its
+tail from the position of its
+
+35
+00:02:20,081 --> 00:02:20,478
+head.
+
+36
+00:02:20,478 --> 00:02:26,029
+For the arrow shown here, the distance is
+one position in order zero zero
+
+37
+00:02:26,029 --> 00:02:26,426
+zero.
+
+38
+00:02:26,426 --> 00:02:31,978
+In order one zero one that same arrow
+stretches across most of the graph.
+
+39
+00:02:31,978 --> 00:02:35,150
+The decision uses the sum over all arrows.
+
+40
+00:02:36,150 --> 00:02:41,961
+For this example we tested eight ways to
+label the three cores, and thirty-two
+
+41
+00:02:41,961 --> 00:02:46,527
+ways to label the five auxiliary groups for
+each core pattern.
+
+42
+00:02:46,527 --> 00:02:50,678
+We computed every candidate total exactly
+using the copy counts.
+
+43
+00:02:50,678 --> 00:02:54,829
+One zero one produces an order within the
+required bound.
+
+44
+00:02:54,829 --> 00:02:58,150
+One such order is enough to answer yes.
+
+45
+00:02:59,150 --> 00:03:02,367
+Read the labels back into the original path.
+
+46
+00:03:02,367 --> 00:03:09,203
+A and B were on the right for vertices zero
+and two, and on the left for
+
+47
+00:03:09,203 --> 00:03:10,007
+vertex one.
+
+48
+00:03:10,007 --> 00:03:11,616
+Select zero and two.
+
+49
+00:03:11,616 --> 00:03:14,029
+There is no edge between them.
+
+50
+00:03:14,029 --> 00:03:18,050
+We have recovered two independent vertices
+from the Gamma arrangement.

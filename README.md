@@ -1,10 +1,14 @@
 # Minimum Linear Arrangement on Γ-oriented graphs
 
+This is the first publication candidate from members of the **Improvis Olympic Center (IOC)** on the classical Minimum Linear Arrangement (MinLA) problem. [Read the research manuscript](papers/Three-partite-Gamma-MinLA.pdf)
+
 For a directed graph, a feasible arrangement numbers the vertices so that every arc points forward. Its cost is the sum of the lengths of **all** arcs, including transitive arcs. A graph is Γ-oriented when its out-neighborhoods are nested by inclusion.
 
 **The research manuscript proves that the decision problem is NP-complete on three-partite Γ-oriented graphs.** The reduction from Independent Set produces instances of height exactly three. On bipartite Γ-oriented graphs the problem has a polynomial-time algorithm. H. E. Sargsyan posed the question for the unrestricted Γ class in 2013. [Rafayelyan’s bipartite result](https://mpcs.sci.am/index.php/mpcs/article/view/356) · [Sargsyan’s 2013 paper, p. 96](https://csit.am/2013/proceedings/DMCA15.pdf#page=3) · [Sargsyan’s recursive proof](https://doi.org/10.46991/PYSUA.2014.48.1.048)
 
 ## Reading and reproducing the results
+
+The [graph-family map](papers/MinLA-graph-family-map.pdf) and [27-second animation](media/Gamma-MinLA-family-map.mp4) show where the complexity changes. The [illustrated examples](papers/MinLA-2012-annotated-excerpts.pdf) and [reduction walkthrough](media/Gamma-reduction-walkthrough.mp4) show how the middle vertices encode a path or cycle.
 
 | Directory | Contents |
 | --- | --- |
@@ -29,6 +33,10 @@ For the three-edge path on vertices 0, 1, 2 and 3, the small orientation **0 →
 
 ## What Lean verifies
 
-The three-partite project checks the decision equivalence, the target graph properties, the verifier and polynomial bounds in its stated cost model. The NP-completeness conclusion uses the classical NP-completeness of Independent Set. The manuscript is supplied as a research manuscript.
+The three-partite project checks the decision equivalence, the target graph properties, the verifier and polynomial bounds in its stated cost model. The NP-completeness conclusion uses the classical NP-completeness of Independent Set. An independent GPT agent examined both directions of the reduction and recorded its checks and one wording ambiguity in an earlier draft. [Read the GPT review](papers/Independent-GPT-review.txt)
 
 The 2012 paper addresses the larger family of transitively oriented bipartite graphs. Its printed condition (2) reverses the sign of the arc length. The independent audit uses the positive length and one arc from each edge predecessor to each endpoint. It proves both directions with the published threshold and gives concrete counterexamples to two printed shift counts. [Sargsyan and Markosyan (2012)](https://doi.org/10.46991/PYSUA.2012.46.2.050)
+
+## About the Improvis Olympic Center
+
+The Improvis Olympic Center opened in 2020 in Gyumri, Armenia. It offers free advanced courses in mathematics, programming and physics. Former Olympiad medalists are among the instructors who prepare students for national and international competitions. [IOC website](https://ioc.am/) · [Student and coach achievements](https://ioc.am/achievements)

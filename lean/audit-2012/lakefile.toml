@@ -1,0 +1,11 @@
+name = "minla2012audit"
+version = "1.0.0"
+defaultTargets = ["MinLAAudit"]
+
+[[lean_lib]]
+name = "MinLAAudit"
+roots = [
+  "Audit", "Certificate", "Decision", "Density", "Forward", "ForwardBlocks",
+  "Literal", "Main", "Orders", "Pitfalls", "Reverse", "ReverseCount",
+  "ReversePack", "Shared", "Structure", "Transport",
+]

@@ -1,0 +1,52 @@
+"""After lake build, ask Lean for the axioms of every public named theorem."""
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+src = Path(__file__).resolve().parents[1]
+queries = []
+for path in sorted(src.glob('*.lean')):
+    ns = []
+    source = path.read_text(encoding='utf-8-sig')
+    forbidden = r"\b(?:sorry|admit|native_decide|sorryAx|unsafe|axiom)\b|debug\.skipKernelTC"
+    assert not re.search(forbidden, source), f"Unexpected declaration or proof escape in {path.name}"
+    for line in source.splitlines():
+        if line.startswith('namespace '):
+            ns.append(line.split()[1])
+        elif line.startswith('end '):
+            assert ns.pop() == line.split()[1]
+        match = re.match(r"^(?:@\[.*?\]\s+)?theorem\s+(\S+)", line)
+        if match:
+            queries.append('.'.join(ns + [match[1]]))
+    assert not ns
+assert 'Gamma.twoSourceConjecture_false' in queries
+assert 'Gamma.Reduction.Size.polynomial_bound' in queries
+assert 'Gamma.Reduction.correct' in queries
+assert 'Gamma.Reduction.arrangement_bounds' in queries
+assert 'Gamma.Reduction.point_equivalence' in queries
+assert 'Gamma.MemberRAM.verifier_correct' in queries
+assert 'Gamma.MemberRAM.polynomial_steps' in queries
+assert 'Gamma.Reduction.Runtime.reduction_operations' in queries
+assert 'Gamma.Reduction.Runtime.threshold_value' in queries
+assert len(queries) == len(set(queries))
+
+with tempfile.TemporaryDirectory(dir=src) as folder:
+    path = Path(folder) / 'Audit.lean'
+    path.write_text('import Research\n' + ''.join(
+        f'#print axioms {q}\n' for q in queries), encoding='utf-8')
+    p = subprocess.run(['lake', 'env', 'lean', str(path)], cwd=src,
+                       capture_output=True, text=True, encoding='utf-8')
+    if p.returncode:
+        raise SystemExit(p.stdout + p.stderr)
+results = re.findall(r"^'(.+?)' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",
+                     p.stdout, flags=re.MULTILINE)
+actual = sorted(x for x, _ in results)
+assert actual == sorted(queries), ("Missing", set(queries) - set(actual),
+                                   "Unexpected", set(actual) - set(queries))
+axioms = {w.strip() for _,ws in results for w in ws.split(',') if w.strip()}
+if axioms - {'propext', 'Classical.choice', 'Quot.sound'}:
+    raise SystemExit(f'Unexpected axioms: {axioms}')
+print(f'Checked dependencies of {len(results)} public named theorems.')
+print('Axioms used across these theorems: ' + ', '.join(sorted(axioms)))
+print("Gamma.Reduction.correct: " + dict(results)['Gamma.Reduction.correct'])

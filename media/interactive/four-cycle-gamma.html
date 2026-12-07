@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The four-cycle and its Γ-oriented reduction</title><style>*{box-sizing:border-box} :root{--foreground:#182f40;--background:#fff;--muted-foreground:#526873;--border:#c5d0d0;--viz-series-1:#11756c;--viz-series-2:#a74c28;--font-size-base:16px} body{margin:0;background:#f6f7f2;color:var(--foreground);font:16px/1.48 system-ui,sans-serif} main{max-width:57rem;margin:1rem auto;background:white;padding:clamp(.8rem,3vw,2.2rem);border:1px solid var(--border);border-radius:12px} h1{font:600 clamp(1.5rem,4vw,2.25rem)/1.16 Georgia,serif;margin:.2em 0 .8em} h3,h4{margin:.2em 0} .viz-row,.viz-controls{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin:.4rem 0} .form-label{display:grid;gap:.25rem} select,button{font:inherit;border:1px solid #8ea4a6;border-radius:.35rem;background:#fff;color:var(--foreground);padding:.35em .65em} button{cursor:pointer} button:disabled{opacity:.5;cursor:default}.btn-primary{background:#17665a;color:#fff} .text-muted,.text-small{color:var(--muted-foreground)}.text-small{font-size:.93rem} table{border-collapse:collapse;width:100%}th,td{padding:.25em .5em;border-bottom:1px solid var(--border);text-align:center} svg{max-width:100%} [hidden]{display:none!important}</style></head><body><main>
+<h1>The four-cycle and its Γ-oriented reduction</h1>
+<!-- graphic-start -->
+<div id="c4-gamma">
+ <div class="viz-controls"><label class="form-label">View
+   <select class="form-select" data-view>
+    <option value="edge">Follow an input edge</option><option value="all">The full grouped graph</option>
+    <option value="square">An undirected cycle in the output</option>
+   </select></label>
+   <label class="form-label" data-edge-label>Input edge
+    <select class="form-select" data-edge>
+     <option value="01">0 — 1</option><option value="12">1 — 2</option>
+     <option value="23">2 — 3</option><option value="03" selected>3 — 0</option>
+    </select>
+   </label>
+ </div>
+ <svg class="diagram" role="img" aria-label="The four-cycle as an Independent Set input and its three-layer Gamma-oriented output"></svg>
+ <div data-note class="text-muted" aria-live="polite"></div>
+</div>
+<style>
+ #c4-gamma{display:grid;gap:calc(.65 * var(--font-size-base,14px))}
+ #c4-gamma .diagram{width:100%;display:block}
+ #c4-gamma [hidden]{display:none}
+ #c4-gamma .diagram text{font-family:inherit;dominant-baseline:middle}
+</style>
+<script>
+(()=>{
+ const root=document.getElementById('c4-gamma'),s=root.querySelector('.diagram');
+ const ui=n=>root.querySelector('[data-'+n+']');
+ const fg='var(--foreground,#1d3342)',paper='var(--background,#fff)',muted='var(--muted-foreground,#5c6d78)',mark='var(--viz-series-1,#00796f)';
+ const faint='color-mix(in srgb,'+muted+' 24%,transparent)';
+ const ns='http://www.w3.org/2000/svg', A=3750002,L=625000;
+ const sub=t=>String(t).replace(/[0-9]/g,d=>'₀₁₂₃₄₅₆₇₈₉'[+d]), pretty=n=>n.toLocaleString('en-US');
+ const types=[];
+ for(let i=0;i<4;i++)for(let [name,dx,dy] of [['B',2,6],['D',4,10],['A',6,2],['C',8,8],['local',5,0]])
+   types.push({name:name+sub(i),q:i*L+dx+1,j:A-1-(4-i)*L-dy});
+ for(let e of ['01','03','12','23']){let [i,j]=[...e].map(Number);types.push({name:'E'+sub(e),edge:e,q:j*L+6,j:A-1-(4-i)*L-4})}
+ types.push({name:'Z',q:A,j:A});
+ function el(name,at){const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(at))n.setAttribute(k,v);s.append(n);return n}
+ function txt(x,y,str,o={}){const a=el('text',{x,y,fill:o.col||fg,'text-anchor':o.align||'middle','font-size':o.size||14,'font-weight':o.bold?500:400});a.textContent=str;return a}
+ function line(x,y,u,v,col=muted,w=1.4){return el('line',{x1:x,y1:y,x2:u,y2:v,stroke:col,'stroke-width':w})}
+ function arr(x,y,u,v,col=muted,w=1.4,r=0){
+   const h=Math.hypot(u-x,v-y);if(h<2*r+1)return;
+   const a=(u-x)/h,b=(v-y)/h;x+=r*a;y+=r*b;u-=r*a;v-=r*b;
+   line(x,y,u,v,col,w);el('polygon',{points:[[u,v],[u-7*a+3*b,v-7*b-3*a],[u-7*a-3*b,v-7*b+3*a]].map(v=>v.join(',')).join(' '),fill:col})
+ }
+ function dot(x,y,label,r=16,col=fg,filled=false){
+   el('circle',{cx:x,cy:y,r,fill:filled?col:paper,stroke:col,'stroke-width':1.7});
+   if(label)txt(x,y,label,{col:filled?paper:fg,size:r>12?14:11});
+ }
+ function box(x,y,w,lab,col=muted){
+   el('rect',{x:x-w/2,y:y-16,width:w,height:32,rx:6,fill:paper,stroke:col,'stroke-width':1.3});
+   txt(x,y,lab,{size:14});
+ }
+ function square(cx,cy,d,output,selected){
+   let v=[[cx-d,cy-d],[cx+d,cy-d],[cx+d,cy+d],[cx-d,cy+d]];
+   const es=[[0,1],[1,2],[2,3],[3,0]],labels=output?['S₁','T₁','S₂','T₂']:['0','1','2','3'];
+   es.forEach(([i,j])=>{
+     if(output){let a=i%2===0?i:j,b=a===i?j:i;arr(...v[a],...v[b],mark,1.9,18)}
+     else{const k=[i,j].sort().join(''),on=k===selected;line(...v[i],...v[j],on?mark:muted,on?3.5:1.4)}
+   });v.forEach(([x,y],i)=>dot(x,y,labels[i],18,output&&i%2?mark:fg,output&&i%2===1));
+ }
+ function render(){
+   const W=Math.max(296,Math.floor(root.getBoundingClientRect().width)), narrow=W<555;
+   const view=ui('view').value,e=ui('edge').value,B=types.find(v=>v.edge===e),all=view==='all',outCycle=view==='square';
+   ui('edge-label').hidden=outCycle;
+   const H=all?320:narrow?455:277;s.setAttribute('viewBox','0 0 '+W+' '+H);s.style.height=H+'px';s.replaceChildren();
+   if(all){
+     let qs=[...new Set(types.map(t=>t.q))].sort((a,b)=>a-b),js=[...new Set(types.map(t=>t.j))].sort((a,b)=>a-b);
+     const xx=(i,n)=>24+(W-48)*i/(n-1),sy=64,my=154,ty=244, at=types.indexOf(B);
+     [false,true].forEach(focus=>types.forEach((t,i)=>{if((i===at)!==focus)return;
+       const x=xx(i,25);
+       qs.forEach((q,k)=>{if(q<=t.q)line(xx(k,qs.length),sy,x,my,focus?mark:faint,focus?1.6:1)});
+       js.forEach((j,k)=>{if(j<=t.j)line(x,my,xx(k,js.length),ty,focus?mark:faint,focus?1.6:1)});
+     }));
+     qs.forEach((_,i)=>dot(xx(i,qs.length),sy,'',narrow?2.5:4,muted));
+     js.forEach((_,i)=>dot(xx(i,js.length),ty,'',narrow?2.5:4,muted));
+     types.forEach((t,i)=>{const x=xx(i,25);dot(x,my,'',t===B?6:narrow?2.6:4,t===B?mark:muted,t===B);if(t===B||t.name==='Z')txt(x,my-18,t.name,{col:t===B?mark:fg,size:12})});
+     txt(W/2,24,'Sources  ·  '+pretty(A),{bold:true});
+     txt(W/2,99,'↓',{col:muted});txt(W/2,199,'↓',{col:muted});
+     txt(W/2,276,'Sinks  ·  '+pretty(A),{bold:true});
+     txt(W/2,306,'Every source also points directly to every sink.',{col:muted,size:narrow?12:14});
+     ui('note').textContent='Each middle mark is one of 25 types. The outer marks group consecutive vertices that have identical neighbors. Highlighted: '+B.name+'.';
+   } else {
+     const cx=narrow?W/2:W*.215, cy=narrow?105:132,dist=narrow?39:50;
+     txt(cx,narrow?19:27,'Input   C₄',{bold:true,size:17});square(cx,cy,dist,false,outCycle?'':e);
+     const ox=narrow?W/2:W*.70,oy=narrow?226:26;
+     if(outCycle){
+       txt(ox,oy,'Four vertices inside the output',{size:narrow?15:16,bold:true});
+       square(ox,oy+104,narrow?42:52,true,'');
+       txt(ox,oy+189,'S₁ → T₁ ← S₂ → T₂ ← S₁',{size:narrow?14:16});
+       ui('note').textContent='Following the square around would require leaving a sink against an arrow.';
+     }else{
+       txt(ox,oy,'Output   ·   one middle type',{bold:true,size:16});
+       const py=[oy+43,oy+109,oy+175],bw=narrow?175:Math.min(W*.39,202);
+       box(ox,py[0],bw,'Sources 1–'+pretty(B.q));dot(ox,py[1],B.name,20,mark,true);box(ox,py[2],bw,'Sinks 1–'+pretty(B.j));
+       arr(ox,py[0]+17,ox,py[1]-21,mark,2);arr(ox,py[1]+21,ox,py[2]-18,mark,2);
+       if(!narrow)arr(W*.38,cy,W*.49,cy,muted,1.5);
+       else arr(ox,171,ox,201,muted,1.5);
+       ui('note').textContent='The edge '+e[0]+'–'+e[1]+' is represented by copies of '+B.name+'. Every copy has the displayed incoming sources and outgoing sinks.';
+     }
+   }
+ }
+ for(const n of ['view','edge'])ui(n).onchange=render;
+ new ResizeObserver(render).observe(root);render();
+})();
+</script>
+
+<!-- graphic-end -->
+</main></body></html>
