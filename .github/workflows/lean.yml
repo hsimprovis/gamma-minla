@@ -12,11 +12,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         project: [three-partite, audit-2012]
     name: Build ${{ matrix.project }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: leanprover/lean-action@v1
         with:
           lake-package-directory: lean/${{ matrix.project }}
