@@ -4,29 +4,32 @@ import SmallSize
 
 namespace Gamma.Reduction.Small.Geo
 open Gamma.Reduction.Geo
-open Gadgets
+open Gadgets (Corner color count pairCost comparable magnitude)
+open Balanced
 
 def cores (n : Nat) := (List.range n).flatMap cs
 
+private theorem slide (a b : List Tag) (c : List Tag) :
+    (a ++ (b ++ c)).Perm (b ++ (a ++ c)) := by
+  simpa only [List.append_assoc] using (List.perm_append_comm (l₁:=a) (l₂:=b)).append_right c
+
 private theorem separate (is : List Nat) :
-    (is.flatMap batch).Perm (is.flatMap cs ++ is.map Tag.localP) := by
+    (is.flatMap batch).Perm (is.flatMap cs ++ (is.map Tag.localP ++ is.map Tag.bonus)) := by
   induction is with
   | nil => rfl
   | cons i s ih =>
-    have mid : (Tag.localP i :: (s.flatMap cs ++ s.map Tag.localP)).Perm
-        (s.flatMap cs ++ Tag.localP i :: s.map Tag.localP) := by
-      have h : ([Tag.localP i] ++ s.flatMap cs).Perm (s.flatMap cs ++ [Tag.localP i]) :=
-        List.perm_append_comm
-      simpa only [List.append_assoc,List.cons_append,List.nil_append] using h.append_right (s.map Tag.localP)
-    simp only [List.flatMap_cons,batch,List.append_assoc,List.map_cons,List.cons_append,List.nil_append]
-    exact ((ih.cons _).trans mid).append_left _
+    simp only [List.flatMap_cons,batch,List.append_assoc,List.map_cons]
+    apply List.Perm.append_left
+    refine ((ih.append_left _).trans (slide _ _ _)).trans ?_
+    apply List.Perm.append_left
+    exact (slide [.bonus i] (s.map Tag.localP) (s.map Tag.bonus)).cons _
 
 theorem orderedInput (n : Nat) (E : Edges) : (input n E).Perm (cores n ++ auxs n E) := by
   simpa only [input,cores,auxs,List.append_assoc] using (separate (List.range n)).append_right (E.map Tag.edge)
 
 def boxAt (n i : Nat) (a : Tag) :=
-  (i*Small.L n ≤ x n a ∧ x n a ≤ i*Small.L n+10) ∧
-  ((n-i)*Small.L n ≤ y n a ∧ y n a ≤ (n-i)*Small.L n+10)
+  (i*Small.L n ≤ x n a ∧ x n a ≤ i*Small.L n+30) ∧
+  ((n-i)*Small.L n ≤ y n a ∧ y n a ≤ (n-i)*Small.L n+30)
 
 theorem coreBox (n i : Nat) (a : Tag) (h : a ∈ cs i) : boxAt n i a := by
   simp [cs] at h
@@ -34,10 +37,12 @@ theorem coreBox (n i : Nat) (a : Tag) (h : a ∈ cs i) : boxAt n i a := by
 
 theorem localBox (n i : Nat) : boxAt n i (.localP i) := by simp [boxAt,x,y]
 
+theorem bonusBox (n i : Nat) : boxAt n i (.bonus i) := by simp [boxAt,x,y]
+
 theorem distant (n i j : Nat) (hi : i<n) (hj : j<n) (h : i ≠ j)
     (E : Edges) (r : Tag → Bool) (a b : Tag) (ha : boxAt n i a) (hb : boxAt n j b) :
     costPair n E r a b = 0 := by
-  have hstep (u v : Nat) (hh : u<v) : u*Small.L n+10 < v*Small.L n := by
+  have hstep (u v : Nat) (hh : u<v) : u*Small.L n+30 < v*Small.L n := by
     have hm := Nat.mul_le_mul_right (Small.L n) (show u+1 ≤ v by omega)
     rw [Nat.add_mul,Nat.one_mul] at hm
     have := spacing n
@@ -81,25 +86,24 @@ theorem internalCosts (n : Nat) (E : Edges) (r : Tag → Bool) :
   · intro i hi j hj hn a ha b hb
     exact distant n i j (List.mem_range.mp hi) (List.mem_range.mp hj) hn E r a b (coreBox _ _ _ ha) (coreBox _ _ _ hb)
 
-theorem localWithin (n i : Nat) (E : Edges) (r : Tag → Bool) (a : Corner) :
-    costPair n E r (.localP i) (.core i a) =
-      (Small.h n E i : Int) * (Small.M n E : Int) *
-      (count a * pairCost (5-xoff a) (0-yoff a) (r (.localP i)) (r (.core i a))) := by
-  have hx : ((x n (.localP i) : Int) - x n (.core i a)) = 5-xoff a := by
-    simp [x,(cornerCast a).1]; omega
-  have hy : ((y n (.localP i) : Int) - y n (.core i a)) = 0-yoff a := by
-    simp [y,(cornerCast a).2.1]; omega
-  simp only [costPair,hx,hy,mass,Int.natCast_mul,(cornerCast a).2.2]
-  ac_rfl
-
 def Proper (n : Nat) (f : Tag → Bool) (r : Nat → Bool) :=
   ∀ i, i < n → ∀ a, f (.core i a) = color (r i) a
 
-theorem localCore (n i : Nat) (hi : i<n) (E : Edges) (f : Tag → Bool) (r : Nat → Bool)
-    (good : Proper n f r) : ss (cores n) (costPair n E f (.localP i)) =
-    (Small.h n E i : Int) * (Small.M n E : Int) * Gadgets.probe 5 0 (r i) (f (.localP i)) := by
+private theorem probeCore (n i : Nat) (hi : i<n) (E : Edges) (f : Tag → Bool) (r : Nat → Bool)
+    (good : Proper n f r) (t : Tag) (ht : boxAt n i t) (v : Nat)
+    (hx : x n t = i*Small.L n+25) (hy : y n t = (n-i)*Small.L n+v) :
+    ss (cores n) (costPair n E f t) =
+      (mass n E t : Int) * (Small.M n E : Int) * Balanced.probe 25 v (r i) (f t) := by
+  have withinSite (a : Corner) : costPair n E f t (.core i a) =
+      (mass n E t : Int) * (Small.M n E : Int) * term 25 v (r i) (f t) a := by
+    have ex : ((x n t : Int) - x n (.core i a)) = 25-xoff a := by
+      rw [hx]; simp [x,(cornerCast a).1]; omega
+    have ey : ((y n t : Int) - y n (.core i a)) = (v:Int)-yoff a := by
+      rw [hy]; simp [y,(cornerCast a).2.1]; omega
+    simp only [costPair,ex,ey,mass,Int.natCast_mul,(cornerCast a).2.2,good i hi,term]
+    ac_rfl
   rw [cores,ss_flat]
-  let p := (Small.h n E i : Int)*(Small.M n E : Int)*Gadgets.probe 5 0 (r i) (f (.localP i))
+  let p := (mass n E t : Int)*(Small.M n E : Int)*Balanced.probe 25 v (r i) (f t)
   have one (s : List Nat) (hs : s.Nodup) :
       ss s (fun j => if j=i then p else 0) = if i ∈ s then p else 0 := by
     induction s with
@@ -113,13 +117,23 @@ theorem localCore (n i : Nat) (hi : i<n) (E : Edges) (f : Tag → Bool) (r : Nat
       apply ss_ext; intro j hj
       by_cases he : j=i
       · subst j
-        simp only [cs,ss_cons,ss_nil,localWithin,good i hi,p,Gadgets.probe,term,Int.mul_add,ite_true]
+        simp only [cs,ss_cons,ss_nil,withinSite,p,Balanced.probe,Int.mul_add,ite_true]
         omega
       · rw [if_neg he]
-        have hz (a : Tag) (ha : a ∈ cs j) : costPair n E f (.localP i) a = 0 :=
-          distant _ _ _ hi (List.mem_range.mp hj) (Ne.symm he) _ _ _ _ (localBox _ _) (coreBox _ _ _ ha)
+        have hz (a : Tag) (ha : a ∈ cs j) : costPair n E f t a = 0 :=
+          distant _ _ _ hi (List.mem_range.mp hj) (Ne.symm he) _ _ _ _ ht (coreBox _ _ _ ha)
         simpa using ss_ext (cs j) hz
     _ = p := by rw [one _ List.nodup_range,if_pos (List.mem_range.mpr hi)]
+
+theorem localCore (n i : Nat) (hi : i<n) (E : Edges) (f : Tag → Bool) (r : Nat → Bool)
+    (good : Proper n f r) : ss (cores n) (costPair n E f (.localP i)) =
+    (Small.h n E i : Int) * (Small.M n E : Int) * Balanced.probe 25 0 (r i) (f (.localP i)) :=
+  probeCore n i hi E f r good _ (localBox n i) 0 rfl rfl
+
+theorem bonusCore (n i : Nat) (hi : i<n) (E : Edges) (f : Tag → Bool) (r : Nat → Bool)
+    (good : Proper n f r) : ss (cores n) (costPair n E f (.bonus i)) =
+    (Small.bonus n E i : Int) * (Small.M n E : Int) * Balanced.probe 25 2 (r i) (f (.bonus i)) :=
+  probeCore n i hi E f r good _ (bonusBox n i) 2 rfl rfl
 
 def auxEnergy (n : Nat) (E : Edges) (f : Tag → Bool) := pairSum (costPair n E f) (auxs n E)
 def auxBill (n : Nat) (E : Edges) (f : Tag → Bool) (t : Tag) := ss (cores n) (costPair n E f t)
@@ -147,44 +161,84 @@ theorem boundedPair (g : Graph n) (f : Tag → Bool) (a b : Tag)
   unfold pairCost magnitude
   cases f a <;> simp <;> split <;> (try split) <;> omega
 
+private def locals (n : Nat) := (List.range n).map Tag.localP ++ (List.range n).map Tag.bonus
+
+private theorem localSite (n : Nat) (t : Tag) (ht : t ∈ locals n) :
+    ∃ i, i<n ∧ boxAt n i t ∧ x n t = i*Small.L n+25 := by
+  rcases List.mem_append.mp ht with h|h
+  · obtain ⟨i,hi,rfl⟩ := List.mem_map.mp h
+    exact ⟨i,List.mem_range.mp hi,localBox n i,rfl⟩
+  · obtain ⟨i,hi,rfl⟩ := List.mem_map.mp h
+    exact ⟨i,List.mem_range.mp hi,bonusBox n i,rfl⟩
+
+private theorem localZero (n : Nat) (E : Edges) (f : Tag → Bool) (a b : Tag)
+    (ha : a ∈ locals n) (hb : b ∈ locals n) : costPair n E f a b = 0 := by
+  obtain ⟨i,hi,ha,hx⟩ := localSite n a ha
+  obtain ⟨j,hj,hb,hy⟩ := localSite n b hb
+  by_cases h : i=j
+  · subst j
+    simp [costPair,pairCost,comparable,hx,hy]
+  · exact distant n i j hi hj h E f a b ha hb
+
 theorem aux_limits (g : Graph n) (f : Tag → Bool) : 0 ≤ auxEnergy n (pairs g) f ∧
-    auxEnergy n (pairs g) f ≤ (Small.U n : Int)*(Small.P n (pairs g))^2 := by
+    auxEnergy n (pairs g) f ≤ (Small.U n : Int)*(Small.P n (pairs g))*(pairs g).length := by
   let E := pairs g
   let w := costPair n E f
   let m := fun a => (mass n E a : Int)
   let u := (Small.U n : Int)
-  have sum (s : List Tag) (hs : ∀ a ∈ s, a ∈ input n E) :
-      pairSum w s ≤ u*(ss s m)^2 := by
-    induction s with
-    | nil => simp [pairSum]
-    | cons a s ih =>
-      have hs' := fun t ht => hs t (List.mem_cons_of_mem _ ht)
-      have ih := ih hs'
-      have hh : ss s (w a) ≤ ss s (fun b => (u*m a)*m b) := by
-        apply ss_mono; intro b hb
-        have := boundedPair g f a b (hs _ (by simp)) (hs' _ hb)
-        change w a b ≤ m a * m b * u at this
-        simpa only [Int.mul_left_comm,Int.mul_comm,Int.mul_assoc] using this
-      rw [ss_mul] at hh
-      have nn := Int.mul_nonneg (Int.natCast_nonneg (Small.U n)) (Int.natCast_nonneg (mass n E a))
-      have n₂ := ss_nonneg s (fun z _ => Int.natCast_nonneg (mass n E z))
-      have n₁ := Int.mul_nonneg nn (Int.natCast_nonneg (mass n E a))
-      have n₃ := Int.mul_nonneg nn n₂
-      change 0 ≤ u*m a*m a at n₁
-      change 0 ≤ u*m a*ss s m at n₃
-      rw [pairSum,ss_cons]
-      grind
   have natSum (s : List Nat) (h : Nat → Nat) : ss s (fun a => (h a : Int)) = ((s.map h).sum : Nat) := by
     induction s <;> simp_all
   have totalMass : ss (auxs n E) m = (Small.P n E : Int) := by
     unfold auxs
-    rw [ss_app,ss_map,ss_map]
-    change ss _ (fun i => ((Small.h n E i : Nat) : Int)) + ss E (fun _ => (1:Int)) = _
-    simp [natSum,Small.P,Small.H]
-  exact ⟨ps_nonneg _ (costNN _ _ _),by
-    have h := sum (auxs n E) (auxMember n E)
-    rw [totalMass] at h
-    exact h⟩
+    rw [ss_app,ss_app,ss_map,ss_map,ss_map]
+    change ss _ (fun i => ((Small.h n E i : Nat) : Int)) +
+      ss _ (fun i => ((Small.bonus n E i : Nat) : Int)) + ss E (fun _ => (1:Int)) = _
+    simp [natSum,Small.P,Small.H,Small.G]
+  have zero (s : List Tag) (hs : ∀ a ∈ s, a ∈ locals n) : pairSum w s = 0 := by
+    induction s with
+    | nil => rfl
+    | cons a s ih =>
+      have sub := fun b hb => hs b (List.mem_cons_of_mem _ hb)
+      have hz : ss s (w a) = ss s (fun _ => 0) := ss_ext s
+        (fun b hb => localZero n E f a b (hs _ (by simp)) (sub _ hb))
+      simp [pairSum,hz,ih sub]
+  -- Put edges first. Each edge row costs at most U times the entire auxiliary mass.
+  have bound (s : Edges) (hs : ∀ a ∈ s, a ∈ E)
+      (hm : ss (s.map Tag.edge ++ locals n) m ≤ (Small.P n E : Int)) :
+      pairSum w (s.map Tag.edge ++ locals n) ≤ u * (Small.P n E : Int) * s.length := by
+    induction s with
+    | nil => simp [zero (locals n) (fun _ h => h)]
+    | cons a s ih =>
+      let ts := s.map Tag.edge ++ locals n
+      change m (.edge a) + ss ts m ≤ _ at hm
+      have hm' : ss ts m ≤ (Small.P n E : Int) := by
+        change (1:Int) + ss ts m ≤ _ at hm
+        omega
+      have sub := fun b hb => hs b (List.mem_cons_of_mem _ hb)
+      have ha : Tag.edge a ∈ auxs n E :=
+        List.mem_append_right _ (List.mem_map.mpr ⟨a,hs _ (by simp),rfl⟩)
+      have row : ss ts (w (.edge a)) ≤ u * (Small.P n E : Int) := by
+        calc
+          _ ≤ ss ts (fun b => u*m b) := by
+            apply ss_mono; intro b hb
+            have hb' : b ∈ auxs n E := by
+              rcases List.mem_append.mp hb with h|h
+              · obtain ⟨v,hv,rfl⟩ := List.mem_map.mp h
+                exact List.mem_append_right _ (List.mem_map.mpr ⟨v,sub v hv,rfl⟩)
+              · exact List.mem_append_left _ h
+            have h := boundedPair g f _ _ (auxMember _ _ _ ha) (auxMember _ _ _ hb')
+            change w (.edge a) b ≤ (1:Int)*m b*u at h
+            simpa only [Int.one_mul,Int.mul_comm] using h
+          _ ≤ _ := by rw [ss_mul]; exact Int.mul_le_mul_of_nonneg_left hm' (Int.natCast_nonneg _)
+      have ih' := ih sub hm'
+      change ss ts (w (.edge a)) + pairSum w ts ≤ _
+      rw [List.length_cons,Int.natCast_add,Int.natCast_one,Int.mul_add,Int.mul_one]
+      unfold ts at *
+      omega
+  refine ⟨ps_nonneg _ (costNN _ _ _),?_⟩
+  have perm : (auxs n E).Perm (E.map Tag.edge ++ locals n) := List.perm_append_comm
+  rw [auxEnergy,ps_perm perm _ (costSym _ _ _)]
+  exact bound E (fun _ h => h) (by rw [← ss_perm perm,totalMass]; exact Int.le_refl _)
 
 theorem coreNN (n : Nat) (E : Edges) (f : Tag → Bool) (i : Nat) : 0 ≤ coreBill n E f i := by
   have h := ps_nonneg (cs i) (costNN n E f)
@@ -193,77 +247,14 @@ theorem coreNN (n : Nat) (E : Edges) (f : Tag → Bool) (i : Nat) : 0 ≤ coreBi
   simp only [Int.mul_add]
   omega
 
-theorem belowBad (g : Graph n) (hn : 0<n) (k : Nat) : target n k (pairs g) < 2*(Small.M n (pairs g))^2 := by
-  let E := pairs g
-  let m := Small.M n E
-  let u := Small.U n
-  let l := Small.L n
-  let p := Small.P n E
-  let h := Small.H n E
-  let c := (E.map fun (i,j) => choose2 (j-i)).sum
-  have he : E.length ≤ p := Nat.le_add_left _ _
-  have hh : h ≤ p := Nat.le_add_right _ _
-  have hn₁ : n*l ≤ u := Nat.mul_le_mul_right _ (by omega : n ≤ n+2)
-  have hu : l ≤ u := by
-    have := Nat.mul_le_mul_right l (by omega : 1 ≤ n)
-    omega
-  have hl : 11 ≤ l := spacing n
-  have bound (e : Nat × Nat) (hmem : e ∈ E) : choose2 (e.2-e.1) ≤ n*n := by
-    have h := in_pairs g e.1 e.2 hmem
-    have hm := Nat.mul_le_mul (show e.2-e.1 ≤ n by omega) (show e.2-e.1-1 ≤ n by omega)
-    unfold choose2; omega
-  have sum (s : Edges) (hs : ∀ z ∈ s, z ∈ E) :
-      (s.map (fun (i,j) => choose2 (j-i))).sum ≤ n*n*s.length := by
-    induction s with
-    | nil => simp
-    | cons t s ih =>
-      have hb := bound t (hs _ (by simp))
-      have h' := ih (fun z hz => hs _ (by simp [hz]))
-      dsimp only at h' ⊢
-      simp [Nat.mul_add]; omega
-  have hc := sum E (fun _ h => h)
-  change c ≤ n*n*E.length at hc
-  have ec : l*c ≤ n*u*p := by
-    calc
-      _ ≤ l*(n*n*E.length) := Nat.mul_le_mul_left _ hc
-      _ = n*(n*l)*E.length := by ac_rfl
-      _ ≤ n*u*p := Nat.mul_le_mul (Nat.mul_le_mul_left _ hn₁) he
-  have pn : 1 ≤ p := by
-    have hh₁ : Small.half n * n ≤ h := by change _ ≤ Small.H n (pairs g); rw [Small.H_eq]; omega
-    have hg : 0 < Small.half n := by have := Small.L_half n; omega
-    have := Nat.mul_pos hg hn
-    omega
-  have nup : u*p ≤ n*u*p := Nat.mul_le_mul_right _ (by
-    have h := Nat.mul_le_mul_right u (by omega : 1 ≤ n)
-    omega)
-  have pu : 10*p ≤ n*u*p := Nat.le_trans (Nat.mul_le_mul_right _ (by omega)) nup
-  have lu : l ≤ n*u*p := by
-    have hx := Nat.mul_le_mul_left u pn
-    omega
-  have unw : 3*(h + l*c) + l ≤ 6*(n*u*p) := by omega
-  have hd := Nat.mul_le_mul_left m unw
-  have htop : target n k E ≤ 3*m*(h+l*c) + m*l := by
-    change 3*m*(h+l*c)+m*l/4-k*(m*l/2) ≤ _
-    omega
-  have step : target n k E ≤ 6*n*m*u*p := by
-    calc
-      _ ≤ _ := htop
-      _ = m*(3*(h+l*c)+l) := by grind
-      _ ≤ _ := hd
-      _ = _ := by ac_rfl
-  have dom := Small.core_dominance g
-  change 6*n*m*u*p + u*p^2 < 2*m^2 at dom
-  change target n k E < 2*m^2
-  omega
-
-theorem isProper (g : Graph n) (hn : 0<n) (k : Nat) (f : Tag → Bool)
+theorem isProper (g : Graph n) (_hn : 0<n) (k : Nat) (f : Tag → Bool)
     (ht : price n (pairs g) f ≤ (target n k (pairs g) : Int)) :
     Proper n f (fun i => f (.core i .B)) := by
   let E := pairs g
   let m := (Small.M n E : Int)
   have small : (target n k E : Int) < 2*m^2 := by
     unfold m E
-    have h := Int.ofNat_lt.mpr (belowBad g hn k)
+    have h := Int.ofNat_lt.mpr (Small.belowBad g k)
     simpa using h
   have hp := partition n E f
   have haux := (aux_limits g f).1

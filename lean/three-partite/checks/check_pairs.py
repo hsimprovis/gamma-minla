@@ -1,4 +1,4 @@
-"""Exhaust the proposed special-vertex pair bound on small prefix graphs."""
+"""Exhaust the special-vertex indicator bound on small prefix graphs."""
 from collections import Counter
 from itertools import permutations
 
@@ -67,7 +67,7 @@ def check(a):
                 cost = 0
                 if (q - Q) * (j - J) < 0 and gv[2] == gu[2]:
                     cost = abs(j - J) if gv[2] else abs(q - Q)
-                if min(pair, vz, uz) < 0 or cost > pair + a * (vz + uz):
+                if min(pair, vz, uz) < 0 or cost > pair + a * (min(1, vz) + min(1, uz)):
                     raise AssertionError((a, gv, gu, v, u, pair, vz, uz, cost))
                 total += frequency
                 if 0 < min(q, Q, j, J) and max(q, Q, j, J) < a:

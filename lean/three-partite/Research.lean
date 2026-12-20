@@ -10,5 +10,6 @@ import SchedulingResults
 import SmallSchedules
 import BinaryCodec
 import VerifiedReduction
+import SameOrder
 
 /-! Umbrella import for the project and its regression tests. -/

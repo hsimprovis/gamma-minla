@@ -5,8 +5,7 @@ import Parameters
 # Normalized coordinates for the direct height-three reduction
 
 A unit of mass in the auxiliary point model represents T actual vertices.
-The normalized core mass L^5 therefore gives T L^5 = L^7 actual vertices.
-The graph is generated directly at this scale, with a midpoint threshold.
+The two local blocks cancel the linear terms of the edge costs.
 -/
 namespace Gamma.Reduction.Small
 
@@ -19,17 +18,19 @@ private theorem map_val (n : Nat) :
   · intro i hi hj
     simp [Fin.cast]
 
--- Putting n on the right keeps the kernel from expanding large symbolic powers.
-def half (n : Nat) := 500 * (3+n)^3
-def L (n : Nat) := 1000 * (3+n)^3
-theorem L_eq (n : Nat) : L n = 1000*(n+3)^3 := by unfold L; rw [Nat.add_comm 3 n]
+def half (_n : Nat) := 16
+def L (_n : Nat) := 32
 def U (n : Nat) := (n+2) * L n
 def h (n : Nat) (E : Edges) (i : Nat) :=
   L n / 2 + L n * (E.map (fun (a,j) => if a = i then j-i else 0)).sum
 def H (n : Nat) (E : Edges) := ((List.range n).map (h n E)).sum
-def P (n : Nat) (E : Edges) := H n E + E.length
-def T (n : Nat) := (L n)^2
-def M (n : Nat) (_E : Edges) := (L n)^5
+def rebate (i : Nat) : Nat × Nat → Nat :=
+  fun (a,j) => if a=i then 4*(j-a-1)+13 else if j=i then 5 else if a<i ∧ i<j then 9 else 0
+def bonus (_n : Nat) (E : Edges) (i : Nat) := (E.map (rebate i)).sum
+def G (n : Nat) (E : Edges) := ((List.range n).map (bonus n E)).sum
+def P (n : Nat) (E : Edges) := H n E + G n E + E.length
+def T (n : Nat) := 262144*(1+n)^3
+def M (n : Nat) (E : Edges) := 4096*(1+n)^2*(1+n+E.length)^2
 
 theorem L_half (n : Nat) : L n = 2 * half n := by unfold L half; omega
 
@@ -49,16 +50,19 @@ theorem H_eq (g : Graph n) :
   rw [hc, copies_sum _ _ _ (nodup_vertices n), List.length_finRange, ← L_half]
   simp [frontWeight]
 
-def quarter (n : Nat) := 250 * (3+n)^3
+def quarter (_n : Nat) := 8
 
 theorem dividers (n : Nat) : L n = 4 * quarter n ∧ half n = 2 * quarter n := by
   unfold L half quarter
   omega
 
-def epsilon (n : Nat) (E : Edges) := 60*M n E*n*E.length + U n*(P n E)^2
+def epsilon (n : Nat) (E : Edges) := U n * P n E * E.length
+
+def price : Nat × Nat → Nat :=
+  fun (i,j) => 96*choose2 (j-i)+10*(j-i-1)+24
 
 def base (n : Nat) (E : Edges) :=
-  3*M n E*(H n E + L n*(E.map (fun (i,j) => choose2 (j-i))).sum)
+  M n E * (5*H n E + 2*G n E + (E.map price).sum)
 
 theorem threshold_nonnegative (g : Graph n) (k : Nat) (hk : k ≤ n) :
     k * (M n (pairs g) * L n / 2) ≤ base n (pairs g) := by
@@ -77,7 +81,7 @@ theorem threshold_nonnegative (g : Graph n) (k : Nat) (hk : k ≤ n) :
   calc
     _ = m * (half n * k) := by ac_rfl
     _ ≤ m * H n E := Nat.mul_le_mul_left m (Nat.le_trans (Nat.mul_le_mul_left _ hk) hh)
-    _ ≤ base n E := Nat.mul_le_mul (show m ≤ 3*m by omega) (Nat.le_add_right _ _)
+    _ ≤ base n E := Nat.mul_le_mul_left m (by omega)
 
 private theorem scale_total (D : Nat) (bs : List Block) :
     total (bs.map (fun p => {p with count := D*p.count})) = D * total bs := by
@@ -93,18 +97,18 @@ private theorem total_append (p q : List Block) : total (p ++ q) = total p + tot
 def node (n x y count : Nat) : Block := ⟨x+1, U n+1-y, count⟩
 def site (n : Nat) (E : Edges) (m : Nat) (i : Nat) : List Block :=
   let add := fun x y => node n (i*L n+x) ((n-i)*L n+y)
-  [add 2 6 m, add 4 10 (2*m), add 6 2 (2*m), add 8 8 m,
-   add 5 0 (h n E i)]
+  [add 2 7 m, add 4 11 (2*m), add 27 3 (2*m), add 30 9 m,
+   add 25 0 (h n E i), add 25 2 (bonus n E i)]
 def core (n : Nat) (E : Edges) := site n E (M n E)
 def probe (n : Nat) : Nat × Nat → Block :=
-  fun (i,j) => node n (j*L n+5) ((n-i)*L n+4) 1
+  fun (i,j) => node n (j*L n+16) ((n-i)*L n+5) 1
 
 private theorem core_size (n : Nat) (E : Edges) (m : Nat) (xs : List Nat) :
-    total (xs.flatMap (site n E m)) = xs.length * (6*m) + (xs.map (h n E)).sum := by
+    total (xs.flatMap (site n E m)) = xs.length * (6*m) + (xs.map (h n E)).sum + (xs.map (bonus n E)).sum := by
   induction xs with
   | nil => simp [total]
   | cons x xs ih =>
-    have ht : total (site n E m x) = 6*m + h n E x := by
+    have ht : total (site n E m x) = 6*m + h n E x + bonus n E x := by
       simp [total, site, node]
       omega
     simp only [List.flatMap_cons, total_append, ih, ht, List.length_cons, Nat.succ_mul,
@@ -125,23 +129,20 @@ def points (n : Nat) (E : Edges) :=
   (List.range n).flatMap (core n E) ++ E.map (probe n)
 
 def target (n k : Nat) (E : Edges) : Nat :=
-  let M := M n E
-  let L := L n
-  let C := 3*M*(H n E + L*(E.map (fun (i,j) => choose2 (j-i))).sum)
-  C + M*L/4 - k*(M*L/2)
+  base n E + M n E*L n/4 - k*(M n E*L n/2)
 
 
 theorem total_points (g : Graph n) :
     total (points n (pairs g)) = n * (6 * M n (pairs g)) + P n (pairs g) := by
   unfold points
   unfold core
-  rw [total_append, core_size, probe_size, List.length_range, Nat.add_assoc]
-  rfl
+  rw [total_append, core_size, probe_size, List.length_range]
+  simp [P,H,G,Nat.add_assoc]
 
 def transfer (A b t : Nat) (bs : List Block) : Instance :=
   let D := t
   let m := D * total bs
-  let K := m * A
+  let K := m * 512
   let allBlocks := ⟨A, A, K⟩ :: bs.map (fun p => {p with count := D * p.count})
   let arcs := A^2 + (allBlocks.map (fun c => (c.q + c.j) * c.count)).sum
   let C := arcs + (A^3 - A^2) + K * (2 * A^2 - A) + pairConstant allBlocks
@@ -149,11 +150,11 @@ def transfer (A b t : Nat) (bs : List Block) : Instance :=
 
 
 def reduction (g : Graph n) (k : Nat) : Instance :=
-  transfer (U n + 2) (target n k (pairs g)) (T n) (points n (pairs g))
+  transfer (2*(U n + 2)) (target n k (pairs g)) (T n) (points n (pairs g))
 
 theorem total_actual (A b t : Nat) (bs : List Block) :
-    total (transfer A b t bs).middles = t * total bs * A + t * total bs := by
-  change t * total bs * A + total (bs.map (fun p => {p with count := t*p.count})) = _
+    total (transfer A b t bs).middles = t * total bs * 512 + t * total bs := by
+  change t * total bs * 512 + total (bs.map (fun p => {p with count := t*p.count})) = _
   rw [scale_total]
 
 open Layout Transfer
@@ -169,9 +170,9 @@ private theorem ordinary_lookup {A : Nat} (bs : List Block) (i : Nat) (hi : i < 
       exact ih _ (by omega) (fun c hc => ho c (by simp [hc]))
 
 theorem classified_transfer {A b t : Nat} {bs : List Block} (h : ∀ v ∈ bs, ordinary A (point v)) :
-    classified (transfer A b t bs) (t*Reduction.total bs*A) := by
+    classified (transfer A b t bs) (t*Reduction.total bs*512) := by
   let d := t
-  let K := d*Reduction.total bs*A
+  let K := d*Reduction.total bs*512
   let tail := bs.map (fun p => {p with count := d*p.count})
   have he : Reduction.total (transfer A b t bs).middles = K+Reduction.total tail := rfl
   constructor

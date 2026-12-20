@@ -5,6 +5,8 @@ defaultTargets = ["Research"]
 [[lean_lib]]
 name = "Research"
 roots = [
+  "Balanced",
+  "BalancedEdge",
   "BinaryCodec",
   "BitPolynomial",
   "Bounds",
@@ -83,6 +85,7 @@ roots = [
   "RuntimeOutput",
   "RuntimeReduction",
   "RuntimeWords",
+  "SameOrder",
   "ScheduleBounds",
   "ScheduleOutput",
   "Scheduling",
@@ -93,6 +96,7 @@ roots = [
   "SmallDecision",
   "SmallEdge",
   "SmallEstimate",
+  "SmallFiber",
   "SmallLayout",
   "SmallModel",
   "SmallParts",

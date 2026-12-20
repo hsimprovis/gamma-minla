@@ -31,7 +31,8 @@ assert 'Gamma.MemberRAM.verifier_correct' in queries
 assert 'Gamma.MemberRAM.polynomial_steps' in queries
 assert 'Gamma.Reduction.Runtime.reduction_operations' in queries
 assert 'Gamma.Reduction.Runtime.threshold_value' in queries
-scheduled = ['Gamma.Margins.margins', 'Gamma.Transfer.cut_inequality', 'Gamma.Transfer.cut_sum', 'Gamma.Transfer.cut_average', 'Gamma.Transfer.exists_good_cut',
+scheduled = ['Gamma.Margins.margins', 'Gamma.Transfer.cut_inequality', 'Gamma.Transfer.cut_sum',
+             'Gamma.Transfer.exceptional_le_excess', 'Gamma.Transfer.every_cut', 'Gamma.Transfer.exists_good_cut',
              'Gamma.Dim.upper', 'Gamma.Dim.lower', 'Gamma.Dim.interval',
              'Gamma.Dim.completeEnds', 'Gamma.Dim.profile', 'Gamma.Dim.Profile.reverse',
              'Gamma.Schedule.weighted_correct', 'Gamma.Schedule.unweighted_correct',
@@ -40,13 +41,15 @@ scheduled = ['Gamma.Margins.margins', 'Gamma.Transfer.cut_inequality', 'Gamma.Tr
              'Gamma.Schedule.both', 'Gamma.Schedule.both_timed']
 scheduled += ['Gamma.Reduction.Layout.physical_lower_cut'] + [
     'Gamma.Reduction.Small.' + name for name in (
-        'core_dominance', 'gap', 'point_bounds', 'arrange', 'correct',
+        'belowBad', 'size_lower', 'size_sensitive', 'sparse_bound', 'fiber_bound', 'Geo.edgeExact', 'gap', 'point_bounds', 'arrange', 'correct',
         'polynomial_bound', 'reduction_family', 'midpoint_formula',
         'restricted', 'both', 'both_timed')]
 scheduled += [
     'Gamma.Dim.linearFamily_fold', 'Gamma.Dim.linearUpper',
     'Gamma.Schedule.compress_real', 'Gamma.Schedule.yes_iff_real',
     'Gamma.Reduction.Small.both_real',
+    'Gamma.Schedule.same_order_identity', 'Gamma.Schedule.same_order_real',
+    'Gamma.Reduction.Small.same_order',
     'Gamma.Reduction.Machine.steps_eval_iff',
     'Gamma.Reduction.Machine.wire_steps_eval_iff',
     'Gamma.Reduction.Machine.Model.run_eq',

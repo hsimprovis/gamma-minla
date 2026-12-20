@@ -7,19 +7,22 @@ The direct construction is in [SmallData.lean](SmallData.lean). The following th
 | Result | What Lean checks |
 |---|---|
 | correct | Independent Set is equivalent to a feasible arrangement under the exact computed length bound. Every comparable pair is an arc. |
-| midpoint_formula and core_mass | The threshold uses the midpoint with no additional correction. The physical core unit has multiplicity L⁷. |
-| reduction_family and polynomial_bound | Nested out-neighborhoods, height at most three and at most cSize (n+3)²⁶ vertices. |
+| midpoint_formula | The threshold uses the midpoint with no additional correction. The physical core unit has multiplicity TM. |
+| reduction_family and polynomial_bound | Nested out-neighborhoods, height at most three and at most cSize (1+n)¹⁰ vertices. |
+| size_sensitive, size_lower, sparse_bound | With s = n+1 and z = s + edge count, N is Θ(s⁶z²) for n ≥ 1. This gives O(n⁸) for linear edge count. |
 | both | The same Independent Set decision is equivalent to each of two scheduling decisions with a common bound. Unit durations use the original order and unit weights use its dual. |
 | both_timed | Both equivalences with nonnegative integer starts and arbitrary idle time. Both orders have height and dimension three, fractional dimension in [7/3, 8/3], an interval representation and all minima below all maxima. Job parameters are positive and at most 2N−1. The decision bound is at most 2N³. |
 | both_real | Both equivalences and the same bounds with arbitrary nonnegative real starts, including initial and intermediate idle time. |
 
 ## How the shorter proof fits together
 
-- [SmallModel](SmallModel.lean), [SmallParts](SmallParts.lean), [SmallEdge](SmallEdge.lean), [SmallEstimate](SmallEstimate.lean) and [SmallScore](SmallScore.lean) formalize the planar configurations, auxiliary error and cancellation. They specialize the geometric arguments to the new scales. [SmallDecision](SmallDecision.lean) preserves the full forward margin.
-- The normalized point unit is L⁵. The executable graph multiplies every point count by T = L² once. Each energy is then measured in T² units. The proof uses the zero-slack case of Copies.amplification for this exact change of units.
-- [Margins](Margins.lean) and [SmallSize](SmallSize.lean) prove the numerical inequalities, including the bound on the sum of both errors. [Cut](Cut.lean), [LayoutCut](LayoutCut.lean) and [SmallLayout](SmallLayout.lean) connect a cut through a special middle vertex to arbitrary feasible permutations. [SmallProfile](SmallProfile.lean) gives the structural restrictions on both precedence orders.
+- [Balanced](Balanced.lean), [BalancedEdge](BalancedEdge.lean), [SmallModel](SmallModel.lean), [SmallParts](SmallParts.lean), [SmallEdge](SmallEdge.lean), [SmallEstimate](SmallEstimate.lean) and [SmallScore](SmallScore.lean) formalize the planar configurations, auxiliary error and cancellation. They specialize the geometric arguments to the new scales. [SmallDecision](SmallDecision.lean) preserves the full forward margin.
+- The normalized core unit is M = 4096s²z². The executable graph multiplies every ordinary point count by T = 262144s³ once. Each energy is then measured in T² units. The proof uses the zero-slack case of Copies.amplification for this exact change of units.
+- [SmallFiber](SmallFiber.lean) and [SmallSize](SmallSize.lean) prove the numerical inequalities, including the bound on the sum of both errors. [Cut](Cut.lean), [LayoutCut](LayoutCut.lean) and [SmallLayout](SmallLayout.lean) show that cutting at any special middle vertex in any feasible permutation gives a labeling within the excess budget. At most 7TM ordinary vertices share any one coordinate. The proof charges missing interaction costs only to coordinate values within the excess at the cut. This allows 512 special vertices per ordinary vertex. [SmallProfile](SmallProfile.lean) gives the structural restrictions on both precedence orders.
 - [RealTime](RealTime.lean) defines real numbers by Dedekind cuts over the rationals. [RealSchedules](RealSchedules.lean) proves that packing a feasible permutation decreases or preserves each real completion time and the weighted objective.
 - [LinearCoins](LinearCoins.lean) proves the pairwise distribution by recursion on the seed length. [LinearUpper](LinearUpper.lean) labels all N jobs, although only the middle jobs use coins. Each order has a fractional realizer with at most 16(N+1) extensions counting repetitions. The certificate is separate from the reduction output.
+
+[SameOrder](SameOrder.lean) also proves the two objectives agree on each packed sequence of a common order when weights and processing times use opposite degree differences. This is a corollary. The binary output still supplies one shared numerical vector and the two dual orders.
 
 ## Binary running time
 
@@ -42,11 +45,12 @@ python checks/audit.py
 lake env lean checks/dependencies.lean
 lake env lean checks/machine.lean
 python checks/direct.py
+python checks/every_cut.py
 python checks/seven.py
 python checks/check_pairs.py
 ~~~
 
-The audit checks the dependencies on axioms of public named theorems, allowing only propext, Classical.choice and Quot.sound. The Lean dependency test traces the joint theorem through the cut, margins, real-time compression, linear realizer and machine proofs. It rejects dependence on the older decision and runtime proofs. The machine test checks bit carries, borrowing, input parsing, edge extraction and both schedules on a three-job example, including the transition just before halting. The direct test independently checks the mathematical construction for every labeled graph on one to four vertices and every valid target. The remaining tests check the seven-job obstruction and the special-vertex inequality.
+The audit checks the dependencies on axioms of public named theorems, allowing only propext, Classical.choice and Quot.sound. The Lean dependency test traces the joint theorem through the cut, margins, real-time compression, linear realizer and machine proofs. It rejects dependence on the older decision and runtime proofs. The machine test checks bit carries, borrowing, input parsing, edge extraction and both schedules on a three-job example, including the transition just before halting. The direct test independently checks the mathematical construction for every labeled graph on one to four vertices and every valid target. The every-cut test checks the strengthened converse on small orders. The remaining tests check the seven-job obstruction and the special-vertex inequality.
 
 ## Earlier construction and shared results
 

@@ -1,5 +1,6 @@
 import SmallDecision
 import SmallLayout
+import SmallFiber
 
 /-!
 # The direct reduction with a single midpoint threshold
@@ -12,7 +13,7 @@ namespace Gamma.Reduction.Small
 variable {n : Nat}
 
 theorem ordinary_points (g : Graph n) (b : Block) (hb : b ∈ points n (pairs g)) :
-    Transfer.ordinary (U n+2) (point b) := by
+    Transfer.ordinary (2*(U n+2)) (point b) := by
   rw [← Geo.actual] at hb
   obtain ⟨t,ht,rfl⟩ := List.mem_map.mp hb
   obtain ⟨hw,hh⟩ := Geo.coordinates g t ht
@@ -20,10 +21,7 @@ theorem ordinary_points (g : Graph n) (b : Block) (hb : b ∈ points n (pairs g)
   omega
 
 theorem polynomial_bound (g : Graph n) (k : Nat) :
-    (reduction g k).size ≤ cSize*(n+3)^26 := by
-  unfold reduction Instance.size
-  rw [total_actual]
-  exact size_bound g
+    (reduction g k).size ≤ cSize*(1+n)^10 := size_bound g k
 
 private theorem midpoint {v t err q b r : Nat} (hv : v + q ≤ b + err)
     (hg : t^2*err + r < t^2*q) : t^2*v + r < t^2*b := by
@@ -42,11 +40,19 @@ theorem correct (g : Graph n) (k : Nat) (hn : 0<n) (hk : k≤n) :
   let E := pairs g
   let bs := points n E
   let t := T n
-  let A := U n + 2
+  let A := 2*(U n + 2)
   let b := target n k E
-  have ht : 0<t := Nat.pow_pos (Nat.lt_of_lt_of_le (by decide : 0 < 11) (Geo.spacing n))
-  have hpos : 0<t*total bs*A := Nat.mul_pos (Nat.mul_pos ht (total_pos g hn)) (Nat.zero_lt_succ _)
-  obtain ⟨up,lo⟩ := arrange A b t bs (ordinary_points g) hpos
+  have ht := positiveT n
+  have hpos : 0<t*total bs*512 := Nat.mul_pos (Nat.mul_pos ht (total_pos g hn)) (by decide)
+  have pad : ∀ v ∈ bs, 2*v.q ≤ A ∧ 2*v.j ≤ A := by
+    intro v hv
+    change v ∈ points n (pairs g) at hv
+    rw [← Geo.actual] at hv
+    obtain ⟨u,hu,rfl⟩ := List.mem_map.mp hv
+    obtain ⟨hw,hh⟩ := Geo.coordinates g u hu
+    simp [A,Geo.blk,node]
+    omega
+  obtain ⟨up,lo⟩ := arrange A b t bs (ordinary_points g) hpos pad (capacity g hn) (fiber_bound g)
   obtain ⟨fwd,rev⟩ := point_bounds g k hn hk
   constructor
   · intro yes
@@ -64,16 +70,12 @@ theorem reduction_family (g : Graph n) (k : Nat) :
     IsGamma (reduction g k).graph ∧ HeightLE3 (reduction g k).graph :=
   ⟨gamma _, height _⟩
 
-/-- The actual core unit count is the paper's L^7. -/
-theorem core_mass (n : Nat) (E : Edges) : T n * M n E = (L n)^7 :=
-  (Nat.pow_add (L n) 2 5).symm
-
 /-- The emitted bound equals the full graph baseline plus the midpoint
 of the two adjacent independent-set scores, without a slack correction. -/
 theorem midpoint_formula (g : Graph n) (k : Nat) (hk : k ≤ n) :
     let E := pairs g
     let I := reduction g k
-    let K := T n * total (points n E) * (U n + 2)
+    let K := T n * total (points n E) * 512
     (I.threshold : Int) = (Layout.expandedBase I K : Int) +
       (T n : Int)^2 * ((base n E : Int) - (M n E : Int) * half n * k
         + (M n E : Int) * quarter n) := by

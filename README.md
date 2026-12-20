@@ -10,7 +10,24 @@ For a directed graph, a feasible arrangement numbers the vertices so that every 
 
 [Anonymous preprint](papers/Gamma-Scheduling-Preprint.pdf) · [LaTeX source](papers/src/Gamma-Scheduling-Preprint.tex) · [Lean proof guide](lean/three-partite/README.md)
 
-The shorter construction uses O(n²⁶) vertices. It proves strong NP-hardness of minimizing total completion time with equal weights and of minimizing weighted completion time with unit durations. Both results hold on height-three interval orders of dimension three and fractional dimension between 7/3 and 8/3.
+The construction produces Θ(n⁶(n+e)²) vertices for n input vertices and e edges. This gives Θ(n¹⁰) for dense graphs and Θ(n⁸) for graphs with O(n) edges. It proves strong NP-hardness of minimizing total completion time with equal weights and of minimizing weighted completion time with unit durations. Both results hold on height-three interval orders of dimension three and fractional dimension between 7/3 and 8/3.
+
+### Where the exponent comes from
+
+In the [previous construction](https://github.com/hsimprovis/gamma-minla/blob/19ccfab305e30c1e84afb42a2b91a4a34527031a/lean/three-partite/SmallData.lean), spacing L grew cubically to control the accumulated approximation error. Each site used 6L⁷ core copies, and the number of special vertices was the ordinary count times a boundary length of order nL. The resulting exponent was 1 + 21 + 4 = 26.
+
+In the new construction, changing an intervening site's orientation changes the edge cost by the same amount for either label. A second local group cancels that change exactly, allowing constant spacing 32. The new cut proof bounds the number of missing interactions by counting copies in an interval of coordinates. This lets us use a constant number of special vertices per ordinary vertex.
+
+| Quantity | Formula with s = n+1 and z = s+e | Role |
+| --- | --- | --- |
+| Normalized core unit M | 4096s²z² | Controls the cost of pairs involving an edge point and another auxiliary point |
+| Scale T | 262144s³ | Controls the remaining triples with one ordinary middle vertex |
+| Ordinary count m | T(6nM + P), where P ≤ M | Six core units per site plus auxiliary points |
+| Output size N | 2a + 513m, where a = 64n + 132 | Includes both boundary layers and 512m special vertices |
+
+[SmallSize.lean](lean/three-partite/SmallSize.lean) proves matching upper and lower bounds for this construction. Further reductions in size may be possible. Both output matrices together have 2N² entries, or Θ(n²⁰) on dense inputs. The degree of the polynomial running-time bound on the binary tree machine is unspecified.
+
+### Reproducing the reduction
 
 Start with [the joint Lean theorem](lean/three-partite/VerifiedReduction.lean), `Gamma.Reduction.Binary.verified_reduction`. It connects the decoded output to all three decision problems, including schedules with real start times. It also gives linear-size fractional realizers for both orders and a polynomial bound on the exact first halting time of a fixed binary tree machine, including bit-serial input and output. The earlier manuscript and its original formalization remain available for comparison.
 

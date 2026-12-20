@@ -1,7 +1,7 @@
 import SmallProfile
 import SmallComplete
 
-/-! Two single-machine scheduling reductions with at most cSize * (n+3)^26 jobs. -/
+/-! Two single-machine scheduling reductions with at most cSize * (1+n)^10 jobs. -/
 namespace Gamma.Reduction.Small
 open Schedule
 variable {n : Nat}
@@ -13,7 +13,7 @@ theorem both (g : Graph n) (k : Nat) (hn : 0 < n) (hk : k ≤ n) :
     let h := I.graph
     let v := load h
     let b := bound I
-    I.size ≤ cSize * (n + 3)^26 ∧
+    I.size ≤ cSize * (1+n)^10 ∧
     Restricted h ∧ Restricted (Dim.dual h) ∧
     (∀ i, 1 ≤ v i ∧ v i ≤ 2 * I.size - 1) ∧
     b ≤ 2 * I.size^3 ∧
@@ -32,7 +32,7 @@ theorem both_timed (g : Graph n) (k : Nat) (hn : 0 < n) (hk : k ≤ n) :
     let h := I.graph
     let v := load h
     let b := bound I
-    I.size ≤ cSize * (n + 3)^26 ∧
+    I.size ≤ cSize * (1+n)^10 ∧
     Restricted h ∧ Restricted (Dim.dual h) ∧
     (∀ i, 1 ≤ v i ∧ v i ≤ 2 * I.size - 1) ∧
     b ≤ 2 * I.size^3 ∧

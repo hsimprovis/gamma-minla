@@ -1,5 +1,6 @@
 import PointList
 import SmallData
+import Balanced
 
 namespace Gamma.Reduction.Small.Geo
 open Gamma.Reduction.Geo
@@ -17,27 +18,32 @@ theorem reflection (n x y u v : Nat) (hy : y ≤ Small.U n) (hv : v ≤ Small.U 
 inductive Tag
   | core (i : Nat) (a : Corner)
   | localP (i : Nat)
+  | bonus (i : Nat)
   | edge (p : Nat × Nat)
   deriving DecidableEq
 
 def cs (i : Nat) := [Tag.core i .B,.core i .D,.core i .A,.core i .C]
-def batch (i : Nat) := cs i ++ [.localP i]
+def batch (i : Nat) := cs i ++ [.localP i, .bonus i]
 def input (n : Nat) (E : Edges) := (List.range n).flatMap batch ++ E.map Tag.edge
-def auxs (n : Nat) (E : Edges) := (List.range n).map Tag.localP ++ E.map Tag.edge
-def dx : Corner → Nat | .B => 2 | .D => 4 | .A => 6 | .C => 8
-def dy : Corner → Nat | .B => 6 | .D => 10 | .A => 2 | .C => 8
+def auxs (n : Nat) (E : Edges) :=
+  (List.range n).map Tag.localP ++ (List.range n).map Tag.bonus ++ E.map Tag.edge
+def dx : Corner → Nat | .B => 2 | .D => 4 | .A => 27 | .C => 30
+def dy : Corner → Nat | .B => 7 | .D => 11 | .A => 3 | .C => 9
 def freq : Corner → Nat | .B | .C => 1 | .D | .A => 2
 def x (n : Nat) : Tag → Nat
   | .core i a => i*Small.L n + dx a
-  | .localP i => i*Small.L n + 5
-  | .edge (_,j) => j*Small.L n + 5
+  | .localP i => i*Small.L n + 25
+  | .bonus i => i*Small.L n + 25
+  | .edge (_,j) => j*Small.L n + 16
 def y (n : Nat) : Tag → Nat
   | .core i a => (n-i)*Small.L n + dy a
   | .localP i => (n-i)*Small.L n
-  | .edge (i,_) => (n-i)*Small.L n + 4
+  | .bonus i => (n-i)*Small.L n + 2
+  | .edge (i,_) => (n-i)*Small.L n + 5
 def mass (n : Nat) (E : Edges) : Tag → Nat
   | .core _ a => freq a * Small.M n E
   | .localP i => Small.h n E i
+  | .bonus i => Small.bonus n E i
   | .edge _ => 1
 def blk (n : Nat) (E : Edges) (t : Tag) :=
   Small.node n (x n t) (y n t) (mass n E t)
@@ -75,21 +81,19 @@ theorem input_nd (g : Graph n) : (input n (pairs g)).Nodup := by
   · apply (List.nodup_range (n:=n)).imp; intro a b hab v hv w hw
     simp only [batch,cs,List.cons_append,List.nil_append,List.mem_cons,List.not_mem_nil,
       or_false] at hv hw
-    rcases hv with h|h|h|h|h <;> subst v <;> rcases hw with h|h|h|h|h <;> subst w <;> simp_all
+    rcases hv with h|h|h|h|h|h <;> subst v <;> rcases hw with h|h|h|h|h|h <;> subst w <;> simp_all
   · intro a ha b hb
     obtain ⟨i,_,hi⟩ := List.mem_flatMap.mp ha
     obtain ⟨_,_,rfl⟩ := List.mem_map.mp hb
     simp only [batch,cs,List.cons_append,List.nil_append,List.mem_cons,List.not_mem_nil,
       or_false] at hi
-    rcases hi with h|h|h|h|h <;> subst a <;> simp
+    rcases hi with h|h|h|h|h|h <;> subst a <;> simp
 
-theorem spacing (n : Nat) : 11 ≤ Small.L n := by
-  unfold Small.L
-  have : 0 < (3+n)^3 := Nat.pow_pos (by omega)
-  omega
+theorem spacing (n : Nat) : 31 ≤ Small.L n := by unfold Small.L; decide
 
 theorem xy_le (n : Nat) (t : Tag) (hy : ∀ i j, t = .edge (i,j) → j < n)
-    (hc : ∀ i a, t = .core i a → i<n) (hl : ∀ i, t = .localP i → i<n) :
+    (hc : ∀ i a, t = .core i a → i<n) (hl : ∀ i, t = .localP i → i<n)
+    (hb : ∀ i, t = .bonus i → i<n) :
     x n t ≤ Small.U n ∧ y n t ≤ Small.U n := by
   have ln := spacing n
   have hprod (i : Nat) (hi : i ≤ n) : i*Small.L n ≤ n*Small.L n := Nat.mul_le_mul_right _ hi
@@ -101,6 +105,10 @@ theorem xy_le (n : Nat) (t : Tag) (hy : ∀ i j, t = .edge (i,j) → j < n)
     cases a <;> simp [x,y,dx,dy,hu] <;> omega
   | localP i =>
     have := hprod i (by have := hl i rfl; omega)
+    have := hprod (n-i) (by omega)
+    simp [x,y,hu]; omega
+  | bonus i =>
+    have := hprod i (by have := hb i rfl; omega)
     have := hprod (n-i) (by omega)
     simp [x,y,hu]; omega
   | edge p =>
@@ -128,6 +136,8 @@ theorem coordinates (g : Graph n) (t : Tag) (h : t ∈ input n (pairs g)) :
   · intro a he
     subst t
     cases a <;> simpa [input,batch,cs] using h
+  · rintro rfl
+    simpa [input,batch,cs] using h
   · rintro rfl
     simpa [input,batch,cs] using h
 

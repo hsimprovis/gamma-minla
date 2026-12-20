@@ -23,7 +23,7 @@ theorem verified_reduction :
       elapsed n k a ≤ fuel ∧ output I = bits) ∧
     (∀ result : Model.Output, (enc result).wire = output I ↔
       result = Model.pack (expected I)) ∧
-    I.size ≤ Small.cSize * (n+3)^26 ∧ IsGamma h ∧
+    I.size ≤ Small.cSize * (1+n)^10 ∧ IsGamma h ∧
     Restricted h ∧ Restricted (Dim.dual h) ∧
     Dim.LinearUpper h ∧ Dim.LinearUpper (Dim.dual h) ∧
     (∀ i, 1 ≤ v i ∧ v i ≤ 2 * I.size - 1) ∧

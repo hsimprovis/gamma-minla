@@ -1,59 +1,87 @@
-import PointScore
-import SmallData
+import SmallEdge
 namespace Gamma.Reduction.Small
+open Gamma.Reduction.Geo
+
+namespace Geo
+
+def localModel (n : Nat) (E : Edges) (r : Nat → Bool) (i : Nat) :=
+  (Small.h n E i : Int)*(Small.M n E : Int)*(if r i then 4 else 5)
+
+def bonusModel (n : Nat) (E : Edges) (r : Nat → Bool) (i : Nat) :=
+  (Small.bonus n E i : Int)*(Small.M n E : Int)*(if r i then 4 else 2)
+
+def edgeModel (n : Nat) (E : Edges) (r : Nat → Bool) (p : Nat × Nat) :=
+  (Small.M n E : Int)*net n r p
+
+private theorem credits (n : Nat) (E : Edges) (r : Nat → Bool) (i : Nat) :
+    ss E (fun e => credit r e i) = if r i then 2*(Small.bonus n E i:Int) else 0 := by
+  induction E with
+  | nil => simp [Small.bonus]
+  | cons a E ih =>
+    rw [ss_cons,ih]
+    cases h : r i <;> simp [credit,h,Small.bonus] <;> omega
+
+private theorem cancel (n : Nat) (E : Edges) (r : Nat → Bool) :
+    ss (List.range n) (bonusModel n E r) + ss E (edgeModel n E r) =
+      2*(Small.M n E:Int)*(Small.G n E:Int) + ss E (fun e => (Small.M n E:Int)*gross r e) := by
+  let m := (Small.M n E:Int)
+  have edge : ss E (edgeModel n E r) +
+      m*ss E (fun e => ss (List.range n) (credit r e)) =
+      ss E (fun e => m*gross r e) := by
+    rw [← ss_mul,← ss_add]
+    apply ss_ext
+    intro a _
+    change m * (gross r a - _) + m*_ = _
+    rw [← Int.mul_add, Int.sub_add_cancel]
+  have site (i : Nat) :
+      bonusModel n E r i = 2*m*(Small.bonus n E i:Int) +
+        m*ss E (fun e => credit r e i) := by
+    rw [credits n]
+    unfold bonusModel m
+    cases r i <;> simp <;> grind
+  have total (xs : List Nat) : ss xs (fun i => (Small.bonus n E i:Int)) =
+      ((xs.map (Small.bonus n E)).sum:Int) := by
+    induction xs <;> simp_all only [ss_nil,ss_cons,List.map_cons,List.map_nil,List.sum_cons,
+      List.sum_nil,Int.natCast_add,Int.natCast_zero]
+  rw [ss_ext (List.range n) (fun i _ => site i),ss_add,ss_mul,ss_mul,total,
+    ss_comm (List.range n) E (fun i e => credit r e i)]
+  change 2*m*(Small.G n E:Int) + m*_ + _ = 2*m*(Small.G n E:Int) + ss E (fun e => m*gross r e)
+  rw [← edge,Int.add_assoc,Int.add_comm (m*_)]
+
+end Geo
 
 def modelSum (n : Nat) (E : Edges) (r : Nat → Bool) : Int :=
-  ((List.range n).map (fun i => (Small.h n E i : Int) * (Small.M n E : Int) *
-    (if r i then 2 else 3))).sum +
-  (E.map (fun (i,j) => (Small.M n E : Int) * Gadgets.predictedPrice (Small.L n)
-    (j-i-1) (fun z => r (i+z)))).sum
-
-private theorem price (L i j : Nat) (hij : i < j) (r : Nat → Bool) :
-    Gadgets.predictedPrice L (j-i-1) (fun z => r (i+z)) =
-      3*(L:Int)*(choose2 (j-i):Int) + (L:Int) *
-      (((if r i then j-i else 0 : Nat):Int) +
-        ((if r i && r j then j-i else 0 : Nat):Int)) := by
-  have h : j-i-1+1 = j-i := by omega
-  have hj : i+(j-i-1+1) = j := by omega
-  have hx : ((j-i-1:Nat):Int)+1 = ((j-i:Nat):Int) := by omega
-  have c := congrArg (Int.ofNat) (choose2_double (j-i))
-  simp only [Int.ofNat_eq_natCast, Int.natCast_mul, Int.cast_ofNat_Int] at c
-  have e : 3*(L:Int)*(↑(j-i-1:Nat):Int)*((j-i:Nat):Int) = 2*(3*L*(choose2 (j-i):Int)) := by
-    grind
-  unfold Gadgets.predictedPrice
-  simp only [hx, hj, Nat.add_zero, e]
-  cases hr : r i <;> cases hs : r j <;> simp [Int.mul_comm ((j-i:Nat):Int)] <;> grind
+  ss (List.range n) (Geo.localModel n E r) + ss (List.range n) (Geo.bonusModel n E r) +
+    ss E (Geo.edgeModel n E r)
 
 private theorem locals (t : List (Fin n)) (r : Nat → Bool) (f : Fin n → Nat) (M : Int) :
-    (t.map (fun i => (f i:Int)*M*(if r i.val then 2 else 3))).sum =
-      3*M*((t.map f).sum:Int) - M*(((t.filter (fun i => r i.val)).map f).sum:Int) := by
+    (t.map (fun i => (f i:Int)*M*(if r i.val then 4 else 5))).sum =
+      5*M*((t.map f).sum:Int) - M*(((t.filter (fun i => r i.val)).map f).sum:Int) := by
   induction t with
   | nil => simp
   | cons a t ih => cases h : r a.val <;> simp [h, ih] <;> grind
 
+
 private theorem edgesModel (g : Graph n) (E : List (IS.Edge n)) (he : ∀ e ∈ E, e ∈ weighted g)
-    (r : Nat → Bool) (L : Nat) (M : Int) :
-    (E.map (fun e => M * Gadgets.predictedPrice L (e.v.val-e.u.val-1)
-        (fun z => r (e.u.val+z)))).sum =
-    3*M*L*((E.map (fun e => choose2 (e.v.val-e.u.val))).sum:Int) +
-    M*L*((frontWeight E (select n r):Int)+(IS.penalty E (select n r):Int)) := by
+    (r : Nat → Bool) (M : Int) :
+    ss E (fun e => M * Geo.gross r (e.u.val,e.v.val)) =
+    M*((E.map (fun e => Small.price (e.u.val,e.v.val))).sum:Int) +
+    M*32*((frontWeight E (select n r):Int)+(IS.penalty E (select n r):Int)) := by
   induction E with
   | nil => simp [frontWeight, IS.penalty]
   | cons e es ih =>
-    obtain ⟨hlt, _, hw⟩ := (weighted_spec g e).mp (he e (by simp))
+    obtain ⟨_, _, hw⟩ := (weighted_spec g e).mp (he e (by simp))
     have ht := ih (fun v hv => he v (by simp [hv]))
-    simp only [List.map_cons, List.sum_cons, price L _ _ hlt]
-    rw [ht]
+    rw [ss_cons,ht]
     unfold frontWeight IS.penalty
     cases hu : r e.u.val <;> cases hv : r e.v.val <;>
-      simp [IS.Internal, hw, hu, hv] <;> grind
+      simp [Geo.gross,IS.Internal, hw, hu, hv] <;> grind
 
 theorem modelSum_eq (g : Graph n) (r : Nat → Bool) :
     modelSum n (pairs g) r = (Small.base n (pairs g):Int) -
       (Small.M n (pairs g):Int)*(Small.half n:Int)*IS.score (weighted g) (select n r) := by
   let E := pairs g
   let M := Small.M n E
-  let L := Small.L n
   let s := select n r
   let f := fun v : Fin n => Small.h n E v.val
   have hr : (List.finRange n).map Fin.val = List.range n := by
@@ -69,29 +97,26 @@ theorem modelSum_eq (g : Graph n) (r : Nat → Bool) :
   have hl := locals (List.finRange n) r f M
   have ht : ((List.finRange n).map f).sum = Small.H n E := by
     simp only [Small.H, ← hr, List.map_map]; rfl
-  have he := edgesModel g (weighted g) (fun _ he => he) r L M
-  have h1 : (E.map (fun (i,j) => (M:Int)*Gadgets.predictedPrice L (j-i-1) (fun z => r (i+z)))).sum =
-      ((weighted g).map (fun e => (M:Int)*Gadgets.predictedPrice L (e.v.val-e.u.val-1)
-        (fun z => r (e.u.val+z)))).sum := by
+  have he := edgesModel g (weighted g) (fun _ he => he) r M
+  have h1 : ss E (fun e => (M:Int)*Geo.gross r e) =
+      ss (weighted g) (fun e => (M:Int)*Geo.gross r (e.u.val,e.v.val)) := by
+    simp only [E, ← weighted_pairs g, ss_map]
+  have h2 : (E.map Small.price).sum =
+        ((weighted g).map (fun e => Small.price (e.u.val,e.v.val))).sum := by
     simp only [E, ← weighted_pairs g, List.map_map]; rfl
-  have h2 : (E.map (fun (i,j) => choose2 (j-i))).sum =
-        ((weighted g).map (fun e => choose2 (e.v.val-e.u.val))).sum := by
-    simp only [E, ← weighted_pairs g, List.map_map]; rfl
-  have h3 : ((List.range n).map (fun i => (Small.h n E i:Int)*(M:Int)*(if r i then 2 else 3))).sum =
-        ((List.finRange n).map (fun i => (f i:Int)*(M:Int)*(if r i.val then 2 else 3))).sum := by
-    simp only [← hr, List.map_map]; rfl
-  change _ = _
+  have h3 : ss (List.range n) (Geo.localModel n E r) =
+        ((List.finRange n).map (fun i => (f i:Int)*(M:Int)*(if r i.val then 4 else 5))).sum := by
+    simp only [← hr, ss_map]; rfl
   unfold modelSum
-  rw [h3, hl, ht, h1, he]
+  rw [Int.add_assoc,Geo.cancel,h3, hl, ht, h1, he]
   rw [← rounded_score (weighted g) (Small.half n) (Small.base n E) (M:Int) s
     ((nodup_vertices n).filter _)]
   unfold rounded Small.base
   rw [h2]
-  change (3:Int)*(M:Int)*(Small.H n E:Int) - (M:Int)*((s.map f).sum:Int) + _ = _
+  change (5:Int)*(M:Int)*(Small.H n E:Int) - (M:Int)*((s.map f).sum:Int) + _ = _
   rw [hf]
-  have hL : (L:Int) = 2*(Small.half n:Int) := by rw [show L = 2 * Small.half n from Small.L_half n]; simp
-  simp only [Int.natCast_mul, Int.natCast_add, Int.cast_ofNat_Int]
-  change (3:Int)*M*↑(Small.H n E) - (M:Int)*_ + (3*(M:Int)*L*_ + (M:Int)*L*_) = 3*(M:Int)*(_+(L:Int)*_) - (M:Int)*_ + (M:Int)*(2*(Small.half n:Int))*_
+  simp only [Int.natCast_mul, Int.natCast_add, Int.cast_ofNat_Int, Small.half]
+  unfold M E s
   grind
 
 theorem target_int (g : Graph n) (k : Nat) (hk : k ≤ n) :

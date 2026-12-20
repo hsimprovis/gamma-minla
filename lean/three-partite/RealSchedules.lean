@@ -119,7 +119,7 @@ theorem both_real {n : Nat} (g : Graph n) (k : Nat) (hn : 0 < n) (hk : k ≤ n) 
     let h := I.graph
     let v := load h
     let b := bound I
-    I.size ≤ cSize * (n + 3)^26 ∧
+    I.size ≤ cSize * (1+n)^10 ∧
     Restricted h ∧ Restricted (Dim.dual h) ∧
     (∀ i, 1 ≤ v i ∧ v i ≤ 2 * I.size - 1) ∧
     b ≤ 2 * I.size^3 ∧

@@ -4,9 +4,11 @@ import PairBounds
 /-!
 # Cutting an extension at a special middle
 
-The cut labels depend only on the positions. If a point contributes zero
-excess with the special middle, the prefix on its cut side is exact.
-This lets us reuse the ordered pair bound from Transfer.
+The elementary bound `cut_sum` charges each exception for all its partners.
+The sharper `fiber_cut_sum` charges a vertex only for partners whose
+prefix lengths fit in its excess at the cut. If each length occurs at most
+B times, this costs at most BA per unit of excess. Padding both boundary
+layers lets `every_cut` compare this excess across all special positions.
 -/
 
 namespace Gamma.Transfer
@@ -36,6 +38,22 @@ theorem cut_locked (hx : ordinary f.A x) (hv : legalAt f x v)
   next hlt => rw [if_pos hlt] at h; unfold locked; omega
   next hge => rw [if_neg hge] at h; unfold locked; omega
 
+/-- Indicator of a positive excess at the chosen cut. -/
+def exceptional (f : Frame) (z : Nat) (x : Point) (v : Nat) : Nat :=
+  min 1 (excess f x (center f.A) v z)
+
+/-- Every special position covers the same exceptions. -/
+theorem exceptional_le_excess {w : Nat} (hx : ordinary f.A x) (hv : legalAt f x v)
+    (hz : legalAt f (center f.A) z) (hw : legalAt f (center f.A) w) :
+    exceptional f z x v ≤ excess f x (center f.A) v w := by
+  unfold exceptional
+  by_cases h : excess f x (center f.A) v w = 0
+  · have he := locked_center_exact hx (cut_locked hx hv hw h) hz
+    unfold excess
+    rw [← he, Nat.sub_self]
+    omega
+  · omega
+
 /-- The cut inequality, for either order of the ordinary vertices and
 arbitrary source and sink orders. -/
 theorem cut_inequality (hx : ordinary f.A x) (hy : ordinary f.A y)
@@ -43,10 +61,10 @@ theorem cut_inequality (hx : ordinary f.A x) (hy : ordinary f.A y)
     (hz : legalAt f (center f.A) z) :
     penalty x y (cutSide z v) (cutSide z u) ≤
       excess f x y v u +
-        f.A * (excess f x (center f.A) v z + excess f y (center f.A) u z) := by
-  by_cases h : excess f x (center f.A) v z + excess f y (center f.A) u z = 0
-  · have lx := cut_locked hx hv hz (by omega)
-    have ly := cut_locked hy hu hz (by omega)
+        f.A * (exceptional f z x v + exceptional f z y u) := by
+  by_cases h : exceptional f z x v + exceptional f z y u = 0
+  · have lx := cut_locked hx hv hz (by unfold exceptional at h; omega)
+    have ly := cut_locked hy hu hz (by unfold exceptional at h; omega)
     rw [h, Nat.mul_zero, Nat.add_zero]
     unfold excess
     split
@@ -58,7 +76,7 @@ theorem cut_inequality (hx : ordinary f.A x) (hy : ordinary f.A y)
       rw [penalty_symm]
       unfold shared at *
       omega
-  · have hpos : 1 ≤ excess f x (center f.A) v z + excess f y (center f.A) u z := by
+  · have hpos : 1 ≤ exceptional f z x v + exceptional f z y u := by
       omega
     have hmul := Nat.mul_le_mul_left f.A hpos
     rw [Nat.mul_one] at hmul
@@ -99,8 +117,8 @@ theorem cut_sum (l : List Entry)
     (ord : l.Pairwise (fun a b => a.pos ≠ b.pos))
     (hz : legalAt f (center f.A) z) :
     cutEnergy z l ≤ ordinaryExcess f l +
-      (l.length - 1) * f.A * specialExcess f l z := by
-  unfold cutEnergy ordinaryExcess specialExcess
+      (l.length - 1) * f.A * total (fun a => exceptional f z a.pt a.pos) l := by
+  unfold cutEnergy ordinaryExcess
   rw [Nat.mul_assoc, ← total_mul]
   apply cut_charge
   induction l with
@@ -114,44 +132,204 @@ theorem cut_sum (l : List Entry)
     simpa only [Nat.mul_add, Nat.add_assoc] using
       cut_inequality ha hb₁ ha' hb₂ (ord.1 b hb) hz
 
-/-- Averaging with denominators cleared, for any common lower bound E
-on cut energies (in particular, the minimum over all labelings). -/
-theorem cut_average (l : List Entry) (zs : List Nat) (E : Nat)
+
+/-- Every value of either prefix length has at most B occurrences. -/
+def boundedFibers (l : List Entry) (B : Nat) : Prop :=
+  ∀ k : Nat, total (fun a => if a.pt.q = k then 1 else 0) l ≤ B ∧
+    total (fun a => if a.pt.j = k then 1 else 0) l ≤ B
+
+private theorem window_bound (l : List α) (c : α → Nat) {B : Nat}
+    (hf : ∀ k, total (fun a => if c a = k then 1 else 0) l ≤ B) (lo hi : Nat) :
+    total (fun a => if lo < c a ∧ c a ≤ hi then 1 else 0) l ≤ B * (hi-lo) := by
+  have small (n : Nat) (hn : n ≤ lo) :
+      total (fun a => if lo < c a ∧ c a ≤ n then 1 else 0) l ≤ B * (n-lo) := by
+    have h := total_mono (l:=l) (g:=fun _ => 0)
+      (f:=fun a => if lo < c a ∧ c a ≤ n then 1 else 0) (fun a _ => by dsimp only; split <;> omega)
+    rw [total_const, Nat.mul_zero] at h
+    omega
+  induction hi with
+  | zero => exact small _ (Nat.zero_le _)
+  | succ hi ih =>
+    by_cases h : lo ≤ hi
+    · have step := total_mono (l:=l)
+        (f:=fun a => if lo < c a ∧ c a ≤ hi+1 then 1 else 0)
+        (g:=fun a => (if lo < c a ∧ c a ≤ hi then 1 else 0) +
+          (if c a = hi+1 then 1 else 0)) (fun a _ => by dsimp only; split <;> split <;> split <;> omega)
+      rw [total_add] at step
+      rw [show hi+1-lo = hi-lo+1 by omega, Nat.mul_succ]
+      exact Nat.le_trans step (Nat.add_le_add ih (hf _))
+    · exact small _ (by omega)
+
+/-- For a left vertex, charge only larger source prefixes already available.
+For a right vertex use the remaining sink prefixes instead. -/
+def charge (f : Frame) (z : Nat) (a b : Entry) : Nat :=
+  f.A * (if a.pos < z then
+    if a.pt.q < b.pt.q ∧ b.pt.q ≤ before f a.pos f.A then 1 else 0
+  else
+    if a.pt.j < b.pt.j ∧ b.pt.j ≤ after f a.pos f.A then 1 else 0)
+
+private theorem excess_at_cut (hx : ordinary f.A x)
+    (hz : legalAt f (center f.A) z) :
+    excess f x (center f.A) v z =
+      if v < z then before f v f.A - x.q else after f v f.A - x.j := by
+  unfold ordinary at hx
+  have hq : before f z x.q = x.q :=
+    count_all (fun i hi => hz.1 i (by simp [center]; omega))
+  have hj : after f z x.j = x.j :=
+    count_all (fun i hi => hz.2 i (by simp [center]; omega))
+  simp only [excess, pairCount, shared, center, hq, hj]
+  split <;> omega
+
+theorem padded_excess {w : Nat} (hx : ordinary f.A x)
+    (pad : 2*x.q ≤ f.A ∧ 2*x.j ≤ f.A)
+    (hz : legalAt f (center f.A) z) (hw : legalAt f (center f.A) w) :
+    excess f x (center f.A) v z ≤ 2 * excess f x (center f.A) v w := by
+  rw [excess_at_cut hx hz, excess_at_cut hx hw]
+  split
+  next hv =>
+    have ha : after f v f.A = f.A := count_all fun i hi => Nat.lt_trans hv (hz.2 i hi)
+    have hb : before f v f.A ≤ f.A := count_le _
+    split <;> omega
+  next hv =>
+    have hb : before f v f.A = f.A := count_all fun i hi =>
+      Nat.lt_of_lt_of_le (hz.1 i hi) (Nat.le_of_not_gt hv)
+    have ha : after f v f.A ≤ f.A := count_le _
+    split <;> omega
+
+private theorem charge_row {B : Nat} {l : List Entry} (hf : boundedFibers l B)
+    (hz : legalAt f (center f.A) z) (a : Entry) (ha : ordinary f.A a.pt) :
+    total (charge f z a) l ≤ B * f.A * excess f a.pt (center f.A) a.pos z := by
+  rw [excess_at_cut ha hz, Nat.mul_comm B f.A, Nat.mul_assoc]
+  unfold charge
+  by_cases h : a.pos < z
+  · simp only [if_pos h, total_mul]
+    exact Nat.mul_le_mul_left _ (window_bound l (fun x => x.pt.q) (fun k => (hf k).1) _ _)
+  · simp only [if_neg h, total_mul]
+    exact Nat.mul_le_mul_left _ (window_bound l (fun x => x.pt.j) (fun k => (hf k).2) _ _)
+
+
+private theorem ordered_charge {a b : Entry} (ha : ordinary f.A a.pt)
+    (hb : ordinary f.A b.pt) (va : legalAt f a.pt a.pos) (vb : legalAt f b.pt b.pos)
+    (hz : legalAt f (center f.A) z) (hab : a.pos < b.pos) :
+    penalty a.pt b.pt (cutSide z a.pos) (cutSide z b.pos) ≤
+      excess f a.pt b.pt a.pos b.pos + charge f z a b + charge f z b a := by
+  have hbound := penalty_bound ha hb (cutSide z a.pos) (cutSide z b.pos)
+  unfold ordinary at ha hb
+  by_cases hl : b.pos < z
+  · have ha' : a.pos < z := by omega
+    have sinks : after f b.pos a.pt.j = a.pt.j :=
+      count_all fun i hi => Nat.lt_trans hl (hz.2 i (by simp [center]; omega))
+    have src : min a.pt.q b.pt.q ≤ before f a.pos b.pt.q := count_prefix va.1
+    have available : min a.pt.q f.A ≤ before f b.pos f.A :=
+      count_prefix (q:=a.pt.q) (fun i hi => Nat.lt_trans (va.1 i hi) hab)
+    by_cases rev : b.pt.q < a.pt.q
+    · have paid : charge f z b a = f.A := by
+        simp only [charge, if_pos hl, if_pos (show b.pt.q < a.pt.q ∧
+          a.pt.q ≤ before f b.pos f.A by omega), Nat.mul_one]
+      omega
+    · simp only [penalty, inversion, cutSide, if_pos ha', if_pos hl, excess, if_pos hab,
+        pairCount, shared, sinks]
+      split <;> omega
+  by_cases hr : a.pos < z
+  · simp only [penalty, cutSide, if_pos hr, if_neg hl]
+    split <;> simp
+  · have src : before f a.pos b.pt.q = b.pt.q :=
+      count_all fun i hi => Nat.lt_of_lt_of_le (hz.1 i (by simp [center]; omega))
+        (Nat.le_of_not_gt hr)
+    have sinks : min b.pt.j a.pt.j ≤ after f b.pos a.pt.j := count_prefix vb.2
+    have available : min b.pt.j f.A ≤ after f a.pos f.A :=
+      count_prefix (q:=b.pt.j) (fun i hi => Nat.lt_trans hab (vb.2 i hi))
+    by_cases rev : a.pt.j < b.pt.j
+    · have paid : charge f z a b = f.A := by
+        simp only [charge, if_neg hr, if_pos (show a.pt.j < b.pt.j ∧
+          b.pt.j ≤ after f a.pos f.A by omega), Nat.mul_one]
+      omega
+    · simp only [penalty, inversion, cutSide, if_neg hr, if_neg hl, excess, if_pos hab,
+        pairCount, shared, src]
+      split <;> omega
+
+private theorem sum_charges {g h d : α → α → Nat} {l : List α}
+    (ok : l.Pairwise (fun a b => g a b ≤ h a b + d a b + d b a)) :
+    pairs g l ≤ pairs h l + total (fun a => total (d a) l) l := by
+  induction l with
+  | nil => simp [pairs, total]
+  | cons a xs ih =>
+    have ho := List.pairwise_cons.mp ok
+    have tail := ih ho.2
+    have head := total_mono (f:=g a) (g:=fun b => h a b + d a b + d b a) ho.1
+    rw [total_add, total_add] at head
+    simp only [pairs, total]
+    rw [total_add]
+    omega
+
+theorem fiber_cut_sum {B : Nat} (l : List Entry)
     (valid : ∀ v ∈ l, ordinary f.A v.pt ∧ legalAt f v.pt v.pos)
     (ord : l.Pairwise (fun a b => a.pos ≠ b.pos))
-    (hz : ∀ z ∈ zs, legalAt f (center f.A) z)
-    (hE : ∀ z ∈ zs, E ≤ cutEnergy z l)
-    (hpos : 0 < zs.length) (hk : (l.length - 1) * f.A ≤ zs.length) :
-    E ≤ ordinaryExcess f l + total (specialExcess f l) zs := by
-  have lower := total_mono (f:=fun _ => E) (g:=fun z => cutEnergy z l) hE
-  have upper := total_mono (l:=zs) (fun z he => cut_sum l valid ord (hz z he))
-  rw [total_const] at lower
-  rw [total_add, total_const, total_mul] at upper
-  have charge := Nat.mul_le_mul_right (total (specialExcess f l) zs) hk
-  apply Nat.le_of_mul_le_mul_left _ hpos
-  rw [Nat.mul_add]
+    (hf : boundedFibers l B) (hz : legalAt f (center f.A) z) :
+    cutEnergy z l ≤ ordinaryExcess f l + B * f.A * specialExcess f l z := by
+  have rows := total_mono (l:=l) (f:=fun a => total (charge f z a) l)
+    (g:=fun a => B * f.A * excess f a.pt (center f.A) a.pos z)
+    (fun a ha => charge_row hf hz a (valid a ha).1)
+  rw [total_mul] at rows
+  apply Nat.le_trans _ (Nat.add_le_add_left rows _)
+  unfold cutEnergy ordinaryExcess
+  apply sum_charges
+  clear rows hf
+  induction l with
+  | nil => simp
+  | cons a xs ih =>
+    rw [List.pairwise_cons] at ord ⊢
+    refine ⟨?_, ih (fun b hb => valid b (by simp [hb])) ord.2⟩
+    intro b hb
+    obtain ⟨ha, va⟩ := valid a (by simp)
+    obtain ⟨hb', vb⟩ := valid b (by simp [hb])
+    have ne := ord.1 b hb
+    by_cases h : a.pos < b.pos
+    · exact ordered_charge ha hb' va vb hz h
+    · have h' : b.pos < a.pos := by omega
+      have hh := ordered_charge hb' ha vb va hz h'
+      rw [penalty_symm] at hh
+      simp only [excess, if_neg h, if_pos h', shared, Nat.min_comm] at hh ⊢
+      omega
+
+
+/-- With half-length prefixes, any legal special position yields a valid cut. -/
+theorem every_cut {B : Nat} (l : List Entry) (zs : List Nat)
+    (valid : ∀ v ∈ l, ordinary f.A v.pt ∧ legalAt f v.pt v.pos)
+    (ord : l.Pairwise (fun a b => a.pos ≠ b.pos))
+    (legal : ∀ w ∈ zs, legalAt f (center f.A) w)
+    (hk : 2*B*f.A ≤ zs.length)
+    (pad : ∀ a ∈ l, 2*a.pt.q ≤ f.A ∧ 2*a.pt.j ≤ f.A)
+    (hf : boundedFibers l B) (hz : legalAt f (center f.A) z) :
+    cutEnergy z l ≤ ordinaryExcess f l + total (specialExcess f l) zs := by
+  apply Nat.le_trans (fiber_cut_sum l valid ord hf hz)
+  apply Nat.add_le_add_left
+  have h : zs.length * specialExcess f l z ≤ 2 * total (specialExcess f l) zs := by
+    rw [← total_const, ← total_mul]
+    apply total_mono
+    intro w hw
+    unfold specialExcess
+    rw [← total_mul]
+    apply total_mono
+    intro a ha
+    exact padded_excess (valid a ha).1 (pad a ha) hz (legal w hw)
+  have hh := Nat.le_trans (Nat.mul_le_mul_right _ hk) h
+  rw [Nat.mul_assoc 2 B, Nat.mul_assoc 2] at hh
   omega
 
-#print axioms cut_average
+#print axioms every_cut
 
-/-- At least one special position realizes a cut within the entire
-two-middle excess budget when K = mA and K is positive. -/
-theorem exists_good_cut (l : List Entry) (zs : List Nat)
+/-- Use the first special position when the list of specials is nonempty. -/
+theorem exists_good_cut {B : Nat} (l : List Entry) (zs : List Nat)
     (valid : ∀ v ∈ l, ordinary f.A v.pt ∧ legalAt f v.pt v.pos)
     (ord : l.Pairwise (fun a b => a.pos ≠ b.pos))
     (hz : ∀ z ∈ zs, legalAt f (center f.A) z)
-    (hpos : 0 < zs.length) (hk : zs.length = l.length * f.A) :
+    (hpos : 0 < zs.length) (hk : 2*B*f.A ≤ zs.length)
+    (pad : ∀ a ∈ l, 2*a.pt.q ≤ f.A ∧ 2*a.pt.j ≤ f.A)
+    (hf : boundedFibers l B) :
     ∃ z ∈ zs, cutEnergy z l ≤ ordinaryExcess f l + total (specialExcess f l) zs := by
-  apply Classical.byContradiction
-  intro hn
-  let b := ordinaryExcess f l + total (specialExcess f l) zs
-  have he : ∀ z ∈ zs, b + 1 ≤ cutEnergy z l := by
-    intro z hz'
-    exact Nat.lt_of_not_ge (fun h => hn ⟨z, hz', h⟩)
-  have hcoef : (l.length - 1) * f.A ≤ zs.length := by
-    rw [hk]
-    exact Nat.mul_le_mul_right _ (Nat.sub_le _ _)
-  exact Nat.not_succ_le_self b (cut_average l zs (b+1) valid ord hz he hpos hcoef)
+  have hmem := List.getElem_mem (l := zs) hpos
+  exact ⟨zs[0], hmem, every_cut l zs valid ord hz hk pad hf (hz _ hmem)⟩
 
 #print axioms exists_good_cut
 

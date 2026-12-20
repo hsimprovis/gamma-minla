@@ -58,8 +58,11 @@ private theorem pair_cut_cost (hp : Feasible I.graph p) {K : Nat} (hc : classifi
   omega
 
 theorem physical_lower_cut (hp : Feasible I.graph p) {K : Nat} (hc : classified I K)
-    (hk : K ≤ Reduction.total I.middles) (hm : (Reduction.total I.middles-K)*I.A = K)
-    (hpos : 0 < K) :
+    (hk : K ≤ Reduction.total I.middles) {B : Nat} (hm : 2*B*I.A ≤ K) (hpos : 0 < K)
+    (hpad : ∀ i ∈ others I K, 2*(pt I i).q ≤ I.A ∧ 2*(pt I i).j ≤ I.A)
+    (hfib : ∀ k : Nat,
+      T (fun i => if (pt I i).q = k then 1 else 0) (others I K) ≤ B ∧
+      T (fun i => if (pt I i).j = k then 1 else 0) (others I K) ≤ B) :
     ∃ s : Sides I, expandedBase I K + energyID I K s ≤ cost I.graph p := by
   -- The sums use only points and positions. The cut supplies the actual labels.
   let t : Sides I := fun _ => .L
@@ -79,11 +82,17 @@ theorem physical_lower_cut (hp : Feasible I.graph p) {K : Nat} (hc : classified 
     rw [← hc.1 i (mem_special hi)]
     exact mid_legal hp i (qBound hg i) (jBound hg i)
   have len : zs.length = K := by simp [zs,specials,allIds,hk]
-  have count : zs.length = l.length * I.A := by
-    rw [len]
-    simpa [l,others,allIds] using hm.symm
-  obtain ⟨z,_,hcut⟩ := exists_good_cut (f:=frame hp) l zs valid ord hz
-    (by omega) count
+  have pad : ∀ a ∈ l, 2*a.pt.q ≤ I.A ∧ 2*a.pt.j ≤ I.A := by
+    intro a ha
+    obtain ⟨i,hi,rfl⟩ := List.mem_map.mp ha
+    exact hpad i hi
+  have hf : boundedFibers l B := by
+    intro k
+    unfold l
+    rw [tm, tm]
+    exact hfib k
+  obtain ⟨z,_,hcut⟩ := exists_good_cut (f:=frame hp) (B:=B) l zs valid ord hz
+    (by omega) (by rw [len]; exact hm) pad hf
   let s : Sides I := fun i => cutSide z (rank I p i)
   refine ⟨s, ?_⟩
   have he : energyID I K s = cutEnergy z l := by

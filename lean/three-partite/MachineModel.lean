@@ -21,32 +21,45 @@ def edges (n : Nat) (xs : List Bool) : List (Nat × Nat) :=
     ((List.range n).filter (fun j =>
       decide (i < j) && (xs.drop (i*n+j)).headD false)).map fun j => (i,j)
 
-def L (n : Nat) := 1000 * (3+n)^3
+def L (_n : Nat) := 32
+
+def M (n : Nat) (es : List (Nat × Nat)) := 4096*(1+n)^2*(1+n+es.length)^2
+
+def T (n : Nat) := 262144*(1+n)^3
 
 def U (n : Nat) := (n+2) * L n
 
 def h (n : Nat) (es : List (Nat × Nat)) (i : Nat) :=
   L n / 2 + L n * (es.map (fun e => if decide (e.1 = i) then e.2-i else 0)).sum
 
+def bonus (es : List (Nat × Nat)) (i : Nat) :=
+  (es.map fun e =>
+    if decide (e.1 = i) then 4*(e.2-e.1-1)+13
+    else if decide (e.2 = i) then 5
+    else if decide (e.1 < i) && decide (i < e.2) then 9 else 0).sum
+
 def choose (n : Nat) := n * (n-1) / 2
 
 def target (n k : Nat) (es : List (Nat × Nat)) :=
-  let m := (L n)^5
+  let m := M n es
   let H := ((List.range n).map (h n es)).sum
-  let C := 3*m*(H + L n*(es.map (fun e => choose (e.2-e.1))).sum)
+  let G := ((List.range n).map (bonus es)).sum
+  let Z := (es.map (fun e => 96*choose (e.2-e.1)+10*(e.2-e.1-1)+24)).sum
+  let C := m*(5*H + 2*G + Z)
   C + m*L n/4 - k*(m*L n/2)
 
 -- In a block, the three numbers are q, j and multiplicity.
 def node (n x y c : Nat) : Triple := (x+1, U n+1-y, c)
 
 def site (n : Nat) (es : List (Nat × Nat)) (i : Nat) : List Triple :=
-  let m := (L n)^5
+  let m := M n es
   let add := fun x y => node n (i*L n+x) ((n-i)*L n+y)
-  [add 2 6 m, add 4 10 (2*m), add 6 2 (2*m), add 8 8 m, add 5 0 (h n es i)]
+  [add 2 7 m, add 4 11 (2*m), add 27 3 (2*m), add 30 9 m,
+   add 25 0 (h n es i), add 25 2 (bonus es i)]
 
 def points (n : Nat) (es : List (Nat × Nat)) : List Triple :=
   (List.range n).flatMap (fun i => site n es i) ++
-    es.map (fun e => node n (e.2*L n+5) ((n-e.1)*L n+4) 1)
+    es.map (fun e => node n (e.2*L n+16) ((n-e.1)*L n+5) 1)
 
 def mass (bs : List Triple) := (bs.map (fun b => b.2.2)).sum
 
@@ -60,14 +73,14 @@ def contribution (bs : List Triple) (i : Nat) :=
 def pairSum (bs : List Triple) := ((List.range bs.length).map (contribution bs)).sum
 
 def transfer (A b t : Nat) (bs : List Triple) : Compressed :=
-  let K := t * mass bs * A
+  let K := t * mass bs * 512
   let blocks := (A,A,K) :: bs.map (fun p => (p.1, p.2.1, t*p.2.2))
   let arcs := A^2 + (blocks.map (fun c => (c.1+c.2.1)*c.2.2)).sum
   let C := arcs + (A^3 - A^2) + K*(2*A^2-A) + pairSum blocks
   (A,blocks,C+t^2*b)
 
 def build (n k : Nat) (es : List (Nat × Nat)) :=
-  transfer (U n+2) (target n k es) ((L n)^2) (points n es)
+  transfer (2*(U n+2)) (target n k es) (T n) (points n es)
 
 -- Vertices carry a rank (source, middle, sink) and up to two coordinates.
 def middle (bs : List Triple) (i : Nat) : Triple :=
@@ -131,13 +144,19 @@ private theorem h_eq (n : Nat) (es : Edges) : h n es = Small.h n es := by
   funext i
   simp [h, Small.h, L, Small.L]
 
+private theorem bonus_eq (n : Nat) (es : Edges) : bonus es = Small.bonus n es := by
+  funext i
+  simp [bonus, Small.bonus]
+  rfl
+
 private theorem target_eq (n k : Nat) (es : Edges) : target n k es = Small.target n k es := by
-  simp only [target, h_eq, Small.target, Small.H, Small.M, L, Small.L, choose, choose2]
+  simp only [target, h_eq, bonus_eq n, Small.target, Small.base, Small.H, Small.G]
+  rfl
 
 private theorem points_eq (n : Nat) (es : Edges) :
     points n es = (Small.points n es).map block := by
   simp only [points, Small.points, List.map_append, List.map_flatMap, List.map_map,
-    site, h_eq, List.map_cons, List.map_nil, Small.core, Small.site]
+    site, h_eq, bonus_eq n, List.map_cons, List.map_nil, Small.core, Small.site]
   rfl
 
 private theorem mass_eq (bs : List Block) : mass (bs.map block) = total bs := by
@@ -163,7 +182,7 @@ private theorem transfer_eq (A b t : Nat) (bs : List Block) :
     transfer A b t (bs.map block) = compress (Small.transfer A b t bs) := by
   simp only [compress, Small.transfer, transfer, mass_eq, List.map_cons, List.map_map,
     Function.comp_def]
-  have hp := pairSum_eq (⟨A,A,t*total bs*A⟩ :: bs.map (fun p => {p with count := t*p.count}))
+  have hp := pairSum_eq (⟨A,A,t*total bs*512⟩ :: bs.map (fun p => {p with count := t*p.count}))
   simp only [List.map_cons, List.map_map, Function.comp_def, block] at hp
   simp only [block, hp]
 

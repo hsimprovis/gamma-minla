@@ -1,47 +1,58 @@
 import SmallModel
+import BalancedEdge
 namespace Gamma.Reduction.Small.Geo
 open Gamma.Reduction.Geo
-open Gadgets
-
-private def shifted (L : Int) (i j z : Nat) (r : Nat → Bool) (t : Bool) :=
-  Gadgets.probe (((j:Int)-(z:Int))*L+5) (((z:Int)-(i:Int))*L+4) (r z) t
+open Gadgets (Corner color count)
+open Balanced
 
 private theorem oneRegion (g : Graph n) (i j z : Nat) (hi : i<j) (hj : j<n) (hz : z<n)
     (r : Nat → Bool) (lab : Tag → Bool) (hr : ∀ z<n, ∀ a, lab (.core z a) = color (r z) a) :
     ss (cs z) (costPair n (pairs g) lab (.edge (i,j))) =
-      (Small.M n (pairs g):Int)*shifted (Small.L n) i j z r (lab (.edge (i,j))) := by
+      (Small.M n (pairs g):Int)*shifted i j z r (lab (.edge (i,j))) := by
   have hyi : ((n-i:Nat):Int) = (n:Int)-(i:Int) := by omega
   have hyz : ((n-z:Nat):Int) = (n:Int)-(z:Int) := by omega
   have termEq (a : Corner) :
       costPair n (pairs g) lab (.edge (i,j)) (.core z a) =
-      (Small.M n (pairs g):Int)*term (((j:Int)-z)*Small.L n+5) (((z:Int)-i)*Small.L n+4)
+      (Small.M n (pairs g):Int)*term (((j:Int)-z)*32+16) (((z:Int)-i)*32+5)
         (r z) (lab (.edge (i,j))) a := by
     have ex : ((x n (.edge (i,j)):Int)-x n (.core z a)) =
-        ((j:Int)-z)*Small.L n+5-xoff a := by
-      cases a <;> simp [x,dx,xoff] <;> grind
+        ((j:Int)-z)*32+16-xoff a := by
+      cases a <;> simp [x,dx,xoff,Small.L] <;> grind
     have ey : ((y n (.edge (i,j)):Int)-y n (.core z a)) =
-        ((z:Int)-i)*Small.L n+4-yoff a := by
-      cases a <;> simp [y,dy,yoff,hyi,hyz] <;> grind
+        ((z:Int)-i)*32+5-yoff a := by
+      cases a <;> simp [y,dy,yoff,hyi,hyz,Small.L] <;> grind
     have ef : ((freq a:Nat):Int) = count a := by cases a <;> rfl
     unfold costPair term
     rw [ex,ey,hr _ hz]
     simp [mass,ef]
     ac_rfl
-  simp [cs,termEq,shifted,Gadgets.probe,Int.mul_add,Int.add_assoc]
+  simp [cs,termEq,shifted,Balanced.probe,Int.mul_add,Int.add_assoc]
 
-private theorem exteriorZero (L : Int) (i j z : Nat) (hL : 11 ≤ L) (hi : i<j)
-    (ext : z<i ∨ j<z) (r : Nat → Bool) (t : Bool) : shifted L i j z r t = 0 := by
-  apply exteriorCost
-  have large (x y : Nat) (h : x<y) : 11 ≤ ((y:Int)-x)*L := by
-    exact Int.le_trans hL (by simpa using (Int.mul_le_mul_of_nonneg_right (show (1:Int) ≤ (y:Int)-x by omega) (show 0 ≤ L by omega)))
-  unfold outside
-  rcases ext with h | h
-  · have hx := large z i h
-    have he : ((z:Int)-i)*L = -(((i:Int)-z)*L) := by grind
-    exact .inr ⟨by omega,large z j (by omega)⟩
-  · have hx := large j z h
-    have he : ((j:Int)-z)*L = -(((z:Int)-j)*L) := by grind
-    exact .inl ⟨by omega,large i z (by omega)⟩
+
+def credit (r : Nat → Bool) (e : Nat × Nat) (z : Nat) : Int :=
+  if r z then 2*(rebate z e:Int) else 0
+
+def gross (r : Nat → Bool) (e : Nat × Nat) : Int :=
+  (Small.price e:Int) + 32 *
+    (((if r e.1 then e.2-e.1 else 0 : Nat):Int) +
+      ((if r e.1 && r e.2 then e.2-e.1 else 0 : Nat):Int))
+
+def net (n : Nat) (r : Nat → Bool) (e : Nat × Nat) :=
+  gross r e - ss (List.range n) (credit r e)
+
+def edgeFun (n : Nat) (r : Nat → Bool) (i j : Nat) (t : Bool) :=
+  ss (List.range n) (fun z => shifted i j z r t)
+
+private def corrected (r : Nat → Bool) (i j : Nat) (t : Bool) (z : Nat) :=
+  shifted i j z r t + credit r (i,j) z
+
+private theorem exteriorZero (i j z : Nat) (hi : i<j)
+    (ext : z<i ∨ j<z) (r : Nat → Bool) (t : Bool) : corrected r i j t z = 0 := by
+  have hc : rebate z (i,j) = 0 := by simp only [rebate]; grind
+  have hx : shifted i j z r t = 0 := by
+    apply exteriorCost
+    omega
+  simp [corrected,hx,credit,hc]
 
 private theorem succSum (f : Nat → Int) (k : Nat) :
     ss (List.range (k+1)) f = ss (List.range k) f + f k := by
@@ -53,56 +64,71 @@ private theorem sumZero {f : Nat → Int} (n : Nat) (h : ∀ i<n, f i = 0) :
   | zero => rfl
   | succ n ih => rw [succSum, ih (fun z hz => h z (by omega)),h n (by omega)];rfl
 
-private theorem rangePrice (L : Int) (i j n : Nat) (hL : 11 ≤ L) (hij : i<j)
+
+private theorem rangePrice (i j n : Nat) (hij : i<j)
     (hjn : j<n) (r : Nat → Bool) (t : Bool) :
-    ss (List.range n) (fun z => shifted L i j z r t) =
-      edgePrice L (j-i-1) (fun z => r (i+z)) t := by
-  let f := fun z => shifted L i j z r t
-  let d : Int := (j:Int)-i
+    edgeFun n r i j t + ss (List.range n) (credit r (i,j)) =
+      corrected r i j t i + inside (j-i:Nat) (j-i-1:Nat) t + corrected r i j t j := by
+  let f := corrected r i j t
   have start : ss (List.range i) f = 0 :=
-    sumZero i (fun z h => exteriorZero L i j z hL hij (.inl h) r t)
-  have interior (k : Nat) :
-      ss (List.range (i+1+k)) f =
-      f i + actualInterior L d (fun z => r (i+z)) t k := by
+    sumZero i (fun z h => exteriorZero i j z hij (.inl h) r t)
+  have interior (k : Nat) (hk : i+k<j) :
+      ss (List.range (i+1+k)) f = f i + inside (j-i:Nat) k t := by
     induction k with
-    | zero => simp [actualInterior,succSum,start]
+    | zero => simp [inside,succSum,start]
     | succ k ih =>
-      rw [Nat.add_succ,succSum,ih,actualInterior]
-      have key : f (i+1+k) = Gadgets.probe ((d-(k+1:Nat))*L+5) ((k+1:Nat)*L+4)
-          (r (i+(k+1))) t := by
-        unfold f shifted d
-        rw [show i+1+k=i+(k+1) by omega]
-        simp only [Int.natCast_add]
-        congr 2 <;> grind
-      rw [key];omega
+      rw [Nat.add_succ,succSum,ih (by omega),Int.natCast_succ,← inside_step,← Int.add_assoc]
+      congr 1
+      have he : rebate (i+1+k) (i,j) = 9 := by
+        simp only [rebate]; grind
+      unfold f corrected shifted credit
+      rw [he]
+      have hx : ((j:Int)-(i+1+k:Nat))*32 = (((j-i:Nat):Int)-(k+1))*32 := by omega
+      have hy : (((i+1+k:Nat):Int)-i)*32 = ((k:Int)+1)*32 := by omega
+      rw [hx,hy]
+      exact interiorCost _ _ (by omega) (by omega) _ _
   have tail (N : Nat) : ss (List.range (j+1+N)) f = ss (List.range (j+1)) f := by
     induction N with
     | zero => rfl
     | succ k ih =>
       rw [Nat.add_succ,succSum,ih, show f (j+1+k)=0 from
-        exteriorZero L i j _ hL hij (.inr (by omega)) r t]; omega
+        exteriorZero i j _ hij (.inr (by omega)) r t]; omega
+  rw [edgeFun,← ss_add]
   change ss (List.range n) f = _
   rw [show n=j+1+(n-(j+1)) by omega,tail,succSum]
-  have h := interior (j-i-1)
+  have h := interior (j-i-1) (by omega)
   rw [show i+1+(j-i-1)=j by omega] at h
   rw [h]
-  have e : ((j-i-1:Nat):Int)+1 = d := by unfold d; omega
-  have hj : i+(j-i-1+1)=j := by omega
-  unfold edgePrice
-  simp only [e,Nat.add_zero,hj]
-  unfold f shifted d
-  simp
-  omega
+
+theorem edgeExact (i j n : Nat) (hij : i<j) (hjn : j<n) (r : Nat → Bool) :
+    min (edgeFun n r i j false) (edgeFun n r i j true) = net n r (i,j) := by
+  have h (t : Bool) := rangePrice i j n hij hjn r t
+  have hx : ((j:Int)-i)*32 = ((j-i:Nat):Int)*32 := by omega
+  have hp : 31 ≤ ((j-i:Nat):Int)*32 := by omega
+  have hne : i ≠ j := by omega
+  have eq (t : Bool) :
+      edgeFun n r i j t + ss (List.range n) (credit r (i,j)) =
+      (if t = r i then (if t then 2*(((j-i:Nat):Int)*32-11) else 4) else 0) +
+      (if r i then 2*((4*(j-i-1)+13:Nat):Int) else 0) +
+      (96*(choose2 (j-i):Int) + (if t then 10 else 2)*((j-i-1:Nat):Int)) +
+      ((if t = r j then (if t then 14 else ((j-i:Nat):Int)*32-2)
+        else (if t then 24 else 2*(((j-i:Nat):Int)*32-6))) +
+        (if r j then 10 else 0)) := by
+    rw [h,inside_end _ (by omega)]
+    simp only [corrected,shifted,Int.sub_self, Int.zero_mul, Int.zero_add,hx,
+      firstCost _ hp,lastCost _ hp,credit,rebate,if_neg hne]
+    rfl
+  have el := eq false
+  have er := eq true
+  unfold net gross Small.price
+  cases hi : r i <;> cases hj : r j <;> simp [hi,hj] at el er ⊢ <;> omega
 
 theorem edgeAggregate (g : Graph n) (i j : Nat) (h : (i,j) ∈ pairs g)
     (r : Nat → Bool) (lab : Tag → Bool) (hr : ∀ z<n, ∀ a,lab (.core z a)= color (r z) a) :
     ss (List.range n) (fun z => ss (cs z) (costPair n (pairs g) lab (.edge (i,j)))) =
-    (Small.M n (pairs g):Int)*edgePrice (Small.L n) (j-i-1) (fun z => r (i+z)) (lab (.edge (i,j))) := by
+    (Small.M n (pairs g):Int)*edgeFun n r i j (lab (.edge (i,j))) := by
   obtain ⟨hi,hj⟩ := in_pairs _ _ _ h
-  rw [ss_ext _ (fun z hz => oneRegion g i j z hi hj (List.mem_range.mp hz) r lab hr),ss_mul,
-    rangePrice]
-  · exact_mod_cast spacing n
-  · exact hi
-  · exact hj
+  rw [ss_ext _ (fun z hz => oneRegion g i j z hi hj (List.mem_range.mp hz) r lab hr),ss_mul]
+  rfl
 
 end Gamma.Reduction.Small.Geo

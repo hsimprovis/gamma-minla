@@ -7,19 +7,26 @@ from tempfile import TemporaryDirectory
 
 
 def reference(n, edges, k):
-    L = 1000 * (n + 3)**3
-    U, T, M = (n + 2)*L, L**2, L**7
-    A = U + 2
+    L = 32
+    U, T = (n+2)*L, 262144*(1+n)**3
+    M = T*4096*(1+n)**2*(1+n+len(edges))**2
+    A = 2*(U+2)
+    g = [0]*n
+    for i, j in edges:
+        g[i] += 4*(j-i)+9
+        g[j] += 5
+        for v in range(i+1, j):
+            g[v] += 9
     h = [L//2 + L*sum(j-i for a, j in edges if a == i) for i in range(n)]
     blocks = []
     for i in range(n):
-        for dx, dy, multiplicity in [(2, 6, M), (4, 10, 2*M), (6, 2, 2*M),
-                                      (8, 8, M), (5, 0, T*h[i])]:
+        for dx, dy, multiplicity in [(2, 7, M), (4, 11, 2*M), (27, 3, 2*M),
+                                      (30, 9, M), (25, 0, T*h[i]), (25, 2, T*g[i])]:
             blocks.append((i*L + dx + 1, U + 1 - ((n-i)*L + dy), multiplicity))
     for i, j in edges:
-        blocks.append((j*L+6, U+1-((n-i)*L+4), T))
+        blocks.append((j*L+17, U+1-((n-i)*L+5), T))
     m = sum(z for _, _, z in blocks)
-    K = m*A
+    K = m*512
     blocks.insert(0, (A, A, K))
     arcs = A*A + sum((q+j)*z for q, j, z in blocks)
     # Count pairs sharing each boundary index by sweeping distinct endpoints.
@@ -31,7 +38,8 @@ def reference(n, edges, k):
             common += (endpoint-previous)*comb(count, 2)
             previous = endpoint
     B = arcs + A**3 - A**2 + K*(2*A**2 - A) + common
-    Q = 3*M*T*(sum(h) + L*sum(comb(j-i, 2) for i, j in edges))
+    Q = M*T*(5*sum(h) + 2*sum(g) +
+             sum(48*(j-i)*(j-i-1)+10*(j-i)+14 for i, j in edges))
     C = B + Q - k*M*T*L//2 + M*T*L//4
     return [A, 2*A+m+K, C, *(x for block in blocks for x in block)]
 

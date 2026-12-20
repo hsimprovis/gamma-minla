@@ -17,42 +17,40 @@
 {\small Preprint}
 \end{center}
 \begin{abstract}
-Minimizing total completion time on a single machine is strongly NP-hard for interval orders of height three. The dual problem with unit processing times and positive integer weights is strongly NP-hard on the same class. In both cases the precedence orders have dimension three and fractional dimension between $7/3$ and $8/3$. We encode an independent set by binary labels on planar points and realize the pair costs as excess arc lengths in a linear extension. This proves NP-completeness of the decision version of orientation-respecting minimum linear arrangement on three-partite $\Gamma$-oriented graphs. The bipartite case is polynomially solvable. We give a fractional realizer with linearly many extensions and a seven-element obstruction for the lower bound. A Lean formalization verifies the decision equivalences and structural restrictions for this $O(n^{26})$-vertex construction.
+Minimizing total completion time on a single machine is strongly NP-hard
+on interval orders of height three. The same holds for total weighted
+completion time with unit durations. Our instances have dimension three,
+fractional dimension between $7/3$ and $8/3$, and variable job data at
+most $2N-1$ for $N$ jobs. In our reduction both objectives equal total arc length plus
+a constant. We encode Independent Set by early and late positions of
+middle jobs and recover a labeling from any feasible sequence.
+This proves NP-completeness of the orientation-respecting minimum linear
+arrangement decision problem on three-partite $\Gamma$-oriented graphs.
+For valid inputs, Lean verifies the decision equivalences and polynomial running time of the reduction on a binary tree machine.
 \par\medskip\noindent\textbf{Keywords.} single-machine scheduling, interval orders, fractional dimension, precedence constraints, minimum linear arrangement, computational complexity.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
-Suppose that the jobs on a single machine come with intervals. A job must
-precede another whenever its interval ends strictly before the other begins.
-Overlapping intervals leave the relative order to the scheduler. Even when
-every chain has at most three jobs, the scheduler may have to choose among
-many mutually incomparable jobs. We show that these choices suffice to
-encode Independent Set, both when the jobs have equal importance and when
-they have equal duration.
+In an \emph{interval order}, each job has a closed interval. One job
+must precede another exactly when its interval ends strictly before
+the other begins. The intervals impose no release dates or deadlines.
+How hard is scheduling when the height, the number of jobs in a
+longest chain, is only three?
 
-All jobs are available at time zero. The machine processes one job at a
-time without preemption. Job $v$ has positive integer processing time $p_v$,
-positive integer weight $w_v$ and completion time $C_v$. We minimize
-$\sum_v w_v C_v$ subject to the given strict precedence order. The
-\emph{height} of an order counts the elements of a longest chain. An
-\emph{interval order} is an order admitting the representation above by
-closed real intervals. The dimension parameters are defined in
-Section~\ref{sec:dimension}.
+All jobs are available at time zero on one machine. Processing is
+nonpreemptive. Job $v$ has positive integer duration $p_v$, positive
+integer weight $w_v$ and completion time $C_v$. We minimize $\sum_v w_v C_v$.
 
 \begin{theorem}\label{thm:main}
-Each of the following problems is strongly NP-hard on interval orders
-of height three.
-\begin{enumerate}
-\item Minimize $\sum_v C_v$ with arbitrary positive integer processing times.
-\item Minimize $\sum_v w_v C_v$ with all processing times equal to one.
-\end{enumerate}
-In each case every minimal element precedes every maximal element, and
-the precedence order $P$ satisfies
+On interval orders of height three, minimizing $\sum_v C_v$ with
+arbitrary durations and minimizing $\sum_v w_v C_v$ with unit durations
+are both strongly NP-hard. Hardness persists when every minimal element
+precedes every maximal element and the order $P$ satisfies
 \[
  \odim(P)=3,\qquad 7/3\le \fdim(P)\le 8/3.
 \]
-For $N$ jobs the variable job data are at most $2N-1$ and the decision
-threshold is at most $2N^3$.
+For $N$ jobs the variable data are at most $2N-1$ and the decision
+threshold is at most $2N^3$ in the constructed instances.
 \end{theorem}
 
 \subsection{Position in the scheduling literature}
@@ -79,13 +77,38 @@ Two questions motivate our restrictions. Amb\"uhl et al.~\citep{amms}
 and Prot and Bellenguez-Morineau~\citep[Section 4.3]{prot} discuss exact
 optimization for fractional dimension strictly between two and three.
 The latter survey also asks about equal weights on interval orders.
-Theorem~\ref{thm:main} gives hardness within the indicated open interval
-and establishes strong NP-hardness for equal weights on interval orders,
-even at height three. The dimension bounds
-are promises on the instances produced by the reduction. No algorithm
-for recognizing a fractional-dimension bound is needed.
+Theorem~\ref{thm:main} establishes strong NP-hardness for equal weights
+on interval orders, even at height three. For both objectives the result
+holds under every fractional-dimension cap $c$ with $8/3\le c<3$. Section~\ref{sec:dimension} defines the two dimension parameters.
+The bounds are promises on the constructed instances, so the reduction
+requires no recognition algorithm for fractional dimension.
 
-\subsection{An arrangement problem}
+\subsection{Proof strategy}
+How can an interval order of height three encode an arbitrary graph?
+A job in the middle layer can move close to its last required
+predecessor or close to its first required successor. These two
+positions act as binary labels. The difficulty is to control the
+schedules that place jobs elsewhere.
+
+Section~\ref{sec:scheduling} first converts both scheduling objectives
+to a single sum of arc lengths. Section~\ref{sec:points} builds a
+labeling problem in which selecting a vertex earns half a unit and
+selecting both ends of an edge costs at least one unit. The four groups of points at each site have balanced
+coordinate sums. As a result, switching an intervening site changes
+the cost of an edge by exactly the same amount under either label
+of its edge point. Local terms cancel this change, so consecutive
+sites can stay a constant distance apart.
+Section~\ref{sec:transfer} realizes this problem by middle jobs.
+A collection of identical jobs separates the early and late positions.
+Cutting at \emph{any} one of them recovers labels whose cost is covered
+by the excess arc length. Bounding how many jobs share a coordinate
+keeps the number of separating jobs proportional to the number of
+ordinary middle jobs. From an $n$-vertex graph with $e$ edges the
+construction produces $\Theta(n^6(n+e)^2)$ jobs. Section~\ref{sec:dimension} proves the
+dimension bounds and completes the scheduling proof.
+
+
+\section{Two scheduling objectives from one arrangement}\label{sec:scheduling}
 A linear extension of a finite strict order $P$ is a bijection
 $f:V\to\{1,\ldots,N\}$ with $f(u)<f(v)$ whenever $u<_P v$.
 We study the total length
@@ -93,8 +116,44 @@ We study the total length
  \mathcal L(f)=\sum_{u<_P v}\bigl(f(v)-f(u)\bigr).
 \end{equation}
 The sum includes every comparable pair, even one implied by transitivity.
-For a fixed order with at least one comparable pair the corresponding
-average is the average relational distance studied by Brightwell and
+
+Write $H$ for the directed graph of this full relation. Define the
+degree difference $b_v=d_H^-(v)-d_H^+(v)$ and let
+$\Delta=N^2(N+1)/2$. In an extension $f$, run the jobs consecutively from
+time zero. Inserting idle time cannot improve either objective, even
+when start times may be arbitrary nonnegative reals.
+
+\begin{lemma}\label{lem:schedule}
+On the same order $H$ and in the same sequence $f$, the two choices
+of data
+\[
+ (p_v,w_v)=(1,N+b_v)\qquad\text{and}\qquad(p_v,w_v)=(N-b_v,1)
+\]
+both give objective value $\Delta+\mathcal L(f)$.
+\end{lemma}
+
+\begin{proof}
+Each arc contributes once at its head and once with the opposite
+sign at its tail. Thus $\sum_v b_v=0$ and
+$\sum_v b_v f(v)=\mathcal L(f)$. With unit durations, job $v$ finishes
+at $f(v)$. With unit weights, its duration enters exactly $N+1-f(v)$
+completion times. Hence
+\begin{equation}\label{eq:degree}
+ \sum_v (N+b_v)f(v)
+ =\Delta+\mathcal L(f)
+ =\sum_v (N-b_v)(N+1-f(v)).
+\end{equation}
+\end{proof}
+
+\emph{Dual formulation.} Both instances can use the \emph{same} numerical vector
+$\lambda_v=N+b_v$. Give job $v$ weight $\lambda_v$ on $H$ or duration
+$\lambda_v$ on the dual $H^{\rm op}$. Reversing $f$ makes that duration
+enter $f(v)$ completion times. This is the time--weight duality of
+Chudak and Hochbaum, as stated by Woeginger~\citep[Proposition 4]{woe}.
+
+
+\subsection{The arrangement problem}
+For an order with at least one comparable pair, the mean arc length is the average relational distance studied by Brightwell and
 Patel~\citep{bp}, who gave a polynomial algorithm for its maximization.
 Bier and Zaguia~\citep{bz} studied lower bounds for acyclic orderings.
 
@@ -105,10 +164,10 @@ $N^+(v)\subsetneq N^+(u)$. This proves transitivity and acyclicity.
 The resulting strict orders are precisely interval orders
 (Fishburn~\citep{fish}). Indeed, interval endpoints order the successor
 sets by reverse inclusion. Conversely, list the distinct successor sets
-as $D_1\supsetneq\cdots\supsetneq D_s$. If $N^+(v)=D_i$, give $v$
-the interval $[b_v+1,i]$, where $b_v$ is the largest index of a set
-containing $v$, or zero if none does. Since $v\notin D_i$, we have
-$b_v<i$, and $u$ precedes $v$ exactly when its right endpoint is at most $b_v$.
+as $\mathcal D_1\supsetneq\cdots\supsetneq \mathcal D_\ell$. If $N^+(v)=\mathcal D_i$, give $v$
+the interval $[\ell_v+1,i]$, where $\ell_v$ is the largest index of a set
+containing $v$, or zero if none does. Since $v\notin \mathcal D_i$, we have
+$\ell_v<i$, and $u$ precedes $v$ exactly when its right endpoint is at most $\ell_v$.
 
 Every chain forms a clique in the underlying graph, so a three-partite
 graph has height at most three. Conversely, coloring each vertex by the
@@ -120,71 +179,60 @@ the general complexity question and the bipartite case. We answer the
 question posed on page 96 of Sargsyan~\citep{csit} by proving
 NP-completeness already at height three (Theorem~\ref{thm:minla}).
 
-\subsection{Proof strategy}
-The difficulty is to represent arbitrary adjacencies using nested
-successor sets. Section~\ref{sec:points} encodes each input vertex by
-a balanced choice of two labels on a small configuration of points.
-An edge point can see many intervening configurations, but their
-contributions agree after rounding. Only the two endpoints affect its
-choice. Section~\ref{sec:transfer} realizes the resulting pair costs by
-placing middle jobs to either side of a common reference job. A single
-inequality for two jobs and a reference job controls every possible
-linear extension. Section~\ref{sec:dimension} gives the dimension bounds.
-Finally, the coefficient of each position in~\eqref{eq:length} supplies
-one job parameter. Reversing the order exchanges the two scheduling
-objectives, so one hardness construction proves both claims.
+
+\begin{theorem}\label{thm:minla}
+Deciding whether an interval order has a linear extension of total
+length at most a given integer is NP-complete even at height exactly
+three with every source below every sink. Equivalently, the
+orientation-respecting minimum linear arrangement decision problem is
+NP-complete on three-partite $\Gamma$-oriented graphs, even under these
+restrictions.
+\end{theorem}
+
+To prove Theorem~\ref{thm:minla} we first encode the input graph
+by points. We then use the two coordinates of each point to specify
+the predecessors and successors of a middle job.
 
 
 \section{Encoding independent sets by planar points}\label{sec:points}
 
-Let $G_0=(\{0,\ldots,n-1\},F)$ be a simple undirected graph with $n\geq 1$,
-and let $k$ be an integer with $0\leq k\leq n$. Independent Set asks
-whether the largest edge-free subset has size $\alpha(G_0)\ge k$.
-This problem is NP-complete by taking complements in the Clique
-problem of Karp~\citep{karp}. The restrictions on $n$ and $k$ cost
-nothing. For inputs outside this range, decide the trivial case
-directly and substitute the two-vertex complete graph with target
-one for a yes answer or two for a no answer. Write each edge as $(i,j)$
-with $i<j$. We encode a subset of vertices by two choices of labeling at
-each of $n$ sites. Selecting a vertex will lower the cost by a fixed amount.
-Selecting both endpoints of an edge will incur a penalty larger than this
-saving. The main geometric issue is that a point representing an edge can
-interact with every site between its endpoints. We balance the two labels
-at each site so that these intervening sites contribute a constant up to a
-controlled error.
+Let $G_0=(\{0,\ldots,n-1\},F)$ be a simple undirected graph with $n\ge1$
+and let $0\le k\le n$ be an integer. Independent Set asks whether
+$\alpha(G_0)\ge k$, where $\alpha(G_0)$ is the maximum size of an
+independent set. This problem is NP-complete by complementation from
+Clique \citep{karp}. Inputs outside the stated range can be decided
+directly and replaced by the two-vertex complete graph with target
+one for a yes answer or two for a no answer.
 
-Consider a multiset of points in $\mathbb Z^2$ and give each copy a label,
-left or right. Two copies \emph{interact} if one is strictly larger than the
-other in both coordinates. For an interacting pair the cost is $|\Delta y|$
-if both labels are left and $|\Delta x|$ if both are right. All other pairs
-cost zero, including pairs tied in either coordinate. The \emph{energy} $E$
-is the sum over unordered pairs of distinct copies.
-
-\subsection{The sites and their two labelings}
-
-The scale $L$ separates the sites. We give each edge $T$ copies so that
-the saving from selecting a vertex will exceed both the geometric error
-and the error from realizing the points as jobs. The larger multiplicity
-$M$ forces the two possible core labelings. Put $s=n+3$ and choose
-\begin{equation}\label{eq:point-parameters}
-\begin{aligned}
- L&=1000s^3, & U&=(n+2)L,\\
- h_i&=\frac L2+L\sum_{j:\,(i,j)\in F}(j-i), & H_0&=\sum_{i=0}^{n-1} h_i,\\
- T&=L^2,\qquad M=L^7, & P&=T(H_0+|F|).
-\end{aligned}
+Write each edge as $e=(i,j)$ with $i<j$ and put $d_e=j-i$. For a
+vertex set $S$, let $F[S]$ denote the edges with both ends in $S$.
+Consider the score
+\begin{equation}\label{eq:point-score}
+ \Phi(S)=-\tfrac12|S|+\sum_{e\in F[S]}d_e.
 \end{equation}
-At center $c_i=(iL,(n-i)L)$ place the groups in Figure~\ref{fig:sites}.
-The four groups $A_i,B_i,C_i,D_i$ form the \emph{core} at $i$.
-For each $(i,j)\in F$ add $T$ copies of the \emph{edge point}
-\[
- w_{ij}=(jL+5,(n-i)L+4).
-\]
-The local copies at the centers and the edge points together constitute
-the $P$ auxiliary points. All coordinates lie in $[0,U]$, since the largest
-offset is $10<L$. Counting multiplicities gives $m=6nM+P$ points.
-Since $\sum_{(i,j)\in F}(j-i)\le n^3$ and $|F|\le n^2$, we have
-$H_0+|F|\le Ls^3$. Thus $P\le L^4$ and $m\le 7nM$.
-Write $E_0$ for their minimum energy.
+Removing an endpoint of an edge in $F[S]$ loses half a unit and saves
+at least one. Thus $\min_S\Phi(S)=-\alpha(G_0)/2$.
+
+We encode this score by labeling a multiset of integer points.
+Each occurrence receives a label, left or right, corresponding to
+an early or a late job in Section~\ref{sec:transfer}. Two occurrences
+\emph{interact} if one is strictly larger in both coordinates.
+An interacting pair costs $|\Delta y|$ for two left labels and
+$|\Delta x|$ for two right labels. All other pairs cost zero,
+including those tied in either coordinate. The \emph{energy} is the
+sum of the costs over unordered pairs of occurrences.
+
+\subsection{One choice per vertex}
+
+Put $s=n+1$, $z=s+|F|$ and set
+\begin{equation}\label{eq:point-parameters}
+ U=32(n+2),\qquad M=4096s^2z^2,\qquad T=262144s^3.
+\end{equation}
+The sites $c_i=(32i,32(n-i))$ lie on a line of slope $-1$.
+At each site the four core groups in Figure~\ref{fig:sites} will
+encode one binary choice. We first work with the multiplicities in
+the figure. Section~\ref{sec:transfer} multiplies them and all other
+point multiplicities by $T$.
 
 \begin{figure}[tbp]
 \centering
@@ -193,188 +241,201 @@ Write $E_0$ for their minimum energy.
 \toprule
 Group & Offset from $c_i$ & Copies\\
 \midrule
-$A_i$ & $(6,2)$  & $2M$\\
-$B_i$ & $(2,6)$  & $M$\\
-$C_i$ & $(8,8)$  & $M$\\
-$D_i$ & $(4,10)$ & $2M$\\
+$A_i$ & $(27,3)$  & $2M$\\
+$B_i$ & $(2,7)$   & $M$\\
+$C_i$ & $(30,9)$  & $M$\\
+$D_i$ & $(4,11)$  & $2M$\\
 \midrule
-Local & $(5,0)$  & $Th_i$\\
+$X_i$ & $(25,0)$  & $h_i$\\
+$Y_i$ & $(25,2)$  & $g_i$\\
 \bottomrule
 \end{tabular}
-\hspace{2em}
-\begin{tikzpicture}[x=0.30cm,y=0.30cm,baseline=42pt]
-  \coordinate (A) at (6,2);
-  \coordinate (B) at (2,6);
-  \coordinate (C) at (8,8);
-  \coordinate (D) at (4,10);
-  \coordinate (W) at (5,0);
+\hspace{1.5em}
+\begin{tikzpicture}[x=0.18cm,y=0.31cm,baseline=45pt]
+  \coordinate (A) at (27,3);
+  \coordinate (B) at (2,7);
+  \coordinate (C) at (30,9);
+  \coordinate (D) at (4,11);
+  \coordinate (X) at (25,0);
+  \coordinate (Y) at (25,2);
   \draw[line width=0.85pt] (D) -- (B) -- (C) -- (A);
-  \draw[dashed,line width=0.6pt] (A) -- (W) to[bend right=28] (C);
-  \fill (A) circle (2.1pt) node[left=2pt] {$A_i$};
+  \draw[dashed,line width=0.6pt] (A) -- (X) to[out=0,in=-55,looseness=1.3] (C);
+  \draw[dashed,line width=0.6pt] (A) -- (Y) to[out=90,in=225] (C);
+  \fill (A) circle (2.1pt) node[below right=1pt,inner sep=1pt] {$A_i$};
   \fill (B) circle (2.1pt) node[left=2pt] {$B_i$};
   \fill (C) circle (2.1pt) node[right=2pt] {$C_i$};
   \fill (D) circle (2.1pt) node[right=2pt] {$D_i$};
-  \draw[fill=white,line width=0.7pt] (W) circle (2.3pt) node[left=2pt] {Local};
+  \draw[fill=white,line width=0.7pt] (X) circle (2.3pt) node[left=2pt] {$X_i$};
+  \draw[fill=white,line width=0.7pt] (Y) circle (2.3pt) node[left=2pt] {$Y_i$};
 \end{tikzpicture}
-\caption{Groups at center $i$, drawn at their stated offsets. Solid segments
-show the core interactions. Dashed segments join the local group to the two
-core groups with which it interacts.}
+\caption{The four core groups form a path (solid lines).
+Each local group interacts with $A_i$ and $C_i$ (dashed lines).
+The two local groups have the same first coordinate.}
 \label{fig:sites}
 \end{figure}
 
-There is an optimal labeling uniform on each group of coincident copies.
-Indeed, fix all labels outside any specified group of identical copies.
-The copies in the group do not interact with one another and face the
-same two costs from outside. Giving all of them the cheaper label cannot
-increase $E$. Starting from an optimum, apply this operation to each group
-in turn. Each step preserves uniformity on the groups already treated.
-
-At distinct centers the horizontal and vertical orders of core points
-are opposite. Within one center the core interactions form exactly the
-path $D_i,B_i,C_i,A_i$ in Figure~\ref{fig:sites}. In a uniform labeling,
-equal labels across any edge of this path cost at least $2M^2$, since
-both coordinate differences are at least two and each group has at least
-$M$ copies. Giving opposite labels across every path edge leaves only
-pairs incident to auxiliary points. Even with arbitrary auxiliary labels,
-their cost is at most
+For every edge $e=(i,j)$ add one point
+$w_e=(32j+16,32(n-i)+5)$. It interacts with cores at the endpoints
+and at every site between them. To cancel the linear terms in these
+interactions, place two local groups $X_t,Y_t$ at each site $t$.
+Their multiplicities are
 \[
- 6nMUP+UP^2 \le M^2\left(\frac{6s^2}{L^2}+\frac{s}{L^5}\right)<2M^2,
+ h_t=16+32\sum_{j:\,(t,j)\in F}(j-t),\qquad
+ g_t=\sum_{e\in F}\ell_{et}.
 \]
-using $U\le sL$ and $P\le L^4$.
-Thus every uniform optimum colors all core paths properly.
-
-Let $r_i=1$ if $A_i,B_i$ are right and $r_i=0$ if they are left.
-The groups $C_i,D_i$ have the opposite label. In either case exactly
-$3M$ core copies carry each label at center $i$. We interpret $r_i=1$
-as selecting vertex $i$.
-
-\subsection{Costs for a fixed selection}
-
-Fix $r=(r_0,\ldots,r_{n-1})$ and the corresponding proper core labeling.
-To separate the auxiliary choices, omit all pairs of auxiliary points.
-For each interaction of $w_{ij}$ with a core copy at $t$, replace the
-horizontal and vertical distances by $(j-t)L$ and $(t-i)L$, respectively.
-Determine interactions \emph{before} making these replacements, even when
-a replacement distance is zero. Keep all local-to-core costs unchanged.
-Denote the resulting energy by $\widetilde E$.
-
-Each omitted pair costs at most $U$. These pairs include, for example,
-an edge point and a local copy at an intervening site. By the offsets in
-Figure~\ref{fig:sites}, each replacement changes a cost by at most $10$,
-and each edge point meets at most $6nM$ core copies. Consequently, for
-every choice of the auxiliary labels,
-\begin{equation}\label{eq:point-error}
- |E-\widetilde E|\leq \varepsilon
- :=60Mn|F|T+UP^2.
+For $e=(i,j)$ the contribution to $g_t$ is
+\[
+ \ell_{et}=
+ \begin{cases}
+ 4(d_e-1)+13 & t=i,\\
+ 5 & t=j,\\
+ 9 & i<t<j,\\
+ 0 & \text{otherwise}.
+ \end{cases}
+\]
+A group of multiplicity zero is omitted. All points lie in $[0,U]^2$.
+Write $H_{\rm loc}=\sum_t h_t$ and $G_{\rm loc}=\sum_t g_t$. The local copies and edge
+points together form the auxiliary points. Their number $P$ and the
+total number $m_0$ of occurrences satisfy
+\begin{equation}\label{eq:point-counts}
+ P=H_{\rm loc}+G_{\rm loc}+|F|=16n+\sum_{e\in F}(45d_e+6)\le64sz\le M,\qquad
+ m_0=6nM+P\le7sM.
 \end{equation}
-The same error bound holds for the minima
-over any common set of labelings. In $\widetilde E$ we can minimize over
-the auxiliary labels separately.
+Indeed, each edge adds $32d_e$ to $H_{\rm loc}$ and $13d_e+5$ to $G_{\rm loc}$.
 
-Among core groups, a local copy at $i$ interacts only with $A_i$ and $C_i$.
-For $r_i=0$, its left cost is $2M\cdot 2$ from $A_i$ and its right cost
-is $M\cdot 3$ from $C_i$. For $r_i=1$, its left cost is $M\cdot 8$ from
-$C_i$ and its right cost is $2M\cdot 1$ from $A_i$. Thus the minimum
-over all local labels contributes $MT\sum_i h_i(3-r_i)$.
+There is an optimum in which coincident copies have the same label.
+They do not interact with each other and face identical costs when all
+other labels are fixed. Assign each group its cheaper label in turn.
+It follows also that multiplying every multiplicity by $T$ multiplies
+the minimum energy by $T^2$, since every uniform labeling scales by
+this factor.
 
-Now fix $(i,j)\in F$ and put $d=j-i$. At center $i$, $w_{ij}$ lies
-to the right of the entire core but above only $A_i$, whose vertical
-offset is less than four. At $j$, it lies above the entire core but to
-the right of only $B_j,D_j$, whose horizontal offsets are less than five.
-It dominates every core point at $i<t<j$. For $t<i$ or $t>j$ the two
-coordinates have opposite orders, so there is no interaction.
+At distinct sites the core groups have opposite coordinate orders.
+At one site, any monochromatic edge of the core path costs at least
+$2M^2$ under a uniform labeling. We will see that the optimum lies
+below this bound. An alternating path has $A_i,B_i$ on one side
+and $C_i,D_i$ on the other. Write $r_i=1$ if $A_i,B_i$ are right
+and $r_i=0$ otherwise, and set $S=\{i:r_i=1\}$.
 
-If $w_{ij}$ is left, each interior center $t$ contributes $3M(t-i)L$.
-If it is right, the same center contributes $3M(j-t)L$. The sums agree,
-since
+\subsection{Exact cancellation along an edge}
+
+Each side of the path has $3M$ copies. Summing the offset vectors
+over these copies gives $M(56,13)$ on $A_i,B_i$ and $M(38,31)$ on
+$C_i,D_i$. The horizontal sums differ by $18M$, and the vertical
+sums differ by the same amount in the opposite direction.
+Thus changing a site from
+$r_i=0$ to $r_i=1$ reduces the charge to an edge point dominating
+the whole site by $18M$ \emph{under either label} of that point.
+This equality allows the spacing to remain fixed as $n$ grows.
+
+Define
 \[
- 3ML\sum_{i<t<j}(t-i)
- =3ML\sum_{i<t<j}(j-t)
- =3ML\binom d2.
+ p_e=96\binom{d_e}{2}+10(d_e-1)+24,\qquad
+ b=M\left(5H_{\rm loc}+2G_{\rm loc}+\sum_{e\in F}p_e\right),\qquad
+ \varepsilon=UP|F|.
 \]
-At the endpoints, a right label can incur a positive rounded cost only
-at $i$, where $A_i$ supplies $2Mr_i$ right copies. A left label can incur
-one only at $j$, where $B_j,D_j$ supply $M(1-r_j)+2Mr_j$ left copies.
-For a single copy, in units of $MdL$, the endpoint costs are
-\[
-\begin{array}{ccccc}
-\toprule
-r_i & r_j & \text{Left} & \text{Right} & \text{Minimum}\\
-\midrule
-0 & 0 & 1 & 0 & 0\\
-0 & 1 & 2 & 0 & 0\\
-1 & 0 & 1 & 2 & 1\\
-1 & 1 & 2 & 2 & 2\\
-\bottomrule
-\end{array}
-\]
-Hence the minimum endpoint contribution per copy is $MdL\,r_i(1+r_j)$.
-
-\subsection{The saving from an independent set}
-
-The term $MTdL\,r_i$ across all copies charges the smaller endpoint even when $j$ is
-unselected. This explains why $h_i$ counts spans only for edges whose
-smaller endpoint is $i$. Summing the local savings gives
-\[
- MT\sum_i h_i r_i
- =\frac{MTL}{2}\sum_i r_i+MTL\sum_{(i,j)\in F}(j-i)r_i,
-\]
-which cancels all such charges and leaves a uniform saving per selected
-vertex. Put
-\[
- Q_{\rm base}=3MT\left(H_0+L\sum_{(i,j)\in F}\binom{j-i}{2}\right).
-\]
-Combining the local, interior, and endpoint contributions, the minimum
-of $\widetilde E$ for fixed $r$ is
-\begin{equation}\label{eq:point-score}
- Q(r)=Q_{\rm base}+MTL\sum_{(i,j)\in F}(j-i)r_ir_j
-             -\frac{MTL}{2}\sum_i r_i.
-\end{equation}
 
 \begin{lemma}\label{lem:energy}
-The minimum energy $E_0$ satisfies
+The minimum energy $E_{\min}$ of the $m_0$ occurrences satisfies
 \[
- \left|E_0-\left(Q_{\rm base}-\frac{MTL}{2}\alpha(G_0)\right)\right|
- \leq\varepsilon .
+ b-16M\alpha(G_0)\ \le\ E_{\min}\
+ \le\ b-16M\alpha(G_0)+\varepsilon,
+ \qquad \varepsilon\le M,\qquad b\ge80Mn.
 \]
 \end{lemma}
 
 \begin{proof}
-If two selected vertices are adjacent, deselecting either removes at
-least $MTL$ in penalties in \eqref{eq:point-score} and sacrifices only
-$MTL/2$ in savings. Thus every minimizer of $Q$ selects an independent
-set. For such a set $I$ the value is $Q_{\rm base}-MTL|I|/2$, so a
-maximum independent set minimizes $Q$. An exact optimum for $E$ exists
-among the proper uniform core labelings. Minimizing
-\eqref{eq:point-error} over these labelings and all auxiliary choices
-gives the claimed bound.
+Temporarily discard pairs of auxiliary points. Local groups at the
+same site tie in the first coordinate and those at distinct sites
+have opposite coordinate orders. Hence every discarded pair of
+positive cost contains an edge point. These pairs cost at most
+$UP|F|\le64s\cdot64sz\cdot z=M$ in total under any labeling.
+
+Fix alternating cores. We can now optimize each auxiliary label
+separately. Measure costs in units of $M$. The two local groups
+meet only $A_t,C_t$ among the cores. The following entries give
+the left and right costs of a single copy, in that order.
+\[
+\begin{array}{c|cc|c}
+ & r_t=0 & r_t=1 & \text{Minimum}\\
+\hline
+ X_t & (6,5) & (9,4) & 5-r_t\\
+ Y_t & (2,5) & (7,4) & 2+2r_t
+\end{array}
+\]
+
+For $e=(i,j)$ put $d=j-i$ and $u=d-1$.
+The point $w_e$ dominates only $A_i$ at site $i$, only $B_j,D_j$
+at site $j$, and all four core groups at each site $i<t<j$.
+It meets no other cores. The charges from these sites are
+\[
+\begin{array}{c|cc}
+ \text{Site} & \text{Left} & \text{Right}\\
+ \hline
+ i & 4(1-r_i) & 2(32d-11)r_i\\
+ i<t<j & 96(t-i)+2-18r_t & 96(j-t)+10-18r_t\\
+ j & 32d-2+(32d-10)r_j & 24-10r_j
+\end{array}
+\]
+Both distance sums over the interior sites equal $96\binom d2$.
+Subtracting the left total from the right gives
+$-24u-10-32d r_j$ when $r_i=0$ and $8u+4+32d(1-r_j)$ when $r_i=1$.
+Thus right is cheaper exactly when $r_i=0$. Substitution gives
+\begin{equation}\label{eq:edge}
+ \min\{\text{left cost of }w_e,\text{right cost of }w_e\}
+ =p_e+32d\,r_i(1+r_j)-2\sum_t\ell_{et}r_t .
+\end{equation}
+
+Summing the last term over the edges gives $-2\sum_t g_t r_t$,
+which cancels the variable part of the $Y_t$ costs. The $X_t$ costs
+contribute $-\sum_t h_t r_t=-16|S|-32\sum_{e=(i,j)\in F}d_e r_i$
+in addition to their constant part. This removes the remaining
+linear edge terms. Restoring the unit $M$, the minimum for these
+cores with auxiliary pairs discarded is
+\[
+ b-16M|S|+32M\sum_{e\in F[S]}d_e=b+32M\Phi(S).
+\]
+
+It remains to justify alternation. Since $H_{\rm loc}\ge16n$, we have $b\ge80Mn$.
+Also $p_e\le130s^2$ and $5H_{\rm loc}+2G_{\rm loc}\le5P\le320sz$. Consequently
+\[
+ b+\varepsilon\le M(320sz+130s^2|F|+1)<2M^2
+\]
+by~\eqref{eq:point-parameters}. Taking $S$ empty and restoring the
+discarded pairs gives a labeling of cost at most $b+\varepsilon$.
+Thus every uniform optimum alternates on each core path.
+Minimizing over $S$ using~\eqref{eq:point-score} and bounding the
+discarded costs between zero and $\varepsilon$ proves the lemma.
 \end{proof}
 
 
 \section{From point labels to linear extensions}\label{sec:transfer}
 
-Every point becomes a middle vertex. We can place it early, just after
-its last required source, or late, just before its first required sink.
-To read a labeling from an arbitrary extension we need only cut the
-extension at one well-chosen special vertex.
+Each point specifies a gap among the sources and a gap among the sinks.
+Placing its job in one of these gaps realizes the corresponding label.
+In an arbitrary extension, moving a job away from its gap can reduce
+the contribution of some pairs. We bound their number using the
+multiplicity of each coordinate.
 
 \subsection{The prefix construction}
 
 For now take any multiset of $m\ge 1$ integer points in $[0,U]^2$,
 where $U$ is a nonnegative integer. Put
 \[
- a=U+2,\qquad (q,j)=(x+1,U+1-y).
+ a=2(U+2),\qquad (q,j)=(x+1,U+1-y).
 \]
-Then $1\le q,j<a$. Two points interact precisely when their $q$ and $j$
+Then $1\le q,j\le a/2$. Two points interact precisely when their $q$ and $j$
 coordinates have strictly opposite orders. For an interacting pair the
 cost is $|\Delta j|$ for two left labels and $|\Delta q|$ for two right
 labels. A pair costs zero if it has opposite labels or does not
 interact, in particular if either coordinate is tied.
 
-Construct a directed graph $H$ with sources $S_1,\ldots,S_a$, sinks
+Let $D$ bound the number of occurrences with any one value of $q$
+and also the number with any one value of $j$. Choose an integer
+$K\ge 2aD$. Construct a directed graph $H$ with sources $S_1,\ldots,S_a$, sinks
 $T_1,\ldots,T_a$, and a set $\mathcal M$ of middle vertices. Each point
 occurrence gives one \emph{ordinary} middle vertex $v$ of type
-$(q_v,j_v)=(q,j)$. Add $K=ma$ \emph{special} middle vertices, all of
+$(q_v,j_v)=(q,j)$. Add $K$ \emph{special} middle vertices, all of
 type $(a,a)$. Thus $N=|V(H)|=2a+m+K$. Write
 $\mathcal S_i=\{S_1,\ldots,S_i\}$ and
 $\mathcal T_i=\{T_1,\ldots,T_i\}$. Every source points to every sink.
@@ -400,10 +461,10 @@ these intervals give precisely the full strict order of $H$.
 
 \subsection{Counting intervening vertices}
 
-Let $e$ be the number of arcs. For distinct middle vertices put
+Let $\rho$ be the number of arcs. For distinct middle vertices put
 $p(v,u)=\min(q_v,q_u)+\min(j_v,j_u)$ and define
 \begin{equation}\label{eq:transfer-baseline}
- B=e+a^3-a^2+K(2a^2-a)
+ B=\rho+a^3-a^2+K(2a^2-a)
     +\sum_{\{v,u\}\subseteq\mathcal M}p(v,u).
 \end{equation}
 The sum runs over unordered pairs of distinct vertices, including pairs
@@ -411,159 +472,158 @@ of copies of the same type. Write $\operatorname{OPT}(H)$ for the minimum
 of $\mathcal L(f)$ over linear extensions $f$ of $H$.
 
 \begin{lemma}\label{lem:sandwich}
-For any such point multiset with minimum energy $E_{\min}$,
+For any such multiset with minimum energy $E^*$,
 \begin{equation}\label{eq:transfer-sandwich}
- B+E_{\min}\ \le\ \operatorname{OPT}(H)\ \le\ B+E_{\min}+5ma^2.
+ B+E^*\le\OPT(H)\le B+E^*+m\binom{2a}{2}.
 \end{equation}
+Fix an extension $f$ and a special vertex $Z$. Label the ordinary
+vertices before $Z$ left and the others right. The resulting energy
+is at most $\mathcal L(f)-B$ for every choice of $Z$.
 \end{lemma}
 
 \begin{proof}
-Fix an extension $f$ and write $v<_f u$ when $f(v)<f(u)$.
-An arc $x\to z$ contributes one unit and a further unit for each
-triple $(x,y,z)$ with $x<_f y<_f z$. The first units sum to $e$.
-We group the triples by their number of middle vertices.
+Write $v<_f u$ if $v$ precedes $u$. An arc contributes one unit plus
+one for each intervening vertex. Hence $\mathcal L(f)-\rho$ counts
+three-element sets whose first and last vertices form an arc.
+Group them by the number of middle vertices.
 
-With no middle vertex we can compute lengths in the induced order on
-sources and sinks. All $a$ sources precede all $a$ sinks, so the
-$a^2$ arcs have average length $a$. Subtracting their first units gives
-$a^3-a^2$ triples.
+\emph{Zero or one middle.}
+Among boundary vertices, exactly the triples meeting both layers count.
+There are $2a\binom a2=a^3-a^2$ of them. A special vertex contributes
+with every pair of boundary vertices, hence $\binom{2a}{2}=2a^2-a$
+times. An ordinary vertex contributes with at most that many pairs.
+Write $R_f$ for this last contribution over all ordinary vertices.
+Thus $0\le R_f\le m\binom{2a}{2}$.
 
-Now count triples with a single middle vertex. Fix a special vertex
-$Z$. Each of the $a^2$ source--sink arcs contains $Z$.
-Each pair of sources gives one further
-triple on the arc from the earlier source to $Z$, and each pair of sinks
-gives one on the arc from $Z$ to the later sink. This gives
-$a^2+2\binom{a}{2}=2a^2-a$ triples per special vertex. For an ordinary
-middle $v$, at most $a^2$ source--sink arcs contain $v$. Each of at most
-$2a$ arcs incident to $v$ contains at most $2a$ sources and sinks
-combined. Thus the total $R_f$ for triples whose only middle vertex is
-ordinary satisfies $0\le R_f\le 5ma^2$.
-
-For two middles $v<_f u$, the possible triples are $(S_i,v,u)$ and
-$(v,u,T_i)$. Let $X_v$ be the set of sources before $v$ and $Y_v$
-the set of sinks after $v$. The count for this pair is
+\emph{Two middles.}
+Let $X_v$ be the sources before $v$ and $Y_v$ the sinks after $v$.
+For $v<_f u$ the only possibilities are $(S_i,v,u)$ and $(v,u,T_i)$.
+Their combined count defines the excess $\delta(v,u)$ by
 \begin{equation}\label{eq:transfer-pair}
  |X_v\cap\mathcal S_{q_u}|+|Y_u\cap\mathcal T_{j_v}|
- =p(v,u)+\delta_f(v,u).
+ =p(v,u)+\delta(v,u).
 \end{equation}
-Indeed, $X_v\supseteq\mathcal S_{q_v}$ and
-$Y_u\supseteq\mathcal T_{j_u}$, so the two intersections include the
-common prefixes and the excess $\delta_f(v,u)$ is nonnegative.
-It vanishes for two special vertices. No arc joins two middles, so
-three middles cannot form a triple. We have proved the identity
+The required prefixes $\mathcal S_{q_v}\subseteq X_v$ and
+$\mathcal T_{j_u}\subseteq Y_u$ make the excess nonnegative.
+We use $\delta$ for the unordered pair, always computing it with the
+earlier vertex first. Two special vertices have zero excess.
+No triple of middles counts, so
 \begin{equation}\label{eq:transfer-count}
- \mathcal L(f)=B+R_f+
- \sum_{\substack{v,u\in\mathcal M\\v<_f u}}\delta_f(v,u).
+ \mathcal L(f)=B+R_f+\sum_{\{v,u\}\subseteq\mathcal M}\delta(v,u).
 \end{equation}
 
-\emph{Cutting at a special vertex.}
-Write $\delta(v,u)$ for the excess with the earlier argument taken first
-in~\eqref{eq:transfer-pair}, regardless of how we name the pair.
-For a special vertex $Z$, its full prefixes give
+\emph{Reading the labels.}
+Cut at any special vertex $Z$. An ordinary $v$ is left if $v<_f Z$
+and right otherwise. From~\eqref{eq:transfer-pair},
 \[
-\delta(v,Z)=
-\begin{cases}
- |X_v|-q_v & \text{if }v<_f Z,\\
- |Y_v|-j_v & \text{if }Z<_f v .
-\end{cases}
+ \delta(v,Z)=
+ \begin{cases}
+ |X_v|-q_v & \text{on the left},\\
+ |Y_v|-j_v & \text{on the right}.
+ \end{cases}
 \]
-Fix such a $Z$. Label ordinary vertices before $Z$ left
-and those after $Z$ right. With $c_Z(v,u)$ denoting the corresponding
-energy of an ordinary pair, we claim
-\begin{equation}\label{eq:cut}
- c_Z(v,u)\le \delta(v,u)+a\bigl(\delta(v,Z)+\delta(u,Z)\bigr).
-\end{equation}
-We may assume $v<_f u$ and that the points interact and have the same
-label. If $v<_f u<_f Z$, then every sink follows $u$. Thus
-$\delta(v,u)\ge (j_v-j_u)_+$, where $z_+=\max\{z,0\}$.
-This pays the left cost if $q_v<q_u$. Otherwise $q_v>q_u$, and all
-$q_v$ sources required by $v$ precede $u$. Hence
-$\delta(u,Z)=|X_u|-q_u\ge q_v-q_u\ge1$, enough since the cost is at most $U<a$.
-
-If $Z<_f v<_f u$, then every source precedes $v$, so
-$\delta(v,u)\ge(q_u-q_v)_+$. This pays the right cost if $j_v>j_u$.
-Otherwise $j_u>j_v$ and $\delta(v,Z)=|Y_v|-j_v\ge j_u-j_v\ge1$.
-This proves~\eqref{eq:cut}, including arbitrary orders of the boundary vertices.
-
-Average~\eqref{eq:cut} over the $K$ possible cuts and sum over ordinary
-pairs. Write $O$ and $Z_*$ for the ordinary and special sets, respectively.
-Each ordinary vertex belongs to $m-1$ pairs. Thus
-\[
- E_{\min}\le \frac1K\sum_{Z\in Z_*}E_Z
- \le \sum_{\{v,u\}\subseteq O}\delta(v,u)
- +\frac{a(m-1)}K\sum_{v\in O,\,Z\in Z_*}\delta(v,Z)
- \le \mathcal L(f)-B,
-\]
-where $E_Z$ is the labeling energy at cut $Z$. The last inequality
-uses $K=ma$ and~\eqref{eq:transfer-count}.
-
-\emph{Realizing a labeling.}
-Start with $S_1,\ldots,S_a$, all special vertices, then $T_a,\ldots,T_1$.
-Insert left vertices just after $S_{q_v}$, ordering each gap by
-increasing $j_v$, and right vertices just before $T_{j_v}$, ordering
-each gap by decreasing $q_v$. These insertions respect both prefixes.
-Equation~\eqref{eq:transfer-pair} now gives the following excesses for
-$v<_f u$.
+Consider ordinary vertices $v<_f u$. Opposite labels cost zero.
+For equal labels, a \emph{shortfall} occurs when the pair cost exceeds
+$\delta(v,u)$. Every sink follows both left vertices, and every source
+precedes both right vertices. Thus~\eqref{eq:transfer-pair} gives the
+following bounds, where $r_+=\max\{r,0\}$.
 \[
 \begin{array}{lll}
 \toprule
-\text{Labels} & \text{Order within the block} & \delta(v,u)\\
+\text{Labels} & \text{Lower bound on }\delta(v,u)
+ & \text{Necessary for a shortfall}\\
 \midrule
-\text{Left, left} & q_v\le q_u & (j_v-j_u)_+\\
-\text{Right, right} & j_v\ge j_u & (q_u-q_v)_+\\
-\text{Left, right} & \text{Any} & 0\\
+\text{Left, left} & (j_v-j_u)_+ & q_u<q_v\le |X_u|\\
+\text{Right, right} & (q_u-q_v)_+ & j_v<j_u\le |Y_v|\\
 \bottomrule
 \end{array}
 \]
-The tie orders give zero in the first row when $q_v=q_u$ and in the
-second when $j_v=j_u$. Thus each entry is exactly the pair cost.
-For every left vertex $X_v=\mathcal S_{q_v}$, and for every right
-vertex $Y_v=\mathcal T_{j_v}$, so all pairs involving a special vertex
-have zero excess. The upper bound follows by using an optimal labeling
-and $R_f\le 5ma^2$.
+Indeed, on the left the bound covers the pair cost whenever $q_v\le q_u$,
+including ties. If $q_v>q_u$, all $q_v$ required sources of $v$ precede
+$u$. Charge any shortfall to $u$. The interval $(q_u,|X_u|]$ contains
+exactly $\delta(u,Z)$ integers, each shared by at most $D$ vertices.
+Thus at most $D\delta(u,Z)$ pairs can charge $u$. On the right the
+bound covers the cost whenever $j_v\ge j_u$. Otherwise the $j_u$ required
+sinks of $u$ all follow $v$. Charge the shortfall to $v$, which receives
+at most $D\delta(v,Z)$ charges by the same count in $(j_v,|Y_v|]$.
+
+Each charge is at most $a/2$. The coarser bound $a$ suffices.
+We cover the charges using all special
+vertices. For any special $Z'$, we have
+$\delta(v,Z)\le 2\delta(v,Z')$. The two excesses agree if both specials
+lie on the same side of $v$. If they straddle $v$, then
+$|X_v|=|Y_v|=a$, so both excesses lie in $[a/2,a-1]$. This is where
+we use the extra sources and sinks. For each ordinary $v$,
+\begin{equation}\label{eq:cut}
+ \text{total charged to }v
+ \ \le aD\delta(v,Z)\le \tfrac K2\delta(v,Z)
+ \le\sum_{Z'\ {\rm special}}\delta(v,Z').
+\end{equation}
+Adding these bounds to the ordinary pair excesses in
+\eqref{eq:transfer-count} proves the claim for every cut and the
+lower bound on $\OPT(H)$.
+
+\emph{Realizing the labels.}
+Start with $S_1,\ldots,S_a$, all specials, then $T_a,\ldots,T_1$.
+Insert each left vertex just after $S_{q_v}$, breaking ties by
+increasing $j_v$. Insert each right vertex just before $T_{j_v}$,
+breaking ties by decreasing $q_v$. This extension respects all arcs.
+Now $X_v=\mathcal S_{q_v}$ on the left and $Y_v=\mathcal T_{j_v}$ on
+the right. By~\eqref{eq:transfer-pair}, pairs with opposite labels
+and pairs involving specials have zero excess. For equal labels both
+bounds in the table are exact. The tie rules give zero excess when
+the sorting coordinates agree. Hence the excess sum equals the
+labeling energy, proving the upper bound by~\eqref{eq:transfer-count}.
 \end{proof}
 
-\subsection{One threshold for both errors}
+\subsection{Separating consecutive scores}
 
-\begin{theorem}\label{thm:minla}
-Deciding whether an interval order has a linear extension of total
-length at most a given integer is NP-complete even at height exactly
-three with every source below every sink. Equivalently, the
-orientation-respecting minimum linear arrangement decision problem is
-NP-complete on three-partite $\Gamma$-oriented graphs, even under these
-restrictions.
-\end{theorem}
-
-\begin{proof}
-Apply the prefix construction directly to the $m=6nM+P$ point
-occurrences in Section~\ref{sec:points}. By Lemmas~\ref{lem:energy}
-and~\ref{lem:sandwich},
-\begin{equation}\label{eq:combined}
- \left|\OPT(H)-B-\left(Q_{\rm base}-\frac{MTL}{2}\alpha(G_0)\right)\right|
- \le \varepsilon+5ma^2.
-\end{equation}
-The right side is smaller than half the saving from one vertex.
-Indeed, $MTL=L^{10}$, $a=U+2\le sL$, $m\le7nM$, and $P\le L^4$.
-Consequently
+\begin{proof}[Proof of Theorem~\ref{thm:minla}]
+Replace each point occurrence in Section~\ref{sec:points} by $T$ copies.
+The resulting $m=Tm_0=T(6nM+P)$ points have minimum energy
+$T^2 E_{\min}$. A fixed coordinate can occur among the cores of at
+most one site, since the offsets in each direction span less than the
+spacing $32$. Counting all six core units of that site and allowing all auxiliary points to share that
+coordinate gives at most $T(6M+P)\le 7TM$ occurrences. This bound
+also holds after replacing $(x,y)$ by $(q,j)$. We may therefore use
+$D=7TM$ and $K=512m$ in the prefix construction. Indeed, since
+$n\ge 1$ we have $a=64n+132\le196n$ and
 \[
- \frac{60Mn|F|T+UP^2+5ma^2}{MTL}
- \le\frac{60s^3+s+35s^3}{L}
- \le\frac{96}{1000}<\frac14.
+ 2aD\le 2\cdot196\cdot7\,nTM\le512\cdot6nTM\le K.
 \]
-Use the midpoint of the two consecutive scores for $k$ and $k-1$,
-\begin{equation}\label{eq:transfer-threshold}
- C=B+Q_{\rm base}-\frac{kMTL}{2}+\frac{MTL}{4}.
-\end{equation}
-This is integral since $4$ divides $L$, and nonnegative since
-$Q_{\rm base}\ge3MTH_0\ge3MTnL/2$. If $\alpha(G_0)\ge k$ then
-$\OPT(H)<C$. If $\alpha(G_0)\le k-1$ then $\OPT(H)>C$.
 
-Here $L=O(n^3)$, $a=O(n^4)$, $M=O(n^{21})$ and $m=O(n^{22})$.
-Hence $N=2a+m+ma=O(n^{26})$.
+The discarded point pairs and the triples with one ordinary middle
+can only increase the cost. Lemmas~\ref{lem:energy} and~\ref{lem:sandwich} give
+\begin{equation}\label{eq:combined}
+ 0\le \frac{\OPT(H)-B}{T^2}-\bigl(b-16M\alpha(G_0)\bigr)
+ \le \varepsilon+\frac{m}{T^2}\binom{2a}{2}<2M.
+\end{equation}
+For the last inequality recall $\varepsilon\le M$ and put $s=n+1$.
+Since $m_0\le7sM$ and $a\le132s$,
+\[
+ \frac{m}{T^2}\binom{2a}{2}
+ \le\frac{2m_0a^2}{T}\le\frac{2\cdot7\cdot132^2}{262144}\,M<M.
+\]
+Each unit increase in $\alpha(G_0)$ lowers the target score by $16M$.
+Choose the midpoint between the scores for $k$ and $k-1$ and set
+\begin{equation}\label{eq:transfer-threshold}
+ C=B+T^2\bigl(b-16Mk+8M\bigr).
+\end{equation}
+This is a nonnegative integer since $b\ge80Mn$ and $k\le n$.
+Equation~\eqref{eq:combined} gives $\OPT(H)<C$
+when $\alpha(G_0)\ge k$ and $\OPT(H)>C$ otherwise.
+
+With $z=s+|F|$, the number of vertices is
+\[
+ N=2a+513m=\Theta(s^6 z^2),
+\]
+since $6nTM\le m\le7sTM$, $T=262144s^3$ and $M=4096s^2z^2$.
+Thus the construction uses $\Theta(n^{10})$ vertices for
+$|F|=\Theta(n^2)$ and $\Theta(n^8)$ for $|F|=O(n)$.
 We can list the vertices, evaluate the
 prefix rules for every ordered pair to write the full adjacency matrix,
 and sum~\eqref{eq:transfer-baseline} over all middle pairs in polynomial
-time. Each $p(v,u)$ is at most $2a$, and all counts, products and
+time. Each $p(v,u)$ is at most $2a$ (with equality for two specials), and all counts, products and
 thresholds in the construction have polynomial magnitude in $n$.
 Thus $O(\log(n+2))$ bits per integer suffice and the reduction from
 Independent Set takes polynomial time in the binary model.
@@ -579,15 +639,12 @@ All checks take polynomial time in the input length.
 
 
 \section{The dimension of the precedence orders}\label{sec:dimension}
-A \emph{$k$-fold realizer} is a multiset of linear extensions in which
-each direction of every incomparable pair occurs at least $k$ times.
+A \emph{$\kappa$-fold realizer} is a multiset of linear extensions in which
+each direction of every incomparable pair occurs at least $\kappa$ times.
 The ordinary dimension $\odim(P)$ is the minimum size of a $1$-fold
-realizer. The fractional dimension $\fdim(P)$ is the infimum of $t/k$
-over $k$-fold realizers of size $t$, for integers $k\ge1$.
+realizer. The fractional dimension $\fdim(P)$ is the infimum of $t/\kappa$
+over $\kappa$-fold realizers of size $t$, for integers $\kappa\ge1$.
 See Brightwell and Scheinerman~\citep{bs} and Amb\"uhl et al.~\citep{amms}.
-Equivalently, for an upper bound of $1/\rho$ it suffices to give a rational
-distribution on extensions assigning each incomparable direction
-probability at least $\rho$. Clearing denominators gives the multiset.
 
 \begin{theorem}\label{thm:dimension}
 For every instance in the reduction of Theorem~\ref{thm:minla}, the
@@ -597,72 +654,61 @@ dimension in $[7/3,8/3]$.
 
 \begin{proof}
 \emph{Upper bounds.}
-Fix total orders $A$ and $J$ of \emph{all} middle vertices by
-nondecreasing $q$ and nonincreasing $j$, respectively. Break ties
-consistently within each order using distinct vertex indices. Use the
-following three extensions.
+Order the middle vertices by increasing $q$ in a list $Q$ and by
+decreasing $j$ in a list $J$, breaking ties consistently within each
+list. Consider three extensions.
 \begin{itemize}
-\item $E_1$ lists sources and sinks in increasing index order, all sources
-first, and inserts each middle just after $S_{q_v}$, using order $A$.
-\item $E_2$ lists sources and sinks in decreasing index order within each
-layer, sources first, and inserts each middle just before $T_{j_v}$,
-using order $J$.
-\item $E_3$ lists the sources in decreasing order, then the middles in the
-reverse of $A$, then the sinks in increasing order.
+\item $E_1$ lists sources and then sinks, each in increasing index order.
+Place each middle $v$ just after $S_{q_v}$, using $Q$ within gaps.
+\item $E_2$ lists sources and then sinks, each in decreasing index order.
+Place each middle $v$ just before $T_{j_v}$, using $J$ within gaps.
+\item $E_3$ lists sources in decreasing order, middles in reverse $Q$
+order, and sinks in increasing order.
 \end{itemize}
-The prefix constraints hold in each case. The pair $E_1,E_2$ reverses
-the orders inside each boundary layer, and $E_1,E_3$ reverse the middle
-order. For $i>q_v$ we have $v$ before $S_i$ in $E_1$ and after it in $E_3$.
-For $i>j_v$ we have $T_i$ before $v$ in $E_2$ and after it in $E_3$.
-This covers all incomparable pairs, proving $\odim(P)\le3$.
+The prefix constraints hold in all three. The first two extensions
+reverse each boundary layer, and the first and third reverse the
+middle layer. For $i>q_v$, job $v$ precedes $S_i$ in $E_1$ and follows
+it in $E_3$. For $i>j_v$, job $T_i$ precedes $v$ in $E_2$ and follows
+it in $E_3$. These are all incomparable pairs, so $\odim(P)\le3$.
 
-For fractional dimension, mix $E_1,E_2,E_3$ with probabilities $1/8,1/8,1/4$,
-respectively. With the remaining probability $1/2$, list the sources
-increasingly and sinks decreasingly. Toss a fair independent coin for
-each middle to select its slot from $E_1$ or $E_2$, retaining the corresponding
-tie order. In the common gap between the layers, put all left choices
-before all right choices. The resulting extension is feasible even for
-full prefixes.
+We now build a $3\omega$-fold realizer of size $8\omega$, where
+$\ell=\lceil\log_2(N+1)\rceil$ and $\omega=2^\ell$. Use $\omega$ copies each of
+$E_1,E_2$ and $2\omega$ copies of $E_3$. For the other $4\omega$ extensions,
+list sources increasingly and sinks decreasingly. Each middle chooses
+its early position from $E_1$ or its late position from $E_2$, with
+the same tie orders. In the gap between the two layers put all early
+choices before all late choices. Every special vertex lies in this gap
+regardless of its choice.
 
-The following probabilities suffice since their complements also lie in
-$[3/8,5/8]$. For the middle rows involving $x,y$, suppose $x$ precedes
-$y$ in $A$.
+To make the choices pairwise independent, assign distinct nonzero
+vectors $\xi_v\in\mathbb F_2^\ell$ to the jobs. For each seed
+$\zeta\in\mathbb F_2^\ell$, take four copies of the extension in which middle
+$v$ chooses early exactly when $\xi_v\cdot \zeta=0$. Two distinct nonzero
+vectors over $\mathbb F_2$ are linearly independent, so each joint
+choice for two middles occurs $\omega$ times among these $4\omega$ extensions.
+
+Across the full multiset, each pair of sources appears in increasing and
+decreasing order $5\omega$ and $3\omega$ times, respectively. For sinks the
+counts are reversed. Each admissible
+event $v<S_i$ or $T_i<v$ for an incomparable pair occurs $\omega+2\omega=3\omega$
+times. Its reverse occurs $5\omega$ times. Finally let $x$ precede $y$ in $Q$, and let $\eta=1$ if they
+occur in that order in $J$ and $0$ otherwise. The fixed extensions
+put $x$ first $\omega(1+\eta)$ times. The mixed extensions do so for
+early--early, early--late and, if $\eta=1$, late--late. In total
 \[
-\begin{array}{ll}
-\toprule
-\text{Event for an incomparable pair} & \text{Probability}\\
-\midrule
-\text{Two sources in increasing order} & 1/8+1/2=5/8\\
-\text{Two sinks in increasing order} & 1/8+1/4=3/8\\
-v\text{ before }S_i,\ i>q_v & 1/8+(1/2)(1/2)=3/8\\
-T_i\text{ before }v,\ i>j_v & 1/8+(1/2)(1/2)=3/8\\
-x\text{ before }y,\ x\text{ first in }J & 1/8+1/8+(1/2)(3/4)=5/8\\
-x\text{ before }y,\ y\text{ first in }J & 1/8+(1/2)(1/2)=3/8\\
-\bottomrule
-\end{array}
+ \omega(1+\eta)+\omega(2+\eta)=(3+2\eta)\omega\in\{3\omega,5\omega\}.
 \]
-Indeed, of the four equally likely slot choices for two middles, only
-the choice right for $x$ and left for $y$ reverses them when $A,J$
-agree. When $A,J$ disagree, exactly two choices reverse them. This gives
-$\fdim(P)\le 8/3$. The distribution serves only as a certificate in the
-proof and does not enter the scheduling instance.
-
-In fact, a certificate with only linearly many extensions
-suffices. Only pairwise independence of the coins was used. Set
-$d=\lceil\log_2(|\mathcal M|+1)\rceil$ and assign distinct nonzero
-vectors $b_v\in\mathbb F_2^d$ to the middles. For uniform
-$z\in\mathbb F_2^d$ use $b_v\cdot z$ as the coin of $v$. Any two
-distinct nonzero vectors over $\mathbb F_2$ are linearly independent,
-so every pair of outcomes is uniform. Taking $2^d$ copies each of
-$E_1,E_2$, $2^{d+1}$ copies of $E_3$ and four copies per seed gives a
-$3\cdot2^d$-fold realizer with $8\cdot2^d=O(N)$ extensions. Thus the
-reduction could supply this certificate explicitly in polynomial time.
+The reverse count is $(5-2\eta)\omega$.
+Thus every incomparable pair occurs at least $3\omega$ times in each
+direction, proving $\fdim(P)\le8/3$ with $8\omega\le16(N+1)$ extensions.
 
 \emph{Lower bounds.}
-A small suborder prevents the dimension from falling to two.
-At center zero choose one local copy, one $A_0$ copy and one $C_0$ copy,
-called $u,v,w$ in this order. Their offsets give
-$q_u<q_v<q_w$ and $j_u>j_v>j_w$. Define
+In any prefix construction, three middle vertices $u,v,w$ with
+$q_u<q_v<q_w$ and $j_u>j_v>j_w$ force $\fdim(P)\ge7/3$.
+Our construction contains such a triple at site zero, namely an $X_0$
+copy, an $A_0$ copy and a $C_0$ copy in that order. The first exists since
+$h_0\ge16$. To see the general
+claim, set
 \[
  s=S_{q_u+1},\qquad s'=S_{q_v+1},\qquad
  t=T_{j_v+1},\qquad t'=T_{j_w+1}.
@@ -680,147 +726,105 @@ last and first, would contradict the following respective precedences.
 \]
 For example, the first two events would put $v$ before $s$. At most
 three nonconsecutive events fit on a cycle of length seven. Counting
-event occurrences across a $k$-fold realizer of size $r$ therefore gives
-$7k\le3r$. This proves $\fdim(P)\ge7/3$ and forces
-$\odim(P)\ge3$. Reversing every extension preserves both bounds in
-both directions under duality.
+event occurrences across a $\kappa$-fold realizer of size $r$ therefore gives
+$7\kappa\le3r$. This proves $\fdim(P)\ge7/3$ and forces
+$\odim(P)\ge3$. Reversing every extension preserves both bounds under
+duality.
 \end{proof}
 
-
-\section{Two scheduling objectives from one arrangement}\label{sec:scheduling}
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-Let $H$ and $C$ be the graph and length threshold of
-Theorem~\ref{thm:minla}. Use its full arc set when counting degrees.
-For every vertex put
+Use the order $H$ and threshold $C$ from Theorem~\ref{thm:minla}.
+By Lemma~\ref{lem:schedule}, either scheduling problem on $H$ has
+a solution of value at most
 \[
- \lambda_v=N+d_H^-(v)-d_H^+(v),\qquad
- D_{\rm shift}=\frac{N^2(N+1)}2,\qquad C^*=D_{\rm shift}+\min\{C,N^3\}.
+ C^*=\Delta+\min\{C,N^3\}
 \]
-The shift by $N$ makes every $\lambda_v$ positive, with
-$1\le\lambda_v\le2N-1$. Since $\mathcal L(f)\le N^3$ for every feasible
-order, the cap preserves the decision and $C^*\le2N^3$.
+exactly when $\alpha(G_0)\ge k$. Indeed, packing the jobs in their
+original order never increases a completion time, and $\mathcal L(f)\le
+N^3$ for every extension. The order $H$ has height three, all minimal
+elements below all maximal elements and the dimension bounds of
+Theorem~\ref{thm:dimension}.
 
-In either scheduling problem we can pack the jobs consecutively from
-time zero in their original order. Precedence constraints still hold
-and no completion time increases. This also covers schedules allowing
-real start times. It suffices to consider permutations without idle time.
-
-For unit processing times use $H$ as the precedence order and
-$w_v=\lambda_v$. Completion time is position, so collecting the two
-endpoint contributions of every arc gives
-\begin{equation}\label{eq:degree}
- \sum_v w_v C_v
- =N\sum_v f(v)+\sum_v\bigl(d_H^-(v)-d_H^+(v)\bigr)f(v)
- =D_{\rm shift}+\mathcal L(f).
-\end{equation}
-
-For unit weights take the dual order $H^{\rm op}$ and set
-$p_v=\lambda_v$, still computed from $H$. Reverse the sequence $f$.
-Job $v$ now contributes its duration to its own completion time and to
-those of the $f(v)-1$ jobs after it. Thus
-\[
- \sum_v C_v=\sum_v p_v f(v)=D_{\rm shift}+\mathcal L(f).
-\]
-Reversal is a bijection between the two sets of extensions. This is
-the time--weight duality of Chudak and Hochbaum, as stated by
-Woeginger~\citep[Proposition 4]{woe}.
-
-Consequently either schedule has cost at most $C^*$ for some feasible
-sequence exactly when $\alpha(G_0)\ge k$. Reflecting all intervals
-in~\eqref{eq:prefix-intervals} about zero represents the dual, which
-again has height three and all minimal elements below all maximal ones.
-Theorem~\ref{thm:dimension} supplies the remaining restrictions.
-
-With indexed access to the matrix, computing all degrees and transposing
-the matrix take $O(N^2)$ additional word operations. Section~\ref{sec:verification}
-verifies a separate implementation with a polynomial time bound.
-All job parameters and
-the threshold are polynomially bounded in $N$, so writing them even in
-unary takes polynomial time. This gives strong NP-hardness. A proposed
-sequence and its objective value can also be checked in polynomial time.
+The degrees take $O(N^2)$ word operations to compute from an indexed
+matrix. Since $|b_v|\le N-1$, both $N+b_v$ and $N-b_v$ lie in
+$[1,2N-1]$. Also $\Delta\le N^3$, so $C^*\le2N^3$. Even writing all
+numerical data in unary takes polynomial time, proving strong NP-hardness.
 \end{proof}
 
-The reduction gives hardness for every fractional-dimension upper bound
-at least $8/3$. It leaves the smaller caps strictly between $2$ and $8/3$
-undecided. The construction also leaves open what happens at height
-three with exactly two minimal jobs.
+The argument leaves open the cases $2<c<8/3$ for the fractional-dimension
+cap and the restriction to height three with exactly two minimal jobs.
 
 
 \section{Formal verification and scope}\label{sec:verification}
-The Lean 4 development verifies the construction in
-Sections~\ref{sec:points} and~\ref{sec:transfer}.
-The following theorem names belong to the namespace
-\texttt{Gamma.Reduction.Small}. For $n>0$ and $0\le k\le n$,
-\texttt{correct} proves that $\alpha(G_0)\ge k$ if and only if some
-linear extension has total arc length at most $C$. The input stores
-each edge in the strict upper triangle of a Boolean matrix.
-The theorem \texttt{reduction\_family} checks nesting and the height
-bound, and \texttt{polynomial\_bound} gives $N\le c(n+3)^{26}$
-for an absolute constant $c$.
 
-To compare units, divide all ordinary point multiplicities by $T$.
-The normalized core unit is $\mu=L^5$, the local count is $h_i$,
-and each edge contributes one point. The graph uses the physical
-counts $T\mu=L^7$, $Th_i$ and $T$, respectively. As identical copies
-can receive a common label, restoring these counts multiplies the
-minimum point cost by $T^2$. The theorems \texttt{core\_mass} and
-\texttt{midpoint\_formula} identify the physical core unit and the
-threshold in~\eqref{eq:transfer-threshold}. On the yes side,
-\texttt{gap} shows that the point error and the cost $5ma^2$ of
-realizing the labels together fit within the margin $MTL/4$.
-The converse uses the cut averaging argument of~\eqref{eq:cut}
-for an arbitrary feasible order.
+Lean 4 verifies the three decision equivalences for a single output
+packet. The joint theorem is
+\texttt{Gamma.Reduction.Binary.\allowbreak verified\_reduction}. The input encodes
+$n>0$, $0\le k\le n$ and a Boolean matrix of $n^2$ entries in row order.
+Only the strict upper triangle determines the edges. The output encodes
+$N$, both precedence matrices, the common vector $\lambda$, and the
+thresholds $C,C^*$. The program uses the dual formulation of
+Section~\ref{sec:scheduling}. On the original order, the unit-weight
+instance instead has durations $N-b_v$. The separate theorems
+\texttt{Gamma.Schedule.\allowbreak same\_order\_identity} and
+\texttt{Gamma.Reduction.Small.\allowbreak same\_order} verify
+this identity and the associated decision equivalence. This second
+duration vector is not an output field.
 
-The theorem \texttt{both\_real} allows arbitrary nonnegative real
-start times, represented by Dedekind cuts of the rationals. Lean
-proves that packing the jobs in their original order weakly decreases
-each completion time and the weighted objective. The result includes
-the job and threshold bounds and the structural restrictions on both
-orders. For fractional dimension, Lean checks $7q\le 3r$ for every
-$q$-fold realizer with $r$ extensions. For the upper bound it assigns
-distinct nonzero binary labels to all $N$ jobs, of which only the
-middle jobs consult their coins. With $d=\lceil\log_2(N+1)\rceil$,
-the pairwise calculation gives a $3\cdot 2^d$-fold realizer with
-$8\cdot 2^d\le 16(N+1)$ extensions. Reversal gives the same bounds
-for the dual. These certificates are separate from the reduction output.
+\emph{Correspondence with the proof.}
+The program uses the multiplicities of Figure~\ref{fig:sites}, scaled
+by $T$. A block of count zero contributes no vertices. The formalization
+works first with unscaled counts and proves that scaling multiplies the
+minimum energy by $T^2$. The theorem \texttt{Gamma.Transfer.every\_cut}
+bounds the energy for any special cut. In the reverse implication Lean
+allows an extra $\varepsilon$ of slack in the point lower bound.
+For the forward implication Lean
+uses $5ma^2$ in place of $m\binom{2a}{2}$. After division by $T^2$
+this contributes at most $5\cdot7\cdot132^2M/262144<3M$.
+Together with $\varepsilon\le M$ this leaves the total error below
+$4M$, within the $8M$ midpoint margin in~\eqref{eq:transfer-threshold}.
 
-The joint theorem \texttt{Gamma.Reduction.Binary.verified\_reduction}
-connects all three decisions to the output of one fixed program on a
-binary tree machine. Each transition inspects or builds a bounded
-number of nodes, with immutable subtrees shared by reference.
-A leaf is encoded by $0$, and a pair by the encodings of its children
-followed by $1$. Integers are lists of binary digits, least significant
-first. The input $x$ encodes $n$, $k$ and the $n^2$ matrix entries in
-row order. The output $y$ encodes $N$, both precedence matrices, the
-shared job data and both thresholds. Lean proves uniqueness of these
-encodings. Unit parameters are implicit.
+The joint theorem gives the $O(n^{10})$ bound on $N$, the interval
+and dimension restrictions in both orientations, and a linear bound
+on the number of extensions in the fractional realizers.
+In \texttt{Gamma.Reduction.Small}, the theorems
+\texttt{size\_sensitive}, \texttt{size\_lower} and
+\texttt{sparse\_bound} give the bounds in terms of $n$ and $|F|$
+and the $O(n^8)$ specialization. The realizers are certificates separate from the output.
+Lean also verifies the packing argument for arbitrary nonnegative real
+start times, represented by Dedekind cuts of the rationals.
 
-If the computation dispatches $D$ instructions, the first halt occurs
-after exactly $|x|+2D+|y|+3$ transitions. Each dispatch has a matching
-return. The remaining terms count reading, writing and three changes
-of phase. Lean derives this identity from the transition function,
-including the stack operations. The program implements arithmetic by
-traversing digits and iterating simpler operations, including repeated
-addition for multiplication. The proof bounds dispatches and output
-size together by polynomials in a measure that counts list entries
-and uses the values of natural numbers. On valid inputs the dense
-matrix and $k\le n$ bound this measure linearly in $|x|$. Hence the
-first halting time is polynomial in the input bit length. The theorem
-gives existence of uniform constants and leaves the degree unspecified.
-It assumes a valid encoding with $n>0$ and $0\le k\le n$. Input validation
-and the substitution of a two-vertex instance in Section~\ref{sec:points}
-are outside the proof.
+\emph{Running time.}
+Each step of a fixed binary tree machine inspects or builds a bounded
+number of nodes, sharing immutable subtrees by reference. A leaf is
+encoded by $0$ and a pair by its two encodings followed by $1$.
+Natural numbers use canonical binary digits, least significant first.
+Lean proves that the encodings are injective and that the first halt
+on input $x$ with output $y$ takes exactly $|x|+2r+|y|+3$ steps.
+These count one step per input or output bit, $r$ instruction dispatches,
+$r$ returns and three changes of phase.
 
-Even for $n=1$, the $6L^7$ core copies alone force
-$N\ge 6L^7 a>10^{39}$. The script \texttt{checks/direct.py} compares
-the boundary size, job count, threshold and complete block list with
-independent formulas for all 360 labeled graph and target combinations
-with $1\le n\le4$. It works with multiplicities throughout.
-The full execution bound follows from the proof.
+Arithmetic uses digit operations and iteration. Lean bounds dispatches
+and output size by polynomials in a measure counting list entries and
+numerical values. On valid inputs the dense matrix and $k\le n$ make
+this measure $O(|x|)$. The polynomial degree is unspecified.
+A tape machine can simulate the first $t$ steps with polynomial overhead
+by scanning a table of the $O(t+1)$ allocated nodes. This simulation,
+input validation, the two-vertex substitution and Independent Set
+hardness are outside the formalization.
 
-After $t$ transitions only $O(t+1)$ nodes need have been allocated. A tape simulation can store their indices in a table and
-scan it for each access, with polynomial overhead. This simulation
-and the hardness of Independent Set are external to the Lean proof.
+The two explicit matrices alone contain $2N^2$ Boolean entries.
+For dense source graphs this is $\Theta(n^{20})$ entries. These powers
+describe the output of this reduction. They give no lower bound on
+other reductions. Even the one-vertex input gives more than $10^{14}$
+jobs, so we test the block representation before expansion.
+The script \texttt{checks/direct.py}
+checks the boundary size, job count, threshold and compressed block
+list against independent formulas on all 360 labeled graph and target
+combinations for $1\le n\le4$. The script \texttt{checks/every\_cut.py}
+checks the triple count and all cuts and labelings on two small orders.
+It also tests the coordinate charges on two padded examples with
+$K=2aD$ and $K<am$.
 
 \subsection*{Use of generative artificial intelligence}
 OpenAI GPT-6.2 Astra and GPT-6.3 Astra assisted with mathematical
