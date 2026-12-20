@@ -34,10 +34,15 @@ private theorem units (gs : List (Copies.Group Transfer.Point)) (b t : Nat) (ht 
     Copies.attainable (W .L) (W .R) gs b :=
   Copies.amplification _ _ gs b t 0 (Nat.pow_pos ht)
 
-/-- Each input and target satisfies both directions of the decision reduction. -/
-theorem correct (g : Graph n) (k : Nat) (hn : 0<n) (hk : k≤n)
-    (hs : (pairs g).length ≤ n) (hspan : ∀ i j, (i,j) ∈ pairs g → unit n ≤ j-i) :
-    independentYes g k ↔ decisionYes (reduction g k) := by
+/-- A point cost with room for the transfer error gives an accepting schedule.
+Every accepting schedule yields a point cost at most the unscaled target. -/
+theorem transfer_bounds (g : Graph n) (k : Nat) (hn : 0<n) (hs : (pairs g).length ≤ n) :
+    let bs := points n (pairs g)
+    let b := target n k (pairs g)
+    ((∃ v, Copies.attainable (W .L) (W .R) (groups bs) v ∧
+      T n^2*v + T n*rawErr (2*(U n+2)) bs ≤ T n^2*b) → decisionYes (reduction g k)) ∧
+    (decisionYes (reduction g k) → Copies.attainable (W .L) (W .R) (groups bs) b) := by
+  dsimp only
   let E := pairs g
   let bs := points n E
   let t := T n
@@ -63,18 +68,37 @@ theorem correct (g : Graph n) (k : Nat) (hn : 0<n) (hk : k≤n)
     omega
   obtain ⟨up,lo⟩ := arrange A b t bs (ordinary_points g) hpos pad (capacity g hn) (fiber_bound g)
     hw (havePins n A b t E) (cheap g k hs)
-  obtain ⟨fwd,rev⟩ := point_bounds g k hn hk hs hspan
   constructor
-  · intro yes
-    obtain ⟨v,ha,hv⟩ := fwd yes
-    have hm : t^2*v + t*rawErr A bs < t^2*b := midpoint hv (gap g hs)
+  · rintro ⟨v,ha,hm⟩
     obtain ⟨u,hu,he⟩ := (units (groups bs) v t ht).mpr ha
     apply up
-    · exact ⟨u, hu, Nat.le_sub_of_add_le (Nat.le_trans
-        (Nat.add_le_add_right he _) (Nat.le_of_lt hm))⟩
-    · exact Nat.le_trans (Nat.le_add_left _ _) (Nat.le_of_lt hm)
-  · intro yes
-    exact rev ((units (groups bs) b t ht).mp (lo yes))
+    · exact ⟨u, hu, Nat.le_sub_of_add_le (Nat.le_trans (Nat.add_le_add_right he _) hm)⟩
+    · exact Nat.le_trans (Nat.le_add_left _ _) hm
+  · exact fun yes => (units (groups bs) b t ht).mp (lo yes)
+
+/-- At the midpoint the point model and the schedule have the same answer. -/
+theorem midpoint_test (g : Graph n) (k : Nat) (hn : 0<n) (hk : k≤n)
+    (hs : (pairs g).length ≤ n) (hspan : ∀ i j, (i,j) ∈ pairs g → unit n ≤ j-i) :
+    Copies.attainable (W .L) (W .R) (groups (points n (pairs g))) (target n k (pairs g)) ↔
+      decisionYes (reduction g k) := by
+  obtain ⟨up,lo⟩ := transfer_bounds g k hn hs
+  obtain ⟨fwd,rev⟩ := point_bounds g k hn hk hs hspan
+  refine ⟨?_, lo⟩
+  intro ha
+  obtain ⟨v,hv,hm⟩ := fwd (rev ha)
+  exact up ⟨v,hv,Nat.le_of_lt (midpoint hm (gap g hs))⟩
+
+/-- Each input and target satisfies both directions of the decision reduction. -/
+theorem correct (g : Graph n) (k : Nat) (hn : 0<n) (hk : k≤n)
+    (hs : (pairs g).length ≤ n) (hspan : ∀ i j, (i,j) ∈ pairs g → unit n ≤ j-i) :
+    independentYes g k ↔ decisionYes (reduction g k) := by
+  rw [← midpoint_test g k hn hk hs hspan]
+  obtain ⟨fwd,rev⟩ := point_bounds g k hn hk hs hspan
+  refine ⟨?_, rev⟩
+  intro yes
+  obtain ⟨v,⟨u,hu,he⟩,hv⟩ := fwd yes
+  have := epsilon_lt g hs
+  exact ⟨u,hu,Nat.le_trans he (by omega)⟩
 
 theorem reduction_family (g : Graph n) (k : Nat) :
     IsGamma (reduction g k).graph ∧ HeightLE3 (reduction g k).graph :=

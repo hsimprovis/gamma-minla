@@ -41,7 +41,8 @@ scheduled = ['Gamma.Margins.margins', 'Gamma.Transfer.cut_inequality', 'Gamma.Tr
              'Gamma.Schedule.both', 'Gamma.Schedule.both_timed']
 scheduled += ['Gamma.Reduction.Layout.physical_lower_cut'] + [
     'Gamma.Reduction.Small.' + name for name in (
-        'belowBad', 'cheap', 'havePins', 'fiber_bound', 'Geo.edgeExact', 'gap', 'point_bounds', 'arrange', 'correct',
+        'belowBad', 'cheap', 'havePins', 'fiber_bound', 'Geo.edgeExact', 'gap', 'point_bounds', 'arrange',
+        'transfer_bounds', 'midpoint_test', 'correct',
         'polynomial_bound', 'reduction_family', 'midpoint_formula',
         'restricted', 'both', 'both_timed')]
 scheduled += [

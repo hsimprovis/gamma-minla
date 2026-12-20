@@ -14,6 +14,12 @@ For a source graph with r vertices and e edges, the reduction produces **Θ((r+e
 
 On height-three interval orders, both minimizing total completion time with equal weights and minimizing weighted completion time with unit durations are strongly NP-hard. The orders have dimension three and fractional dimension between 7/3 and 8/3.
 
+### How the shorter proof works
+
+The decision threshold lies halfway between two consecutive independent-set scores. A labeling that reaches this threshold yields an independent set. From that set we can choose a labeling with enough room to pay for placing the jobs in their prescribed gaps. This gives an exact decision equivalence even though the two costs can differ.
+
+In [SmallComplete.lean](lean/three-partite/SmallComplete.lean), `transfer_bounds` proves the two cost implications and `midpoint_test` combines them with the score gap. The [longer proof](https://github.com/hsimprovis/gamma-minla/blob/904089a3f6879191f400d6b5eb1925c1c0bedcc3/papers/Gamma-Scheduling-Preprint.pdf) gives more detail on the same construction.
+
 ### Where the exponent comes from
 
 [SpacedSource.lean](lean/three-partite/SpacedSource.lean) replaces every edge by a three-edge path and adds isolated vertices. The prepared graph has n = 5(r+e) vertices and at most n edges. Every edge spans at least ⌊n/16⌋+1 positions in the numbering. This lets us increase the reward for selecting a vertex while keeping the penalty for selecting both ends of an edge large enough.

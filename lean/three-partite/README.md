@@ -4,12 +4,14 @@ Start with [VerifiedReduction.lean](VerifiedReduction.lean). The theorem `Gamma.
 
 ## Why the vertex bound is quintic
 
-[SpacedSource](SpacedSource.lean) replaces each of the e edges by a three-edge path. It uses five bands of width n+e and isolated vertices to separate endpoints. The target increases by 4(n+e). [MachineSpace](MachineSpace.lean) implements the conversion on the binary tree machine. [Quintic](Quintic.lean) proves that the composed reduction `Spaced.reduce` has Θ((n+e)⁵) vertices for n ≥ 1. The theorem `Spaced.sparse_bound` specializes this to O(n⁵) for e ≤ 2n, including the NP-hard subcubic family. The dense bound remains O(n¹⁰). The binary program runs on the original matrix and performs the entire conversion.
+[SpacedSource](SpacedSource.lean) replaces each of the e edges by a three-edge path. It uses five bands of width n+e and isolated vertices to separate endpoints. The target increases by 4(n+e). [MachineSpace](MachineSpace.lean) implements the conversion on the binary tree machine. [Quintic](Quintic.lean) proves that the composed reduction `Spaced.reduce` has Θ((n+e)⁵) vertices for n ≥ 1. The theorem `Spaced.sparse_bound` specializes this to O(n⁵) for e ≤ 2n, including the NP-hard subcubic family. The dense bound remains O(n¹⁰). The verified entry point `Program.full.code` runs on the original matrix and performs the entire conversion.
 
 The remaining paragraphs use n for the **prepared** graph size. It has at most n edges, each with index span at least u = ⌊n/16⌋+1. The direct construction is in [SmallData.lean](SmallData.lean). The following theorems belong to Gamma.Reduction.Small.
 
 | Result | What Lean checks |
 |---|---|
+| transfer_bounds | A labeling that leaves room for the canonical error gives an arrangement below or at the threshold. Any accepted arrangement gives a labeling at or below the point target. |
+| midpoint_test | At the midpoint the labeling and arrangement decisions are equivalent. The score gap absorbs the canonical error. |
 | correct | Independent Set is equivalent to a feasible arrangement under the exact computed length bound. Every comparable pair is an arc. |
 | midpoint_formula | The threshold uses a midpoint plus a lower bound on the contribution of triples with one ordinary middle vertex. The physical core unit has multiplicity TM. |
 | reduction_family and polynomial_bound | Nested out-neighborhoods, height at most three and at most cSize (1+n)⁵ vertices. |

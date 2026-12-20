@@ -11,7 +11,8 @@ open Lean Gamma.Reduction
 run_cmd do
   let root := ``Binary.verified_reduction
   let (_, deps) := ((CollectAxioms.collect root).run (← getEnv)).run {}
-  let required := [``Small.correct, ``Small.gap, ``Small.belowBad, ``Small.fiber_bound,
+  let required := [``Small.correct, ``Small.midpoint_test, ``Small.transfer_bounds,
+    ``Small.gap, ``Small.belowBad, ``Small.fiber_bound,
     ``Spaced.sparse_bound, ``Spaced.correct, ``Spaced.separated, ``Spaced.sparse, ``Small.Geo.edgeExact, ``Gamma.Transfer.fiber_cut_sum,
     ``Small.polynomial_bound, ``Layout.pinned_lower, ``Layout.pinned_upper, ``Small.cheap, ``Small.havePins,
     ``Layout.pin_witness, ``Gamma.Transfer.Counting.pinned_lower, ``Gamma.Transfer.Counting.pinned_upper,
