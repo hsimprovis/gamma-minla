@@ -47,11 +47,13 @@ scheduled += [
     'Gamma.Dim.linearFamily_fold', 'Gamma.Dim.linearUpper',
     'Gamma.Schedule.compress_real', 'Gamma.Schedule.yes_iff_real',
     'Gamma.Reduction.Small.both_real',
-    'Gamma.Reduction.Small.Direct.reduction_operations',
-    'Gamma.Reduction.Small.Direct.reduction_words',
-    'Gamma.Reduction.Binary.logarithmic_width',
-    'Gamma.Reduction.Binary.polynomial_time',
-    'Gamma.Reduction.Binary.output_exact',
+    'Gamma.Reduction.Machine.steps_eval_iff',
+    'Gamma.Reduction.Machine.wire_steps_eval_iff',
+    'Gamma.Reduction.Machine.Model.run_eq',
+    'Gamma.Reduction.Machine.input_unique',
+    'Gamma.Reduction.Machine.output_unique',
+    'Gamma.Reduction.Machine.halt_iff',
+    'Gamma.Reduction.Machine.polynomial_time',
     'Gamma.Reduction.Binary.verified_reduction']
 assert set(scheduled) <= set(queries)
 assert len(queries) == len(set(queries))

@@ -23,11 +23,14 @@ The direct construction is in [SmallData.lean](SmallData.lean). The following th
 
 ## Binary running time
 
-[DirectRuntime](DirectRuntime.lean) counts the construction and full matrix emission. [DirectWords](DirectWords.lean) bounds observed values. [ScheduleOutput](ScheduleOutput.lean) transposes the emitted rows and computes the shared load vector and capped schedule bound. [BinaryProgram](BinaryProgram.lean) combines these passes. The input format has two unsigned binary headers of the bit length of n and a flat row-major array of n² bits. The packet contains N, both matrices, one load vector and both thresholds. Unit entries are implicit. [BinaryBound](BinaryBound.lean) proves exact recovery for valid inputs.
+[MachineTime](MachineTime.lean) defines one closed program and its input and output. For every valid packet x, the first halt occurs after exactly |x| + 2D + |y| + 3 transitions, where D counts instruction dispatches and y is the output packet. The theorem `halt_iff` characterizes the final bits for every fuel budget, including budgets too small to finish. The theorem `polynomial_time` gives uniform constants c and d bounding that time by c(|x| + 1)^d.
 
-The time bound is for a bit-cost RAM. Its word width depends only on n and is logarithmic by `logarithmic_width`. [BinaryCost](BinaryCost.lean) charges 3(w+1)² bit units for each counted word operation and each input or streamed output bit. Addresses use consecutive allocation with at most one fresh cell per store. [BinaryCodec](BinaryCodec.lean) proves the codec, ripple-carry addition and schoolbook multiplication correct and bounds the bit-column counts. [BitPolynomial](BitPolynomial.lean) supplies the polynomial closure rules. The theorem chooses polynomial constants before quantifying over inputs.
+* [MachineCore](MachineCore.lean) defines instructions on immutable binary trees. [MachineSteps](MachineSteps.lean) gives a deterministic transition function with a stack. One transition examines or creates a bounded number of nodes and can reuse subtree references. Every dispatch has a matching return. [MachineWire](MachineWire.lean) proves the exact cost including one transition per bit and three phase changes.
+* Packets use postfix trees. A leaf is 0 and an internal node is the encodings of its two children followed by 1. Numbers are canonical little-endian lists of Booleans. False is a leaf, true a pair of leaves. The input is (n, k, row-major list of n² entries). The output is (N, forward rows, reverse rows, shared loads, arrangement threshold, schedule threshold). Tuples associate to the right. Unit data are implicit. Both formats are injective.
+* [MachineDigits](MachineDigits.lean) and [MachineArith](MachineArith.lean) implement arithmetic with digit folds and iteration. [MachineLists](MachineLists.lean), [MachineMap](MachineMap.lean) and [MachineRanges](MachineRanges.lean) implement list operations. The instruction set has no primitive natural-number arithmetic or array access.
+* [MachineModel](MachineModel.lean) proves that the first-order computation returns the six fields of [ScheduleOutput](ScheduleOutput.lean). [MachineBuild](MachineBuild.lean) and [MachineEmit](MachineEmit.lean) implement it as machine code. [MachineFast](MachineFast.lean) and [BitPolynomial](BitPolynomial.lean) bound dispatches and result sizes together using numeric values and list lengths. [MachineSize](MachineSize.lean) relates this measure to packet lengths. The dense matrix and k ≤ n are essential to this argument.
 
-The loop charges and the list of monitored intermediate values are explicit parts of the model. The proof does not derive them from compiled machine instructions. Independent Set hardness is invoked separately. The running-time bound covers the decision instances and excludes printing optional realizers.
+The implementation favors simple proofs over speed. The time theorem covers valid inputs and excludes printing optional realizers. It measures tree-machine steps with shared references. A simulation by a tape machine, timing of native Lean code, and the hardness of Independent Set are outside the formalization. The separate [BinaryCodec](BinaryCodec.lean) arithmetic examples and the earlier word-operation bounds below play no role in the joint theorem.
 
 ## Build and audit
 
@@ -37,12 +40,13 @@ Use Lean and Lake 4.24.0 and Python 3.10 or later. No additional Lean packages o
 lake build
 python checks/audit.py
 lake env lean checks/dependencies.lean
+lake env lean checks/machine.lean
 python checks/direct.py
 python checks/seven.py
 python checks/check_pairs.py
 ~~~
 
-The audit checks the dependencies on axioms of public named theorems, allowing only propext, Classical.choice and Quot.sound. The Lean dependency test traces the joint theorem through the cut, margins, real-time compression, linear realizer and binary cost proofs. It rejects dependence on the older decision and runtime proofs. The direct test compares the compiled reduction with separate formulas for every labeled graph on one to four vertices and every valid target. The remaining tests check the seven-job obstruction and the special-vertex inequality.
+The audit checks the dependencies on axioms of public named theorems, allowing only propext, Classical.choice and Quot.sound. The Lean dependency test traces the joint theorem through the cut, margins, real-time compression, linear realizer and machine proofs. It rejects dependence on the older decision and runtime proofs. The machine test checks bit carries, borrowing, input parsing, edge extraction and both schedules on a three-job example, including the transition just before halting. The direct test independently checks the mathematical construction for every labeled graph on one to four vertices and every valid target. The remaining tests check the seven-job obstruction and the special-vertex inequality.
 
 ## Earlier construction and shared results
 
@@ -57,7 +61,7 @@ Gamma.Reduction.correct and Gamma.Schedule.both_timed retain the previous constr
 | [Membership](Membership.lean) and [MembershipMachine](MembershipMachine.lean) | The decision verifier and its bound of 300(n + 1)⁴ operations in the stated word model. |
 | [Refutation](Refutation.lean) | The two-source instance with unrestricted optimum 226. The prefix-or-suffix restriction on eligible middle vertices raises the optimum to 227, counting all degree ties. |
 
-The manuscript's NP-completeness argument uses the classical NP-completeness of Independent Set and polynomial simulation of the stated word operations.
+The manuscript's NP-completeness argument uses the classical NP-completeness of Independent Set and the usual polynomial simulation of bounded local operations on shared trees.
 
 ## Independent calculations
 

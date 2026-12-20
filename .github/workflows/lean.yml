@@ -29,6 +29,7 @@ jobs:
         run: |
           python3 checks/audit.py
           lake env lean checks/dependencies.lean
+          lake env lean checks/machine.lean
           python3 checks/direct.py
           python3 checks/seven.py
           python3 checks/check_pairs.py

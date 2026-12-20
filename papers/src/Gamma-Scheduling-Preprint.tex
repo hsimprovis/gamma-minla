@@ -80,7 +80,8 @@ and Prot and Bellenguez-Morineau~\citep[Section 4.3]{prot} discuss exact
 optimization for fractional dimension strictly between two and three.
 The latter survey also asks about equal weights on interval orders.
 Theorem~\ref{thm:main} gives hardness within the indicated open interval
-and resolves the equal-weight case on a subclass. The dimension bounds
+and establishes strong NP-hardness for equal weights on interval orders,
+even at height three. The dimension bounds
 are promises on the instances produced by the reduction. No algorithm
 for recognizing a fractional-dimension bound is needed.
 
@@ -109,10 +110,10 @@ the interval $[b_v+1,i]$, where $b_v$ is the largest index of a set
 containing $v$, or zero if none does. Since $v\notin D_i$, we have
 $b_v<i$, and $u$ precedes $v$ exactly when its right endpoint is at most $b_v$.
 
-Every chain forms a clique in the underlying graph. Coloring vertices
-by the size of a longest chain ending there gives the reverse inequality
-between chromatic number and height. Thus the three-partite case has
-height at most three. We require arrangements to respect the orientation
+Every chain forms a clique in the underlying graph, so a three-partite
+graph has height at most three. Conversely, coloring each vertex by the
+size of a longest chain ending there uses at most three colors whenever
+the height is at most three. We require arrangements to respect the orientation
 throughout. Rafayelyan~\citep{raf} gave a polynomial algorithm for
 bipartite $\Gamma$-oriented graphs. Sargsyan~\citep{csit,rec} discussed
 the general complexity question and the bipartite case. We answer the
@@ -601,24 +602,24 @@ nondecreasing $q$ and nonincreasing $j$, respectively. Break ties
 consistently within each order using distinct vertex indices. Use the
 following three extensions.
 \begin{itemize}
-\item $L$ lists sources and sinks in increasing index order, all sources
+\item $E_1$ lists sources and sinks in increasing index order, all sources
 first, and inserts each middle just after $S_{q_v}$, using order $A$.
-\item $R$ lists sources and sinks in decreasing index order within each
+\item $E_2$ lists sources and sinks in decreasing index order within each
 layer, sources first, and inserts each middle just before $T_{j_v}$,
 using order $J$.
-\item $I$ lists the sources in decreasing order, then the middles in the
+\item $E_3$ lists the sources in decreasing order, then the middles in the
 reverse of $A$, then the sinks in increasing order.
 \end{itemize}
-The prefix constraints hold in each case. The pair $L,R$ reverses
-the orders inside each boundary layer, and $L,I$ reverse the middle
-order. For $i>q_v$ we have $v$ before $S_i$ in $L$ and after it in $I$.
-For $i>j_v$ we have $T_i$ before $v$ in $R$ and after it in $I$.
+The prefix constraints hold in each case. The pair $E_1,E_2$ reverses
+the orders inside each boundary layer, and $E_1,E_3$ reverse the middle
+order. For $i>q_v$ we have $v$ before $S_i$ in $E_1$ and after it in $E_3$.
+For $i>j_v$ we have $T_i$ before $v$ in $E_2$ and after it in $E_3$.
 This covers all incomparable pairs, proving $\odim(P)\le3$.
 
-For fractional dimension, mix $L,R,I$ with probabilities $1/8,1/8,1/4$,
+For fractional dimension, mix $E_1,E_2,E_3$ with probabilities $1/8,1/8,1/4$,
 respectively. With the remaining probability $1/2$, list the sources
 increasingly and sinks decreasingly. Toss a fair independent coin for
-each middle to select its slot from $L$ or $R$, retaining the corresponding
+each middle to select its slot from $E_1$ or $E_2$, retaining the corresponding
 tie order. In the common gap between the layers, put all left choices
 before all right choices. The resulting extension is feasible even for
 full prefixes.
@@ -653,7 +654,7 @@ vectors $b_v\in\mathbb F_2^d$ to the middles. For uniform
 $z\in\mathbb F_2^d$ use $b_v\cdot z$ as the coin of $v$. Any two
 distinct nonzero vectors over $\mathbb F_2$ are linearly independent,
 so every pair of outcomes is uniform. Taking $2^d$ copies each of
-$L,R$, $2^{d+1}$ copies of $I$ and four copies per seed gives a
+$E_1,E_2$, $2^{d+1}$ copies of $E_3$ and four copies per seed gives a
 $3\cdot2^d$-fold realizer with $8\cdot2^d=O(N)$ extensions. Thus the
 reduction could supply this certificate explicitly in polynomial time.
 
@@ -730,8 +731,10 @@ in~\eqref{eq:prefix-intervals} about zero represents the dual, which
 again has height three and all minimal elements below all maximal ones.
 Theorem~\ref{thm:dimension} supplies the remaining restrictions.
 
-Computing all degrees and, where needed, transposing the adjacency
-matrix take $O(N^2)$ additional word operations. All job parameters and
+With indexed access to the matrix, computing all degrees and transposing
+the matrix take $O(N^2)$ additional word operations. Section~\ref{sec:verification}
+verifies a separate implementation with a polynomial time bound.
+All job parameters and
 the threshold are polynomially bounded in $N$, so writing them even in
 unary takes polynomial time. This gives strong NP-hardness. A proposed
 sequence and its objective value can also be checked in polynomial time.
@@ -781,21 +784,43 @@ the pairwise calculation gives a $3\cdot 2^d$-fold realizer with
 $8\cdot 2^d\le 16(N+1)$ extensions. Reversal gives the same bounds
 for the dual. These certificates are separate from the reduction output.
 
-The joint theorem \texttt{verified\_reduction} in the namespace
-\texttt{Gamma.Reduction.Binary} connects the three decisions to the
-decoded output and proves a polynomial cost bound in the input bit
-length. The input consists of two binary headers and $n^2$ adjacency
-bits. The output gives the two matrices, job data and thresholds.
-The model charges the program's loops in word operations, with
-$3(w+1)^2$ bit units per operation on a $w$-bit RAM and separate
-charges for reading input and streaming output. Lean bounds the
-observed intermediates and addresses, proves that $w=O(\log(n+2))$
-suffices, and verifies the arithmetic and column counts for binary
-addition and multiplication. The model specifies the charges for each
-routine and the registers to monitor by hand. The word width depends
-only on $n$. The correspondence to machine
-instructions and the invocation of Independent Set hardness remain
-outside the formal statements.
+The joint theorem \texttt{Gamma.Reduction.Binary.verified\_reduction}
+connects all three decisions to the output of one fixed program on a
+binary tree machine. Each transition inspects or builds a bounded
+number of nodes, with immutable subtrees shared by reference.
+A leaf is encoded by $0$, and a pair by the encodings of its children
+followed by $1$. Integers are lists of binary digits, least significant
+first. The input $x$ encodes $n$, $k$ and the $n^2$ matrix entries in
+row order. The output $y$ encodes $N$, both precedence matrices, the
+shared job data and both thresholds. Lean proves uniqueness of these
+encodings. Unit parameters are implicit.
+
+If the computation dispatches $D$ instructions, the first halt occurs
+after exactly $|x|+2D+|y|+3$ transitions. Each dispatch has a matching
+return. The remaining terms count reading, writing and three changes
+of phase. Lean derives this identity from the transition function,
+including the stack operations. The program implements arithmetic by
+traversing digits and iterating simpler operations, including repeated
+addition for multiplication. The proof bounds dispatches and output
+size together by polynomials in a measure that counts list entries
+and uses the values of natural numbers. On valid inputs the dense
+matrix and $k\le n$ bound this measure linearly in $|x|$. Hence the
+first halting time is polynomial in the input bit length. The theorem
+gives existence of uniform constants and leaves the degree unspecified.
+It assumes a valid encoding with $n>0$ and $0\le k\le n$. Input validation
+and the substitution of a two-vertex instance in Section~\ref{sec:points}
+are outside the proof.
+
+Even for $n=1$, the $6L^7$ core copies alone force
+$N\ge 6L^7 a>10^{39}$. The script \texttt{checks/direct.py} compares
+the boundary size, job count, threshold and complete block list with
+independent formulas for all 360 labeled graph and target combinations
+with $1\le n\le4$. It works with multiplicities throughout.
+The full execution bound follows from the proof.
+
+After $t$ transitions only $O(t+1)$ nodes need have been allocated. A tape simulation can store their indices in a table and
+scan it for each access, with polynomial overhead. This simulation
+and the hardness of Independent Set are external to the Lean proof.
 
 \subsection*{Use of generative artificial intelligence}
 OpenAI GPT-6.2 Astra and GPT-6.3 Astra assisted with mathematical

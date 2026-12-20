@@ -14,11 +14,14 @@ run_cmd do
     ``Small.polynomial_bound, ``Layout.physical_lower_cut,
     ``Gamma.Transfer.exists_good_cut, ``Small.restricted,
     ``Small.both_real, ``Gamma.Schedule.compress_real, ``Gamma.Schedule.yes_iff_real,
-    ``Gamma.Dim.linearUpper, ``Gamma.Dim.LinearCoins.pair, ``Binary.output_exact,
-    ``Binary.convert_matrix, ``Binary.polynomial_time, ``Binary.arithmetic,
-    ``Small.Direct.reduction_words, ``Small.Direct.reduction_operations]
+    ``Gamma.Dim.linearUpper, ``Gamma.Dim.LinearCoins.pair,
+    ``Machine.halt_iff, ``Machine.output_unique, ``Machine.polynomial_time,
+    ``Machine.wire_steps_eval_iff, ``Machine.steps_return, ``Machine.wireStep,
+    ``Machine.Model.run_eq, ``Machine.Program.reduction, ``Machine.input_mass,
+    ``Machine.output_size, ``Machine.inc, ``Machine.dec, ``Machine.Fast.iterate]
   let forbidden := [``Gamma.Reduction.correct, ``Gamma.Schedule.both,
-    ``Gamma.Reduction.Layout.physical_lower, ``Runtime.reduction_operations]
+    ``Gamma.Reduction.Layout.physical_lower, ``Runtime.reduction_operations,
+    ``Runtime.reduceAndEmit, ``Runtime.transferRun, ``Runtime.emit]
   for name in required do
     unless deps.visited.contains name do
       throwError "{root} is missing dependency {name}"

@@ -8,6 +8,7 @@ import Membership
 import RuntimeWords
 import SchedulingResults
 import SmallSchedules
+import BinaryCodec
 import VerifiedReduction
 
 /-! Umbrella import for the project and its regression tests. -/
