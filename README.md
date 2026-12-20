@@ -6,6 +6,14 @@ For a directed graph, a feasible arrangement numbers the vertices so that every 
 
 **The research manuscript proves that the decision problem is NP-complete on three-partite Γ-oriented graphs.** The reduction from Independent Set produces instances of height exactly three. On bipartite Γ-oriented graphs the problem has a polynomial-time algorithm. H. E. Sargsyan posed the question for the unrestricted Γ class in 2013. [Rafayelyan’s bipartite result](https://mpcs.sci.am/index.php/mpcs/article/view/356) · [Sargsyan’s 2013 paper, p. 96](https://csit.am/2013/proceedings/DMCA15.pdf#page=3) · [Sargsyan’s recursive proof](https://doi.org/10.46991/PYSUA.2014.48.1.048)
 
+## Height-three scheduling and the direct reduction
+
+[Anonymous preprint](papers/Gamma-Scheduling-Preprint.pdf) · [LaTeX source](papers/src/Gamma-Scheduling-Preprint.tex) · [Lean proof guide](lean/three-partite/README.md)
+
+The shorter construction uses O(n²⁶) vertices. It proves strong NP-hardness of minimizing total completion time with equal weights and of minimizing weighted completion time with unit durations. Both results hold on height-three interval orders of dimension three and fractional dimension between 7/3 and 8/3.
+
+The new Lean entry points are Gamma.Reduction.Small.correct, Gamma.Reduction.Small.both and Gamma.Reduction.Small.both_timed. The earlier manuscript and its original formalization remain available for comparison.
+
 ## Reading and reproducing the results
 
 The [graph-family map](papers/MinLA-graph-family-map.pdf) and [27-second animation](media/Gamma-MinLA-family-map.mp4) show where the complexity changes. The [illustrated examples](papers/MinLA-2012-annotated-excerpts.pdf) and [reduction walkthrough](media/Gamma-reduction-walkthrough.mp4) show how the middle vertices encode a path or cycle.

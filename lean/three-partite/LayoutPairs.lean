@@ -6,11 +6,11 @@ local notation "T" => Transfer.total
 local notation "P" => Transfer.pairs
 variable {I : Instance} {p : Order I.size}
 
-private theorem pairs_add (l : List α) (f g : α → α → Nat) :
+theorem pairs_add (l : List α) (f g : α → α → Nat) :
     P (fun i j => f i j + g i j) l = P f l + P g l := by
   induction l <;> simp_all [Transfer.pairs,total_add] <;> omega
 
-private theorem pairs_mem (l : List α) (f g : α → α → Nat)
+theorem pairs_mem (l : List α) (f g : α → α → Nat)
     (h : ∀ i ∈ l, ∀ j ∈ l, f i j = g i j) : P f l = P g l := by
   apply pairs_congr
   induction l with
@@ -19,13 +19,13 @@ private theorem pairs_mem (l : List α) (f g : α → α → Nat)
     exact List.pairwise_cons.mpr ⟨fun j hj => h i (by simp) j (by simp [hj]),
       ih (fun x hx y hy => h x (by simp [hx]) y (by simp [hy]))⟩
 
-private theorem pairPart (I : Instance) (K : Nat) (f : MiddleIndex I → MiddleIndex I → Nat) :
+theorem pairPart (I : Instance) (K : Nat) (f : MiddleIndex I → MiddleIndex I → Nat) :
     P f (allIds I) = P f (specials I K) +
       T (fun i => T (fun z => f z i) (specials I K)) (others I K) + P f (others I K) := by
   have h : specials I K ++ others I K = allIds I := List.take_append_drop _ _
   rw [← Counting.total_swap,← pa,h]
 
-private theorem samePairs (hp : Feasible I.graph p) {K : Nat} (hc : classified I K) (s : Sides I) :
+theorem samePairs (hp : Feasible I.graph p) {K : Nat} (hc : classified I K) (s : Sides I) :
     P (phys hp s) (specials I K) = P (sharedID I) (specials I K) :=
   pairs_mem _ _ _ (fun i hi j hj => central_pair hp (good_of_classified hc) s i j
     (hc.1 i (mem_special hi)) (hc.1 j (mem_special hj)))

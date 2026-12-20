@@ -26,4 +26,9 @@ jobs:
       - if: matrix.project == 'three-partite'
         name: Audit named theorems
         working-directory: lean/three-partite
-        run: python3 checks/audit.py
+        run: |
+          python3 checks/audit.py
+          lake env lean checks/dependencies.lean
+          python3 checks/direct.py
+          python3 checks/seven.py
+          python3 checks/check_pairs.py

@@ -5,6 +5,8 @@ import subprocess
 import tempfile
 
 src = Path(__file__).resolve().parents[1]
+if not __debug__:
+    raise SystemExit("Run without -O so that every audit assertion is active.")
 queries = []
 for path in sorted(src.glob('*.lean')):
     ns = []
@@ -29,6 +31,19 @@ assert 'Gamma.MemberRAM.verifier_correct' in queries
 assert 'Gamma.MemberRAM.polynomial_steps' in queries
 assert 'Gamma.Reduction.Runtime.reduction_operations' in queries
 assert 'Gamma.Reduction.Runtime.threshold_value' in queries
+scheduled = ['Gamma.Margins.margins', 'Gamma.Transfer.cut_inequality', 'Gamma.Transfer.cut_sum', 'Gamma.Transfer.cut_average', 'Gamma.Transfer.exists_good_cut',
+             'Gamma.Dim.upper', 'Gamma.Dim.lower', 'Gamma.Dim.interval',
+             'Gamma.Dim.completeEnds', 'Gamma.Dim.profile', 'Gamma.Dim.Profile.reverse',
+             'Gamma.Schedule.weighted_correct', 'Gamma.Schedule.unweighted_correct',
+             'Gamma.Schedule.load_bounds', 'Gamma.Schedule.bound_small',
+             'Gamma.Schedule.objective_reverse', 'Gamma.Schedule.yes_iff_idle',
+             'Gamma.Schedule.both', 'Gamma.Schedule.both_timed']
+scheduled += ['Gamma.Reduction.Layout.physical_lower_cut'] + [
+    'Gamma.Reduction.Small.' + name for name in (
+        'core_dominance', 'gap', 'point_bounds', 'arrange', 'correct',
+        'polynomial_bound', 'reduction_family', 'midpoint_formula',
+        'restricted', 'both', 'both_timed')]
+assert set(scheduled) <= set(queries)
 assert len(queries) == len(set(queries))
 
 with tempfile.TemporaryDirectory(dir=src) as folder:
@@ -50,3 +65,5 @@ if axioms - {'propext', 'Classical.choice', 'Quot.sound'}:
 print(f'Checked dependencies of {len(results)} public named theorems.')
 print('Axioms used across these theorems: ' + ', '.join(sorted(axioms)))
 print("Gamma.Reduction.correct: " + dict(results)['Gamma.Reduction.correct'])
+for theorem in scheduled:
+    print(theorem + ": " + dict(results)[theorem])

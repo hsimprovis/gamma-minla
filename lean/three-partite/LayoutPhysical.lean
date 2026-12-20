@@ -14,7 +14,7 @@ def expandedArcs (I : Instance) :=
 def expandedBase (I : Instance) (K : Nat) :=
   expandedArcs I + (I.A^3-I.A^2) + K*(2*I.A^2-I.A) + P (sharedID I) (allIds I)
 
-private theorem identity (hp : Feasible I.graph p) (s : Sides I) (hg : Good I) :
+theorem identity (hp : Feasible I.graph p) (s : Sides I) (hg : Good I) :
     cost I.graph p = expandedArcs I + (I.A^3-I.A^2) +
       T (Counting.one (frame hp)) ((sortedIds I p).map (entry I p s)) +
       P (phys hp s) (allIds I) := by
