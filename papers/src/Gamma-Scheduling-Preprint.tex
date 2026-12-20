@@ -56,6 +56,12 @@ threshold is at most $2N^3$.
 \end{theorem}
 
 \subsection{Position in the scheduling literature}
+For arbitrary precedence constraints, both objectives in
+Theorem~\ref{thm:main} are already NP-hard
+(Lawler~\citep{lawler}, see also Prot and Bellenguez-Morineau~\citep{prot}).
+The issue here is whether hardness persists when a height-three
+interval representation restricts the possible precedence relations.
+
 The interaction between scheduling and order dimension can be seen through
 the vertex cover formulation of Correa and Schulz~\citep{cs} and
 Amb\"uhl and Mastrolilli~\citep{am}. In particular, the weighted problem
@@ -762,25 +768,40 @@ realizing the labels together fit within the margin $MTL/4$.
 The converse uses the cut averaging argument of~\eqref{eq:cut}
 for an arbitrary feasible order.
 
-The theorem \texttt{both} proves both scheduling equivalences,
-including the bounds on job data and the decision threshold.
-The theorem \texttt{both\_timed} allows nonnegative integer starts
-and idle time. Each theorem includes the structural restrictions
-on both the order and its dual. For fractional dimension, Lean
-checks $7q\le 3r$ for every $q$-fold realizer with $r$ extensions
-and constructs a $3\cdot 2^N$-fold realizer with $8\cdot 2^N$
-extensions. This family is used only in the proof.
+The theorem \texttt{both\_real} allows arbitrary nonnegative real
+start times, represented by Dedekind cuts of the rationals. Lean
+proves that packing the jobs in their original order weakly decreases
+each completion time and the weighted objective. The result includes
+the job and threshold bounds and the structural restrictions on both
+orders. For fractional dimension, Lean checks $7q\le 3r$ for every
+$q$-fold realizer with $r$ extensions. For the upper bound it assigns
+distinct nonzero binary labels to all $N$ jobs, of which only the
+middle jobs consult their coins. With $d=\lceil\log_2(N+1)\rceil$,
+the pairwise calculation gives a $3\cdot 2^d$-fold realizer with
+$8\cdot 2^d\le 16(N+1)$ extensions. Reversal gives the same bounds
+for the dual. These certificates are separate from the reduction output.
 
-The linear bound on the number of extensions via pairwise independence,
-the compression of schedules with real start times, and the complexity
-arguments, including Independent Set hardness and polynomial running
-time in the binary model, are proved or invoked on paper.
+The joint theorem \texttt{verified\_reduction} in the namespace
+\texttt{Gamma.Reduction.Binary} connects the three decisions to the
+decoded output and proves a polynomial cost bound in the input bit
+length. The input consists of two binary headers and $n^2$ adjacency
+bits. The output gives the two matrices, job data and thresholds.
+The model charges the program's loops in word operations, with
+$3(w+1)^2$ bit units per operation on a $w$-bit RAM and separate
+charges for reading input and streaming output. Lean bounds the
+observed intermediates and addresses, proves that $w=O(\log(n+2))$
+suffices, and verifies the arithmetic and column counts for binary
+addition and multiplication. The model specifies the charges for each
+routine and the registers to monitor by hand. The word width depends
+only on $n$. The correspondence to machine
+instructions and the invocation of Independent Set hardness remain
+outside the formal statements.
 
 \subsection*{Use of generative artificial intelligence}
 OpenAI GPT-6.2 Astra and GPT-6.3 Astra assisted with mathematical
 development, drafting, programming and Lean proofs. GPT-6.3 Astra and
-Anthropic Claude Opus 5.5 assisted with critical review, including
-review of selected Lean statements and proof excerpts. The models
+Anthropic Claude Opus 5.5 assisted with critical review of the
+manuscript, Lean definitions and proof scripts. The models
 were directed to seek counterexamples, test tied coordinates and
 arbitrary linear extensions, separate formal statements from complexity
 claims, and check the scope of the results against earlier work.
@@ -796,6 +817,7 @@ claims, and check the scope of the results against earlier work.
 \bibitem{cs} Correa JR, Schulz AS (2005) \href{https://doi.org/10.1287/moor.1050.0158}{Single-machine scheduling with precedence constraints}. \emph{Math. Oper. Res.} 30(4):1005--1021.
 \bibitem{fish} Fishburn PC (1970) \href{https://doi.org/10.1016/0022-2496(70)90062-3}{Intransitive indifference with unequal indifference intervals}. \emph{J. Math. Psych.} 7(1):144--149.
 \bibitem{karp} Karp RM (1972) \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{Reducibility among combinatorial problems}. Miller RE, Thatcher JW, eds. \emph{Complexity of Computer Computations} (Plenum Press, New York), 85--103.
+\bibitem{lawler} Lawler EL (1978) \href{https://doi.org/10.1016/S0167-5060(08)70323-6}{Sequencing jobs to minimize total weighted completion time subject to precedence constraints}. \emph{Ann. Discrete Math.} 2:75--90.
 \bibitem{prot} Prot D, Bellenguez-Morineau O (2018) \href{https://doi.org/10.1007/s10951-017-0519-z}{A survey on how the structure of precedence constraints may change the complexity class of scheduling problems}. \emph{J. Sched.} 21(1):3--16.
 \bibitem{raf} Rafayelyan LR (2009) \href{https://mpcs.sci.am/index.php/mpcs/article/view/356}{The minimum linear arrangement problem on bipartite $\Gamma$-oriented graphs}. \emph{Math. Probl. Comput. Sci.} 32:23--26.
 \bibitem{csit} Sargsyan H (2013) \href{https://csit.am/2013/proceedings/DMCA15.pdf}{On an approximation algorithm for MINLA problem restricted to some classes of graphs}. \emph{Proc. Computer Science and Information Technologies (CSIT 2013)} (Yerevan, Armenia), 94--96.

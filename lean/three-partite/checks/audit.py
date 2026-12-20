@@ -43,6 +43,16 @@ scheduled += ['Gamma.Reduction.Layout.physical_lower_cut'] + [
         'core_dominance', 'gap', 'point_bounds', 'arrange', 'correct',
         'polynomial_bound', 'reduction_family', 'midpoint_formula',
         'restricted', 'both', 'both_timed')]
+scheduled += [
+    'Gamma.Dim.linearFamily_fold', 'Gamma.Dim.linearUpper',
+    'Gamma.Schedule.compress_real', 'Gamma.Schedule.yes_iff_real',
+    'Gamma.Reduction.Small.both_real',
+    'Gamma.Reduction.Small.Direct.reduction_operations',
+    'Gamma.Reduction.Small.Direct.reduction_words',
+    'Gamma.Reduction.Binary.logarithmic_width',
+    'Gamma.Reduction.Binary.polynomial_time',
+    'Gamma.Reduction.Binary.output_exact',
+    'Gamma.Reduction.Binary.verified_reduction']
 assert set(scheduled) <= set(queries)
 assert len(queries) == len(set(queries))
 

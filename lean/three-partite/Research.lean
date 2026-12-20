@@ -8,5 +8,6 @@ import Membership
 import RuntimeWords
 import SchedulingResults
 import SmallSchedules
+import VerifiedReduction
 
 /-! Umbrella import for the project and its regression tests. -/

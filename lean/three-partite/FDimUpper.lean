@@ -36,7 +36,7 @@ private theorem before_total {x y : Key} (ht : x.tie ≠ y.tie) :
   unfold before
   omega
 
-private inductive Mode where
+inductive Mode where
   | left | right | inside | mix
 
 /-- Even slots are endpoint labels. Odd slots are the gaps immediately
@@ -67,7 +67,7 @@ private theorem key_arc (m : Mode) (b c : Bool) (i j : Nat) {x y : Vertex}
   cases x <;> cases y <;> simp [joins] at h
   all_goals cases m <;> simp [before, key] <;> (try split) <;> (try simp_all) <;> omega
 
-private abbrev Coins (n : Nat) := Fin n → Bool
+abbrev Coins (n : Nat) := Fin n → Bool
 
 private def ext (v : Fin n → Vertex) (m : Mode) (c : Coins n) :
     Ext (fromVertices v) where
@@ -81,13 +81,13 @@ private def ext (v : Fin n → Vertex) (m : Mode) (c : Coins n) :
     omega
   arc h := key_arc m _ _ _ _ h
 
-private noncomputable def score (i j : Nat) (x y : Vertex)
+noncomputable def score (i j : Nat) (x y : Vertex)
     (m : Mode) (b c : Bool) : Nat :=
   if before (key m b i x) (key m c j y) then 1 else 0
 
 /-- The fixed orders cover each direction. With the interior order counted
 twice and one mixed order per Boolean pair, the coverage is at least three. -/
-private theorem local_cover (i j : Nat) (x y : Vertex) (hne : i ≠ j)
+theorem local_cover (i j : Nat) (x y : Vertex) (hne : i ≠ j)
     (hxy : ¬ joins x y = true) (hyx : ¬ joins y x = true) :
     let s := score i j x y
     let d := s .left false false + (s .right false false + s .inside false false)
@@ -109,7 +109,7 @@ private theorem three (v : Fin n → Vertex) : Three (fromVertices v) := by
 
 /-- A block gives masses 1/8, 1/8 and 1/4 to the three fixed orders
 and the remaining half to the mixed order selected by the given coins. -/
-private def block (v : Fin n → Vertex) (c : Coins n) : List (Ext (fromVertices v)) :=
+def block (v : Fin n → Vertex) (c : Coins n) : List (Ext (fromVertices v)) :=
   let m := ext v .mix c
   standard v ++ [ext v .inside (fun _ => false), m, m, m, m]
 
@@ -150,7 +150,7 @@ private theorem hits_flip (v : Fin n → Vertex) (l : List (Fin n)) (c : Coins n
       rw [flip_flip, Nat.add_comm]
     · rw [flip_comm r k, ih _ h, ih _ h]
 
-private theorem block_hits (v : Fin n → Vertex) (c : Coins n) (i j : Fin n) :
+theorem block_hits (v : Fin n → Vertex) (c : Coins n) (i j : Fin n) :
     let s := score i.val j.val (v i) (v j)
     hits (block v c) i j =
       s .left false false + (s .right false false + s .inside false false) +

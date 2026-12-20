@@ -12,7 +12,7 @@ For a directed graph, a feasible arrangement numbers the vertices so that every 
 
 The shorter construction uses O(n²⁶) vertices. It proves strong NP-hardness of minimizing total completion time with equal weights and of minimizing weighted completion time with unit durations. Both results hold on height-three interval orders of dimension three and fractional dimension between 7/3 and 8/3.
 
-The new Lean entry points are Gamma.Reduction.Small.correct, Gamma.Reduction.Small.both and Gamma.Reduction.Small.both_timed. The earlier manuscript and its original formalization remain available for comparison.
+Start with [the joint Lean theorem](lean/three-partite/VerifiedReduction.lean), `Gamma.Reduction.Binary.verified_reduction`. It connects the decoded output to all three decision problems, including schedules with real start times. It also gives linear-size fractional realizers for both orders and a polynomial running-time bound in the stated bit-cost RAM model. The earlier manuscript and its original formalization remain available for comparison.
 
 ## Reading and reproducing the results
 
@@ -21,7 +21,7 @@ The [graph-family map](papers/MinLA-graph-family-map.pdf) and [27-second animati
 | Directory | Contents |
 | --- | --- |
 | [papers](papers/) | Research manuscript, proof notes, corrected 2012 audit and a literature map with links to the authors’ results. |
-| [lean/three-partite](lean/three-partite/) | Independent Set reduction, graph-class proof, correctness in both directions, polynomial bounds and certificate verification. The main equivalence is `Gamma.Reduction.correct`. |
+| [lean/three-partite](lean/three-partite/) | The direct construction, both scheduling results, binary running time and structural certificates. The graph equivalence is `Gamma.Reduction.Small.correct`. |
 | [lean/audit-2012](lean/audit-2012/) | Formal audit of the earlier bipartite reduction. Start with `Audit.lean` for the explicit arc-list equivalence and the counterexample to the printed sign. |
 | [examples](examples/) | Exact compressed reductions for the three-vertex chain, three-edge path and four-cycle, with multiplicities, thresholds and witnesses. |
 | [media](media/) | Graph drawings, animated walkthroughs and interactive illustrations. |
