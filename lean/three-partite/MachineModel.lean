@@ -23,14 +23,16 @@ def edges (n : Nat) (xs : List Bool) : List (Nat × Nat) :=
 
 def L (_n : Nat) := 32
 
-def M (n : Nat) (es : List (Nat × Nat)) := 4096*(1+n)^2*(1+n+es.length)^2
+def M (n : Nat) (_es : List (Nat × Nat)) := 16777216*(1+n)^3
 
-def T (n : Nat) := 262144*(1+n)^3
+def T (n : Nat) := 67108864*(1+n)
+
+def rewardUnit (n : Nat) := n / 16 + 1
 
 def U (n : Nat) := (n+2) * L n
 
 def h (n : Nat) (es : List (Nat × Nat)) (i : Nat) :=
-  L n / 2 + L n * (es.map (fun e => if decide (e.1 = i) then e.2-i else 0)).sum
+  16 * rewardUnit n + L n * (es.map (fun e => if decide (e.1 = i) then e.2-i else 0)).sum
 
 def bonus (es : List (Nat × Nat)) (i : Nat) :=
   (es.map fun e =>
@@ -46,7 +48,7 @@ def target (n k : Nat) (es : List (Nat × Nat)) :=
   let G := ((List.range n).map (bonus es)).sum
   let Z := (es.map (fun e => 96*choose (e.2-e.1)+10*(e.2-e.1-1)+24)).sum
   let C := m*(5*H + 2*G + Z)
-  C + m*L n/4 - k*(m*L n/2)
+  C + m*(8*rewardUnit n) - k*(m*(16*rewardUnit n))
 
 -- In a block, the three numbers are q, j and multiplicity.
 def node (n x y c : Nat) : Triple := (x+1, U n+1-y, c)
@@ -72,12 +74,20 @@ def contribution (bs : List Triple) (i : Nat) :=
 
 def pairSum (bs : List Triple) := ((List.range bs.length).map (contribution bs)).sum
 
+def reserveTerm (A : Nat) (b : Triple) :=
+  let t := 32 * (b.1 / 32)
+  let r := b.1 - t
+  b.2.2 * (if decide (r = 17) || decide (r = 26) then 0
+    else (A*t + 2*t*(A-t) + t*t) - 1024*A)
+
+def reserve (A : Nat) (bs : List Triple) := (bs.map (reserveTerm A)).sum
+
 def transfer (A b t : Nat) (bs : List Triple) : Compressed :=
   let K := t * mass bs * 512
   let blocks := (A,A,K) :: bs.map (fun p => (p.1, p.2.1, t*p.2.2))
   let arcs := A^2 + (blocks.map (fun c => (c.1+c.2.1)*c.2.2)).sum
   let C := arcs + (A^3 - A^2) + K*(2*A^2-A) + pairSum blocks
-  (A,blocks,C+t^2*b)
+  (A,blocks,C+t^2*b+t*reserve A bs)
 
 def build (n k : Nat) (es : List (Nat × Nat)) :=
   transfer (2*(U n+2)) (target n k es) (T n) (points n es)
@@ -142,7 +152,7 @@ theorem edges_eq (n : Nat) (a : Array Bool) : edges n a.toList = pairs (cells n 
 
 private theorem h_eq (n : Nat) (es : Edges) : h n es = Small.h n es := by
   funext i
-  simp [h, Small.h, L, Small.L]
+  simp [h, Small.h, L, Small.L, rewardUnit, Small.half, Small.unit]
 
 private theorem bonus_eq (n : Nat) (es : Edges) : bonus es = Small.bonus n es := by
   funext i
@@ -178,9 +188,20 @@ private theorem pairSum_eq (bs : List Block) : pairSum (bs.map block) = pairCons
     rw [List.map_cons, pairSum_cons, ih, pairConstant, List.map_map]
     rfl
 
+private theorem reserve_eq (A : Nat) (bs : List Block) :
+    reserve A (bs.map block) = Small.reserve A bs := by
+  unfold reserve Small.reserve
+  rw [List.map_map]
+  congr 1
+  apply List.map_congr_left
+  intro x _
+  simp only [Function.comp_apply, reserveTerm, block, Small.indexOf, point,
+    Bool.or_eq_true, decide_eq_true_eq]
+  split <;> rfl
+
 private theorem transfer_eq (A b t : Nat) (bs : List Block) :
     transfer A b t (bs.map block) = compress (Small.transfer A b t bs) := by
-  simp only [compress, Small.transfer, transfer, mass_eq, List.map_cons, List.map_map,
+  simp only [compress, Small.transfer, transfer, mass_eq, reserve_eq, List.map_cons, List.map_map,
     Function.comp_def]
   have hp := pairSum_eq (⟨A,A,t*total bs*512⟩ :: bs.map (fun p => {p with count := t*p.count}))
   simp only [List.map_cons, List.map_map, Function.comp_def, block] at hp
@@ -229,6 +250,10 @@ private theorem emit_eq (I : Instance) : emit (compress I) = pack (Binary.expect
     Function.comp_def, arc_eq, pack, Binary.expected, Binary.matrix, Schedule.bound,
     Schedule.offset_formula]
   rfl
+
+theorem from_pairs_eq {n : Nat} (g : Graph n) (k : Nat) :
+    emit (build n k (pairs g)) = pack (Binary.expected (Small.reduction g k)) := by
+  rw [build_eq,emit_eq]
 
 theorem run_eq (n k : Nat) (a : Array Bool) :
     run (n,k,a.toList) = pack (Binary.expected (Small.reduction (cells n a) k)) := by

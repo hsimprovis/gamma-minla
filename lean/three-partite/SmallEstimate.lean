@@ -94,12 +94,12 @@ theorem upper (g : Graph n) (r : Nat → Bool) : ∃ f,
   unfold E at *
   omega
 
-theorem lower (g : Graph n) (hn : 0<n) (k : Nat) (f : Tag → Bool)
+theorem lower (g : Graph n) (hn : 0<n) (hs : (pairs g).length ≤ n) (k : Nat) (f : Tag → Bool)
     (ht : price n (pairs g) f ≤ (target n k (pairs g) : Int)) :
     ∃ r, modelSum n (pairs g) r - (Small.epsilon n (pairs g) : Int) ≤ price n (pairs g) f := by
   let E := pairs g
   let r := fun i => f (.core i .B)
-  have hf : Proper n f r := isProper g hn k f ht
+  have hf : Proper n f r := isProper g hn hs k f ht
   refine ⟨r,?_⟩
   have aux := (aux_limits g f).1
   have he := ss_mono E (fun p hp => (edgeBounds g p hp r f hf).1)

@@ -77,23 +77,36 @@ private theorem edgesModel (g : Graph n) (E : List (IS.Edge n)) (he : ∀ e ∈ 
     cases hu : r e.u.val <;> cases hv : r e.v.val <;>
       simp [Geo.gross,IS.Internal, hw, hu, hv] <;> grind
 
+def scaledScore (es : List (IS.Edge n)) (s : List (Fin n)) : Int :=
+  (unit n:Int) * (s.length:Int) - 2 * (IS.penalty es s:Int)
+
+private theorem selected_sum (g : Graph n) (s : List (Fin n)) (hd : s.Nodup) :
+    (s.map (fun v => Small.h n (pairs g) v.val)).sum =
+      half n * s.length + 32 * frontWeight (weighted g) s := by
+  have sum : (s.map (fun v => Small.h n (pairs g) v.val)).sum =
+      (s.map (copies (weighted g) 16)).sum + (half n - 16) * s.length := by
+    clear hd
+    induction s with
+    | nil => simp
+    | cons v s ih =>
+      rw [List.map_cons, List.sum_cons, h_eq_copies, ih, List.map_cons, List.sum_cons,
+        List.length_cons, Nat.mul_add, Nat.mul_one]
+      omega
+  have hu : 16 + (half n - 16) = half n := by unfold half unit; omega
+  rw [sum, copies_sum _ _ s hd]
+  have he := congrArg (· * s.length) hu
+  simp only [Nat.add_mul] at he
+  omega
+
 theorem modelSum_eq (g : Graph n) (r : Nat → Bool) :
     modelSum n (pairs g) r = (Small.base n (pairs g):Int) -
-      (Small.M n (pairs g):Int)*(Small.half n:Int)*IS.score (weighted g) (select n r) := by
+      (Small.M n (pairs g):Int)*16*scaledScore (weighted g) (select n r) := by
   let E := pairs g
   let M := Small.M n E
   let s := select n r
   let f := fun v : Fin n => Small.h n E v.val
   have hr : (List.finRange n).map Fin.val = List.range n := by
     apply List.ext_getElem <;> simp [Fin.cast]
-  have hf : f = copies (weighted g) (Small.half n) := by
-    funext v
-    rw [copies_pairs, ← Small.L_half]
-    unfold f Small.h E
-    congr 3
-    apply List.map_congr_left
-    rintro ⟨a,j⟩ _
-    by_cases hh : a = v.val <;> simp [hh]
   have hl := locals (List.finRange n) r f M
   have ht : ((List.finRange n).map f).sum = Small.H n E := by
     simp only [Small.H, ← hr, List.map_map]; rfl
@@ -109,12 +122,10 @@ theorem modelSum_eq (g : Graph n) (r : Nat → Bool) :
     simp only [← hr, ss_map]; rfl
   unfold modelSum
   rw [Int.add_assoc,Geo.cancel,h3, hl, ht, h1, he]
-  rw [← rounded_score (weighted g) (Small.half n) (Small.base n E) (M:Int) s
-    ((nodup_vertices n).filter _)]
-  unfold rounded Small.base
+  unfold scaledScore Small.base
   rw [h2]
   change (5:Int)*(M:Int)*(Small.H n E:Int) - (M:Int)*((s.map f).sum:Int) + _ = _
-  rw [hf]
+  rw [show (s.map f).sum = _ from selected_sum g s ((nodup_vertices n).filter _)]
   simp only [Int.natCast_mul, Int.natCast_add, Int.cast_ofNat_Int, Small.half]
   unfold M E s
   grind
@@ -123,16 +134,9 @@ theorem target_int (g : Graph n) (k : Nat) (hk : k ≤ n) :
     (target n k (pairs g):Int) = (Small.base n (pairs g):Int) -
         (Small.M n (pairs g):Int)*(Small.half n:Int)*k +
         (Small.M n (pairs g):Int)*(Small.quarter n:Int) := by
-  let M := Small.M n (pairs g)
-  have h₂ : M * Small.L n / 2 = M * Small.half n := by
-    rw [Small.L_half, ← Nat.mul_assoc, Nat.mul_comm M 2, Nat.mul_assoc]; omega
-  have h₄ : M * Small.L n / 4 = M * Small.quarter n := by
-    rw [(Small.dividers n).1, ← Nat.mul_assoc, Nat.mul_comm M 4, Nat.mul_assoc]; omega
   have h := Small.threshold_nonnegative g k hk
-  change k * (M * Small.L n / 2) ≤ _ at h
-  change (((Small.base n (pairs g) + M * Small.L n / 4 - k*(M * Small.L n/2)):Nat):Int) = _
-  rw [h₂] at h
-  rw [h₂, h₄, Int.ofNat_sub (by omega)]
+  unfold target
+  rw [Int.ofNat_sub (by omega)]
   simp only [Int.natCast_mul, Int.natCast_add]
   grind
 

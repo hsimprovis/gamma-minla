@@ -114,18 +114,19 @@ namespace Gamma.Reduction.Small
 open Schedule
 
 /-- Both scheduling reductions allow initial and intermediate real idle time. -/
-theorem both_real {n : Nat} (g : Graph n) (k : Nat) (hn : 0 < n) (hk : k ≤ n) :
+theorem both_real {n : Nat} (g : Graph n) (k : Nat) (hn : 0 < n) (hk : k ≤ n)
+    (hs : (pairs g).length ≤ n) (hspan : ∀ i j, (i,j) ∈ pairs g → unit n ≤ j-i) :
     let I := reduction g k
     let h := I.graph
     let v := load h
     let b := bound I
-    I.size ≤ cSize * (1+n)^10 ∧
+    I.size ≤ cSize * (1+n)^5 ∧
     Restricted h ∧ Restricted (Dim.dual h) ∧
     (∀ i, 1 ≤ v i ∧ v i ≤ 2 * I.size - 1) ∧
     b ≤ 2 * I.size^3 ∧
     (independentYes g k ↔ yesReal h ones v b) ∧
     (independentYes g k ↔ yesReal (Dim.dual h) v ones b) := by
-  obtain ⟨sz, a, d, nums, cap, w, u⟩ := both g k hn hk
+  obtain ⟨sz, a, d, nums, cap, w, u⟩ := both g k hn hk hs hspan
   exact ⟨sz, a, d, nums, cap, w.trans (yes_iff_real _ _ _ _),
     u.trans (yes_iff_real _ _ _ _)⟩
 

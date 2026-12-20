@@ -2,14 +2,17 @@
 
 Start with [VerifiedReduction.lean](VerifiedReduction.lean). The theorem `Gamma.Reduction.Binary.verified_reduction` combines the decoded binary output, cost bound, three decision equivalences and structural certificates. The input graph uses the strict upper triangle of a Boolean matrix on n vertices. The target k is a natural number, with 0 < n and k ≤ n.
 
-The direct construction is in [SmallData.lean](SmallData.lean). The following theorems belong to Gamma.Reduction.Small.
+## Why the vertex bound is quintic
+
+[SpacedSource](SpacedSource.lean) replaces each of the e edges by a three-edge path. It uses five bands of width n+e and isolated vertices to separate endpoints. The target increases by 4(n+e). [MachineSpace](MachineSpace.lean) implements the conversion on the binary tree machine. [Quintic](Quintic.lean) proves that the composed reduction `Spaced.reduce` has Θ((n+e)⁵) vertices for n ≥ 1. The theorem `Spaced.sparse_bound` specializes this to O(n⁵) for e ≤ 2n, including the NP-hard subcubic family. The dense bound remains O(n¹⁰). The binary program runs on the original matrix and performs the entire conversion.
+
+The remaining paragraphs use n for the **prepared** graph size. It has at most n edges, each with index span at least u = ⌊n/16⌋+1. The direct construction is in [SmallData.lean](SmallData.lean). The following theorems belong to Gamma.Reduction.Small.
 
 | Result | What Lean checks |
 |---|---|
 | correct | Independent Set is equivalent to a feasible arrangement under the exact computed length bound. Every comparable pair is an arc. |
-| midpoint_formula | The threshold uses the midpoint with no additional correction. The physical core unit has multiplicity TM. |
-| reduction_family and polynomial_bound | Nested out-neighborhoods, height at most three and at most cSize (1+n)¹⁰ vertices. |
-| size_sensitive, size_lower, sparse_bound | With s = n+1 and z = s + edge count, N is Θ(s⁶z²) for n ≥ 1. This gives O(n⁸) for linear edge count. |
+| midpoint_formula | The threshold uses a midpoint plus a lower bound on the contribution of triples with one ordinary middle vertex. The physical core unit has multiplicity TM. |
+| reduction_family and polynomial_bound | Nested out-neighborhoods, height at most three and at most cSize (1+n)⁵ vertices. |
 | both | The same Independent Set decision is equivalent to each of two scheduling decisions with a common bound. Unit durations use the original order and unit weights use its dual. |
 | both_timed | Both equivalences with nonnegative integer starts and arbitrary idle time. Both orders have height and dimension three, fractional dimension in [7/3, 8/3], an interval representation and all minima below all maxima. Job parameters are positive and at most 2N−1. The decision bound is at most 2N³. |
 | both_real | Both equivalences and the same bounds with arbitrary nonnegative real starts, including initial and intermediate idle time. |
@@ -17,12 +20,14 @@ The direct construction is in [SmallData.lean](SmallData.lean). The following th
 ## How the shorter proof fits together
 
 - [Balanced](Balanced.lean), [BalancedEdge](BalancedEdge.lean), [SmallModel](SmallModel.lean), [SmallParts](SmallParts.lean), [SmallEdge](SmallEdge.lean), [SmallEstimate](SmallEstimate.lean) and [SmallScore](SmallScore.lean) formalize the planar configurations, auxiliary error and cancellation. They specialize the geometric arguments to the new scales. [SmallDecision](SmallDecision.lean) preserves the full forward margin.
-- The normalized core unit is M = 4096s²z². The executable graph multiplies every ordinary point count by T = 262144s³ once. Each energy is then measured in T² units. The proof uses the zero-slack case of Copies.amplification for this exact change of units.
+- The normalized core unit is M = 2²⁴s³ with s = n+1. The executable graph multiplies every ordinary point count by T = 2²⁶s once. Each energy is then measured in T² units. The proof uses the zero-slack case of Copies.amplification for this exact change of units.
 - [SmallFiber](SmallFiber.lean) and [SmallSize](SmallSize.lean) prove the numerical inequalities, including the bound on the sum of both errors. [Cut](Cut.lean), [LayoutCut](LayoutCut.lean) and [SmallLayout](SmallLayout.lean) show that cutting at any special middle vertex in any feasible permutation gives a labeling within the excess budget. At most 7TM ordinary vertices share any one coordinate. The proof charges missing interaction costs only to coordinate values within the excess at the cut. This allows 512 special vertices per ordinary vertex. [SmallProfile](SmallProfile.lean) gives the structural restrictions on both precedence orders.
 - [RealTime](RealTime.lean) defines real numbers by Dedekind cuts over the rationals. [RealSchedules](RealSchedules.lean) proves that packing a feasible permutation decreases or preserves each real completion time and the weighted objective.
 - [LinearCoins](LinearCoins.lean) proves the pairwise distribution by recursion on the seed length. [LinearUpper](LinearUpper.lean) labels all N jobs, although only the middle jobs use coins. Each order has a fractional realizer with at most 16(N+1) extensions counting repetitions. The certificate is separate from the reduction output.
 
 [SameOrder](SameOrder.lean) also proves the two objectives agree on each packed sequence of a common order when weights and processing times use opposite degree differences. This is a corollary. The binary output still supplies one shared numerical vector and the two dual orders.
+
+[PinWitness](PinWitness.lean) proves that sufficiently short extensions have a tight job on each side at every site. [PinnedSingle](PinnedSingle.lean), [PinnedLayout](PinnedLayout.lean) and [SmallPins](SmallPins.lean) count the triples involving one middle vertex without assuming sorted sources or sinks. [PinnedMargins](PinnedMargins.lean) bounds the residual and proves that every yes witness is short enough. Using the lower bound reduces the uncertainty from quadratic to linear per core job.
 
 ## Binary running time
 
@@ -50,7 +55,7 @@ python checks/seven.py
 python checks/check_pairs.py
 ~~~
 
-The audit checks the dependencies on axioms of public named theorems, allowing only propext, Classical.choice and Quot.sound. The Lean dependency test traces the joint theorem through the cut, margins, real-time compression, linear realizer and machine proofs. It rejects dependence on the older decision and runtime proofs. The machine test checks bit carries, borrowing, input parsing, edge extraction and both schedules on a three-job example, including the transition just before halting. The direct test independently checks the mathematical construction for every labeled graph on one to four vertices and every valid target. The every-cut test checks the strengthened converse on small orders. The remaining tests check the seven-job obstruction and the special-vertex inequality.
+The audit checks the dependencies on axioms of public named theorems, allowing only propext, Classical.choice and Quot.sound. The Lean dependency test traces the joint theorem through the cut, margins, real-time compression, linear realizer and machine proofs. It rejects dependence on the older decision and runtime proofs. The machine test checks bit carries, borrowing, input parsing, edge extraction, subdivision and both schedules on a three-job example, including the transition just before halting. The direct test independently checks the mathematical construction for every labeled graph on one to four vertices and every valid target. The every-cut test checks the strengthened converse on small orders. The remaining tests check the seven-job obstruction and the special-vertex inequality.
 
 ## Earlier construction and shared results
 

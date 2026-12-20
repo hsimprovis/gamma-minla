@@ -6,10 +6,10 @@ namespace Gamma.Reduction.Small
 variable {n : Nat}
 
 theorem positiveT (n : Nat) : 0 < T n :=
-  Nat.mul_pos (by decide) (Nat.pow_pos (by omega))
+  Nat.mul_pos (by decide) (by omega)
 
 theorem positiveM (n : Nat) (E : Edges) : 0 < M n E :=
-  Nat.mul_pos (Nat.mul_pos (by decide) (Nat.pow_pos (by omega))) (Nat.pow_pos (by omega))
+  Nat.mul_pos (by decide) (Nat.pow_pos (by omega))
 
 theorem total_pos (g : Graph n) (hn : 0 < n) : 0 < total (points n (pairs g)) := by
   rw [total_points]
@@ -78,16 +78,28 @@ theorem P_le (g : Graph n) :
     omega
   unfold P
   rw [H_eq]
-  unfold half L
+  have hh := Nat.mul_le_mul_right n (show half n ≤ 16*(1+n) by unfold half unit; omega)
+  unfold L
   simp only [Nat.mul_add, Nat.add_mul, Nat.mul_one, Nat.mul_assoc, Nat.mul_left_comm (pairs g).length 13,
     Nat.mul_comm n (pairs g).length] at *
   omega
 
 theorem P_mass (g : Graph n) : P n (pairs g) ≤ M n (pairs g) := by
+  have he : 1+n+(pairs g).length ≤ (1+n)^2 := by
+    have := Size.edge_bound g
+    rw [Nat.pow_two, Nat.add_mul, Nat.one_mul, Nat.mul_add, Nat.mul_one]
+    omega
   apply Nat.le_trans (P_le g)
   unfold M
-  exact Nat.mul_le_mul (Nat.mul_le_mul (by decide) (Nat.le_self_pow (by decide) _))
-    (Nat.le_self_pow (by decide) _)
+  rw [Nat.pow_succ, Nat.mul_comm ((1+n)^2), ← Nat.mul_assoc]
+  exact Nat.mul_le_mul (Nat.mul_le_mul_right _ (by decide)) he
+
+theorem P_small (g : Graph n) (hs : (pairs g).length ≤ n) :
+    P n (pairs g) ≤ 128*(1+n)^2 := by
+  apply Nat.le_trans (P_le g)
+  apply Nat.le_trans (Nat.mul_le_mul_left _ (show 1+n+(pairs g).length ≤ 2*(1+n) by omega))
+  rw [Nat.pow_two, show 128=64*2 by decide]
+  exact Nat.le_of_eq (by ac_rfl)
 
 private theorem price_bound (g : Graph n) :
     ((pairs g).map price).sum ≤ (pairs g).length * (130*(1+n)^2) := by
@@ -100,136 +112,79 @@ private theorem price_bound (g : Graph n) :
   simp only [price,choose2]
   omega
 
-theorem belowBad (g : Graph n) (k : Nat) :
-    target n k (pairs g) < 2*(M n (pairs g))^2 := by
+theorem target_small (g : Graph n) (k : Nat) (hs : (pairs g).length ≤ n) :
+    128 * target n k (pairs g) < (M n (pairs g))^2 := by
   let E := pairs g
   let s := 1+n
-  let z := s+E.length
-  have hp : P n E ≤ 64*(s^2*z^2) := by
-    rw [← Nat.mul_assoc]
-    exact Nat.le_trans (P_le g) (Nat.mul_le_mul
-      (Nat.mul_le_mul_left _ (Nat.le_self_pow (by decide) _)) (Nat.le_self_pow (by decide) _))
-  have he : (E.map price).sum ≤ 130*(s^2*z^2) := by
-    rw [← Nat.mul_assoc,Nat.mul_comm]
-    exact Nat.le_trans (price_bound g) (Nat.mul_le_mul_right _
-      (Nat.le_trans (Nat.le_add_left _ _) (Nat.le_self_pow (by decide) _)))
-  have h : 0 < s^2*z^2 := Nat.mul_pos (Nat.pow_pos (by unfold s; omega))
-    (Nat.pow_pos (by unfold z s; omega))
-  have hm : 5*H n E + 2*G n E + (E.map price).sum + 8 < 2*M n E := by
+  have hp := P_small g hs
+  have he : (E.map price).sum ≤ 130*s^3 := by
+    apply Nat.le_trans (price_bound g)
+    rw [Nat.pow_succ s 2, ← Nat.mul_assoc 130, Nat.mul_comm (pairs g).length]
+    exact Nat.mul_le_mul_left _ (show (pairs g).length ≤ s by unfold s; omega)
+  have h2 : s^2 ≤ s^3 := Nat.pow_le_pow_right (show 0<s by unfold s; omega) (by decide)
+  have h1 : s ≤ s^3 := Nat.le_self_pow (by decide) _
+  have hm : 128*(5*H n E + 2*G n E + (E.map price).sum + quarter n) < M n E := by
+    have hq : quarter n ≤ 8*s := by unfold quarter unit s; omega
+    change P n E ≤ 128*s^2 at hp
     unfold P at hp
-    change _ < 2*(4096*s^2*z^2)
-    rw [Nat.mul_assoc 4096]
+    change _ < 16777216*s^3
+    have : 0 < s := by unfold s; omega
     omega
-  apply Nat.lt_of_le_of_lt (Nat.sub_le _ _)
-  change M n E * _ + M n E * 32 / 4 < 2*(M n E)^2
-  rw [show M n E * 32 / 4 = M n E * 8 by omega, ← Nat.mul_add,
-    Nat.pow_two, Nat.mul_left_comm 2]
+  unfold target base
+  apply Nat.lt_of_le_of_lt (Nat.mul_le_mul_left 128 (Nat.sub_le _ _))
+  rw [← Nat.mul_add,Nat.mul_left_comm 128, Nat.pow_two]
   exact Nat.mul_lt_mul_of_pos_left hm (positiveM _ _)
 
-private theorem total_bound (g : Graph n) :
+theorem belowBad (g : Graph n) (k : Nat) (hs : (pairs g).length ≤ n) :
+    target n k (pairs g) < 2*(M n (pairs g))^2 := by
+  have := target_small g k hs
+  omega
+
+theorem eps_small (g : Graph n) (hs : (pairs g).length ≤ n) :
+    4*epsilon n (pairs g) < M n (pairs g)*quarter n := by
+  let s := 1+n
+  have hu : U n ≤ 64*s := by unfold U L s; omega
+  have hq : s ≤ 2*quarter n := by unfold s quarter unit; omega
+  have h : 0 < s^3*quarter n := Nat.mul_pos (Nat.pow_pos (by unfold s; omega))
+    (by unfold quarter unit; omega)
+  unfold epsilon
+  apply Nat.lt_of_le_of_lt (Nat.mul_le_mul_left 4 (Nat.mul_le_mul
+    (Nat.mul_le_mul hu (P_small g hs)) (Nat.le_trans hs (show n ≤ 2*quarter n by unfold s at hq; omega))))
+  change 4*(64*s*(128*s^2)*(2*quarter n)) < 16777216*s^3*quarter n
+  rw [show 4*(64*s*(128*s^2)*(2*quarter n)) = (4*64*128*2)*(s^3*quarter n) by
+    rw [Nat.pow_succ s 2]; ac_rfl, Nat.mul_assoc 16777216]
+  omega
+
+theorem epsilon_lt (g : Graph n) (hs : (pairs g).length ≤ n) :
+    epsilon n (pairs g) < M n (pairs g)*quarter n := by
+  have := eps_small g hs
+  omega
+
+theorem total_bound (g : Graph n) :
     total (points n (pairs g)) ≤ 7*(1+n)*M n (pairs g) := by
   rw [total_points, Nat.mul_left_comm n 6, Nat.mul_add 7, Nat.add_mul, Nat.mul_assoc 7 n]
   have := P_mass g
   omega
 
-theorem gap (g : Graph n) :
-    let bs := points n (pairs g)
-    let t := T n
-    let A := 2*(U n+2)
-    t^2*epsilon n (pairs g) + 5*(t*total bs)*A^2 < t^2*(M n (pairs g)*quarter n) := by
-  let E := pairs g
-  let s := 1+n
-  let z := s+E.length
-  let m := M n E
-  let t := T n
-  have hu : U n ≤ 64*s := by unfold U L s; omega
-  have ha : 2*(U n+2) ≤ 132*s := by unfold s at *; omega
-  have he : epsilon n E ≤ m := by
-    apply Nat.le_trans (Nat.mul_le_mul (Nat.mul_le_mul hu (P_le g))
-      (show E.length ≤ z by unfold z; omega))
-    change 64*s*(64*s*z)*z ≤ 4096*s^2*z^2
-    rw [show 4096 = 64*64 by decide, Nat.pow_two, Nat.pow_two]
-    exact Nat.le_of_eq (by ac_rfl)
-  have hr : 5*(t*total (points n E))*(2*(U n+2))^2 ≤ 3*(t^2*m) := by
-    apply Nat.le_trans (Nat.mul_le_mul (Nat.mul_le_mul_left 5
-      (Nat.mul_le_mul_left t (total_bound g))) (Nat.pow_le_pow_left ha 2))
-    calc
-      _ = (5*7*132^2*s^3)*(t*m) := by
-        change 5*(t*(7*s*m))*(132*s)^2 = _
-        simp only [Nat.pow_succ,Nat.pow_zero,Nat.one_mul]
-        ac_rfl
-      _ ≤ (3*262144*s^3)*(t*m) :=
-        Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by decide))
-      _ = 3*(t^2*m) := by
-        rw [Nat.mul_assoc 3 262144, Nat.pow_two]
-        change 3*t*(t*m) = _
-        ac_rfl
-  have hm : 0 < t^2*m := Nat.mul_pos (Nat.pow_pos (positiveT _)) (positiveM _ _)
-  have hx := Nat.mul_le_mul_left (t^2) he
-  dsimp only
-  change t^2*epsilon n E + 5*(t*total (points n E))*(2*(U n+2))^2 < t^2*(m*8)
-  rw [← Nat.mul_assoc (t^2) m]
-  omega
-
-def cSize := 264 + 513*7*262144*4096
-
-theorem size_sensitive (g : Graph n) (k : Nat) :
-    (reduction g k).size ≤ cSize*(1+n)^6*(1+n+(pairs g).length)^2 := by
-  let s := 1+n
-  let z := s+(pairs g).length
-  have hs : 0 < s := by unfold s; omega
-  have hz : 0 < z := by unfold z; omega
-  have ha : 2*(2*(U n+2)) ≤ 264*(s^6*z^2) := by
-    apply Nat.le_trans (m := 264*s) (by unfold U L s; omega)
-    exact Nat.mul_le_mul_left _ (Nat.le_trans (Nat.le_self_pow (by decide) _)
-      (Nat.le_mul_of_pos_right _ (Nat.pow_pos hz)))
-  have hm : T n*total (points n (pairs g)) ≤ (7*262144*4096)*(s^6*z^2) := by
-    apply Nat.le_trans (Nat.mul_le_mul_left _ (total_bound g))
-    change 262144*s^3*(7*s*(4096*s^2*z^2)) ≤ _
-    apply Nat.le_of_eq
-    rw [show s^6 = s^3*s*s^2 by rw [← Nat.pow_succ, ← Nat.pow_add]]
-    ac_rfl
-  unfold reduction Instance.size
-  rw [total_actual, Nat.mul_assoc cSize, show cSize = 264 + 513*(7*262144*4096) by decide,
-    Nat.add_mul, Nat.mul_assoc 513]
-  apply Nat.add_le_add ha
-  change _ ≤ 513*((7*262144*4096)*(s^6*z^2))
-  omega
-
-/-- The output of this construction really contains all six core units at each site. -/
-theorem size_lower (g : Graph n) (k : Nat) :
-    (513*6*262144*4096)*n*(1+n)^5*(1+n+(pairs g).length)^2 ≤ (reduction g k).size := by
-  unfold reduction Instance.size
-  rw [total_actual,total_points]
-  let m := T n * (n * (6*M n (pairs g)))
-  have he : (513*6*262144*4096)*n*(1+n)^5*(1+n+(pairs g).length)^2 = 513*m := by
-    unfold m T M
-    rw [show (1+n)^5 = (1+n)^3*(1+n)^2 by rw [← Nat.pow_add]]
-    ac_rfl
-  rw [he]
-  have hm : m ≤ T n*(n*(6*M n (pairs g)) + P n (pairs g)) :=
-    Nat.mul_le_mul_left _ (Nat.le_add_right _ _)
-  omega
+def cSize := 264 + 513*7*67108864*16777216
 
 theorem size_bound (g : Graph n) (k : Nat) :
-    (reduction g k).size ≤ cSize*(1+n)^10 := by
-  have he : 1+n+(pairs g).length ≤ (1+n)^2 := by
-    have := Size.edge_bound g
-    rw [Nat.pow_two, Nat.add_mul, Nat.one_mul, Nat.mul_add, Nat.mul_one]
-    omega
-  apply Nat.le_trans (size_sensitive g k)
-  apply Nat.le_trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left he 2))
-  rw [← Nat.pow_mul, Nat.mul_assoc, ← Nat.pow_add]
-  exact Nat.le_refl _
-
-theorem sparse_bound (g : Graph n) (k c : Nat) (h : (pairs g).length ≤ c*n) :
-    (reduction g k).size ≤ cSize*(1+c)^2*(1+n)^8 := by
-  have he : 1+n+(pairs g).length ≤ (1+c)*(1+n) := by
-    rw [Nat.add_mul, Nat.one_mul, Nat.mul_add, Nat.mul_one]
-    omega
-  apply Nat.le_trans (size_sensitive g k)
-  apply Nat.le_trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left he 2))
-  rw [Nat.mul_pow, Nat.mul_mul_mul_comm, ← Nat.pow_add]
-  exact Nat.le_refl _
+    (reduction g k).size ≤ cSize*(1+n)^5 := by
+  let s := 1+n
+  have ha : 2*(2*(U n+2)) ≤ 264*s^5 := by
+    apply Nat.le_trans (m := 264*s) (by unfold U L s; omega)
+    exact Nat.mul_le_mul_left _ (Nat.le_self_pow (by decide) _)
+  have hm : T n*total (points n (pairs g)) ≤ (7*67108864*16777216)*s^5 := by
+    apply Nat.le_trans (Nat.mul_le_mul_left _ (total_bound g))
+    change 67108864*s*(7*s*(16777216*s^3)) ≤ _
+    apply Nat.le_of_eq
+    rw [Nat.pow_succ s 4, Nat.pow_succ s 3]
+    ac_rfl
+  unfold reduction Instance.size
+  rw [total_actual, show cSize = 264 + 513*(7*67108864*16777216) by decide,
+    Nat.add_mul, Nat.mul_assoc 513]
+  apply Nat.add_le_add ha
+  change _ ≤ 513*((7*67108864*16777216)*s^5)
+  omega
 
 end Gamma.Reduction.Small

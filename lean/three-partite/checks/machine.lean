@@ -37,6 +37,12 @@ private def nodes : Code → Nat
   checkRun "Borrow" dec (enc (256 : Nat)) (enc (255 : Nat))
   checkRun "Upper triangle" Program.edges.code
     (enc ((2,1,[true,true,false,true]) : Model.Input)) (enc ([(0,1)] : List (Nat × Nat)))
+  checkRun "Subdivision" Program.prepare.code
+    (enc ((2,1,[false,true,false,false]) : Model.Input))
+    (enc ((15,13,[(0,6),(1,12),(6,12)]) : Program.Env))
+  -- A site large enough for the truncated reserve to be positive.
+  unless Gamma.Reduction.Small.reserve 20000 [⟨8193,1,1⟩,⟨8209,1,1⟩,⟨8218,1,1⟩] == 403931136 do
+    throw (IO.userError "Site reserve mismatch")
   -- Source, sink, middle. The three arcs are 0→1, 0→2 and 2→1.
   let f := [[false,true,true],[false,false,false],[false,true,false]]
   let r := [[false,false,false],[true,false,true],[true,false,false]]

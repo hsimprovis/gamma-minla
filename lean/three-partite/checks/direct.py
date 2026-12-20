@@ -7,9 +7,17 @@ from tempfile import TemporaryDirectory
 
 
 def reference(n, edges, k):
+    width = n + len(edges)
+    paths = []
+    for r, (i, j) in enumerate(edges):
+        x, y = 2*width+r, 4*width+r
+        paths.extend([(i, x), (x, y), (j, y)])
+    n, edges, k = 5*width, sorted(paths), k+4*width
+    unit = n//16+1
+    assert len(edges) <= n and all(unit <= j-i for i, j in edges)
     L = 32
-    U, T = (n+2)*L, 262144*(1+n)**3
-    M = T*4096*(1+n)**2*(1+n+len(edges))**2
+    U, T = (n+2)*L, (2**26)*(1+n)
+    M = T*(2**24)*(1+n)**3
     A = 2*(U+2)
     g = [0]*n
     for i, j in edges:
@@ -17,7 +25,7 @@ def reference(n, edges, k):
         g[j] += 5
         for v in range(i+1, j):
             g[v] += 9
-    h = [L//2 + L*sum(j-i for a, j in edges if a == i) for i in range(n)]
+    h = [16*unit + L*sum(j-i for a, j in edges if a == i) for i in range(n)]
     blocks = []
     for i in range(n):
         for dx, dy, multiplicity in [(2, 7, M), (4, 11, 2*M), (27, 3, 2*M),
@@ -40,16 +48,21 @@ def reference(n, edges, k):
     B = arcs + A**3 - A**2 + K*(2*A**2 - A) + common
     Q = M*T*(5*sum(h) + 2*sum(g) +
              sum(48*(j-i)*(j-i-1)+10*(j-i)+14 for i, j in edges))
-    C = B + Q - k*M*T*L//2 + M*T*L//4
+    reserve = 6*M*sum(max(0, 3*A*t-t*t-1024*A) for t in range(0, 32*n, 32))
+    C = B + reserve + Q + M*T*unit*(8-16*k)
+    assert 8*(C-B) < M*M
     return [A, 2*A+m+K, C, *(x for block in blocks for x in block)]
 
 
 def main():
     src = Path(__file__).resolve().parents[1]
-    expected, program = [], ['import SmallSchedules', 'open Gamma Gamma.Reduction',
+    expected, program = [], ['import MachineSpace', 'open Gamma Gamma.Reduction',
         'def showCase (n k : Nat) (es : List (Nat × Nat)) : List Nat :=',
-        '  let I := Small.reduction (n := n) (fun u v => es.contains (u.val, v.val)) k',
-        '  [I.A, I.size, I.threshold] ++ I.middles.flatMap (fun c => [c.q,c.j,c.count])']
+        '  let a := (List.range (n*n)).map fun i => es.contains (i/n, i%n)',
+        '  let z := Machine.Model.prepare (n,k,a)',
+        '  let I := Machine.Model.build z.1 z.2.1 z.2.2',
+        '  [I.1, 2*I.1 + Machine.Model.mass I.2.1, I.2.2] ++',
+        '    I.2.1.flatMap (fun c => [c.1,c.2.1,c.2.2])']
     for n in range(1, 5):
         pairs = list(combinations(range(n), 2))
         for mask in range(1 << len(pairs)):

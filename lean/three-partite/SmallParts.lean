@@ -247,14 +247,14 @@ theorem coreNN (n : Nat) (E : Edges) (f : Tag → Bool) (i : Nat) : 0 ≤ coreBi
   simp only [Int.mul_add]
   omega
 
-theorem isProper (g : Graph n) (_hn : 0<n) (k : Nat) (f : Tag → Bool)
+theorem isProper (g : Graph n) (_hn : 0<n) (hs : (pairs g).length ≤ n) (k : Nat) (f : Tag → Bool)
     (ht : price n (pairs g) f ≤ (target n k (pairs g) : Int)) :
     Proper n f (fun i => f (.core i .B)) := by
   let E := pairs g
   let m := (Small.M n E : Int)
   have small : (target n k E : Int) < 2*m^2 := by
     unfold m E
-    have h := Int.ofNat_lt.mpr (Small.belowBad g k)
+    have h := Int.ofNat_lt.mpr (Small.belowBad g k hs)
     simpa using h
   have hp := partition n E f
   have haux := (aux_limits g f).1

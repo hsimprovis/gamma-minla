@@ -39,6 +39,17 @@ def power (k : Nat) : Fast (fun n : Nat => n^k) :=
 def quarterN : Fast (fun n : Nat => n/4) :=
   (half.comp half).congr (fun n => Nat.div_div_eq_div_mul n 2 2)
 
+def div16 : Fast (fun n : Nat => n/16) :=
+  (quarterN.comp quarterN).congr (fun n => Nat.div_div_eq_div_mul n 4 4)
+
+def div32 : Fast (fun n : Nat => n/32) :=
+  (half.comp div16).congr (fun n => Nat.div_div_eq_div_mul n 16 2)
+
+def rewardUnit : Fast Model.rewardUnit := succN.comp div16
+
+def reward : Fast (fun n : Nat => 16 * Model.rewardUnit n) :=
+  times.comp (pair (const 16) rewardUnit)
+
 def lookup : Fast (fun x : (Input × Nat) × Nat =>
     decide (x.1.2 < x.2) && (x.1.1.2.2.drop (x.1.2*x.1.1.1+x.2)).headD false) :=
   let i := snd.comp fst
@@ -55,7 +66,7 @@ def edges : Fast (fun x : Input => Model.edges x.1 x.2.2) :=
 def spacing : Fast Model.L := const 32
 
 def scaleFactor : Fast Model.T :=
-  times.comp (pair (const 262144) ((power 3).comp (plus.comp (pair (const 1) ident))))
+  times.comp (pair (const 67108864) (plus.comp (pair (const 1) ident)))
 
 def limit : Fast Model.U :=
   times.comp (pair (plus.comp (pair ident (const 2))) spacing)
@@ -63,9 +74,7 @@ def limit : Fast Model.U :=
 abbrev Env := Nat × Nat × List (Nat × Nat)
 def coreCount : Fast (fun z : Env => Model.M z.1 z.2.2) :=
   let s := plus.comp (pair (const 1) fst)
-  let e := lengthN.comp (snd.comp snd)
-  times.comp (pair (times.comp (pair (const 4096) ((power 2).comp s)))
-    ((power 2).comp (plus.comp (pair s e))))
+  times.comp (pair (const 16777216) ((power 3).comp s))
 
 def localCount : Fast (fun z : Env × Nat => Model.h z.1.1 z.1.2.2 z.2) :=
   let l := spacing.comp (fst.comp fst)
@@ -73,7 +82,7 @@ def localCount : Fast (fun z : Env × Nat => Model.h z.1.1 z.1.2.2 z.2) :=
   let terms := each (snd.comp (snd.comp fst))
     (Fast.cond (eqNat.comp (pair (fst.comp snd) i))
       (minus.comp (pair (snd.comp snd) i)) (const 0))
-  plus.comp (pair (half.comp l) (times.comp (pair l (sumN.comp terms))))
+  plus.comp (pair (reward.comp (fst.comp fst)) (times.comp (pair l (sumN.comp terms))))
 
 def bonusCount : Fast (fun z : Env × Nat => Model.bonus z.1.2.2 z.2) :=
   let i := snd.comp fst
@@ -90,7 +99,6 @@ def choose : Fast Model.choose :=
   half.comp (times.comp (pair ident predN))
 
 def target : Fast (fun x : Env => Model.target x.1 x.2.1 x.2.2) :=
-  let l := spacing.comp fst
   let m := coreCount
   let h := sumN.comp (each (rangeN.comp fst) localCount)
   let g := sumN.comp (each (rangeN.comp fst) bonusCount)
@@ -100,9 +108,9 @@ def target : Fast (fun x : Env => Model.target x.1 x.2.1 x.2.2) :=
   let z := sumN.comp (each (snd.comp snd) price)
   let locals := plus.comp (pair (times.comp (pair (const 5) h)) (times.comp (pair (const 2) g)))
   let c := times.comp (pair m (plus.comp (pair locals z)))
-  let ml := times.comp (pair m l)
-  minus.comp (pair (plus.comp (pair c (quarterN.comp ml)))
-    (times.comp (pair (fst.comp snd) (half.comp ml))))
+  let margin := times.comp (pair (const 8) (rewardUnit.comp fst))
+  minus.comp (pair (plus.comp (pair c (times.comp (pair m margin))))
+    (times.comp (pair (fst.comp snd) (times.comp (pair m (reward.comp fst))))))
 
 def node : Fast (fun z : Nat × Nat × Nat × Nat => Model.node z.1 z.2.1 z.2.2.1 z.2.2.2) :=
   pair (succN.comp (fst.comp snd))
@@ -154,6 +162,21 @@ def pairs : Fast Model.pairSum := sumN.comp (each (rangeN.comp lengthN) contribu
 
 abbrev TransferInput := Nat × Nat × Nat × List Triple
 
+def reserveTerm : Fast (fun z : TransferInput × Triple => Model.reserveTerm z.1.1 z.2) :=
+  let a := fst.comp fst
+  let q := fst.comp snd
+  let t := times.comp (pair (const 32) (div32.comp q))
+  let r := minus.comp (pair q t)
+  let skip := orB (eqNat.comp (pair r (const 17))) (eqNat.comp (pair r (const 26)))
+  let cross := times.comp (pair (times.comp (pair (const 2) t)) (minus.comp (pair a t)))
+  let main := plus.comp (pair (plus.comp (pair (times.comp (pair a t)) cross))
+    (times.comp (pair t t)))
+  let amount := minus.comp (pair main (times.comp (pair (const 1024) a)))
+  times.comp (pair (snd.comp (snd.comp snd)) (Fast.cond skip (const 0) amount))
+
+def reserve : Fast (fun z : TransferInput => Model.reserve z.1 z.2.2.2) :=
+  sumN.comp (each (snd.comp (snd.comp snd)) reserveTerm)
+
 def blocks : Fast (fun z : TransferInput =>
     (z.1, z.1, z.2.2.1 * Model.mass z.2.2.2 * 512) ::
       z.2.2.2.map (fun p => (p.1, p.2.1, z.2.2.1*p.2.2))) :=
@@ -176,7 +199,8 @@ def transfer : Fast (fun z : TransferInput => Model.transfer z.1 z.2.1 z.2.2.1 z
   let base := plus.comp (pair (plus.comp (pair (plus.comp (pair arcs shift))
     (times.comp (pair k coef)))) (pairs.comp blocks))
   let targetCost := times.comp (pair ((power 2).comp t) (fst.comp snd))
-  pair fst (pair blocks (plus.comp (pair base targetCost)))
+  let adjusted := plus.comp (pair (plus.comp (pair base targetCost)) (times.comp (pair t reserve)))
+  pair fst (pair blocks adjusted)
 
 def build : Fast (fun x : Env => Model.build x.1 x.2.1 x.2.2) :=
   transfer.comp (pair (times.comp (pair (const 2) (plus.comp (pair (limit.comp fst) (const 2)))))

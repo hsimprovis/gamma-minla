@@ -1,4 +1,5 @@
-import MachineEmit
+import MachineSpace
+import Quintic
 import MachineSize
 import MachineWire
 
@@ -11,8 +12,21 @@ open Binary
 def input (n k : Nat) (a : Array Bool) := (enc (n,k,a.toList)).wire
 def output (I : Instance) := (enc (Model.pack (Binary.expected I))).wire
 
+def Model.full (x : Model.Input) : Model.Output :=
+  let z := Model.prepare x
+  Model.emit (Model.build z.1 z.2.1 z.2.2)
+
+def Program.full : Fast Model.full :=
+  Program.emit.comp (Program.build.comp Program.prepare)
+
+theorem full_eq (n k : Nat) (a : Array Bool) :
+    Model.full (n,k,a.toList) = Model.pack (expected (Spaced.reduce (cells n a) k)) := by
+  unfold Model.full
+  rw [Model.prepare_eq]
+  exact Model.from_pairs_eq _ _
+
 /-- A single closed program for all input lengths. -/
-def program : Code := Program.reduction.code
+def program : Code := Program.full.code
 
 def start (bits : List Bool) : WireState := .read program bits []
 
@@ -21,12 +35,12 @@ def elapsed (n k : Nat) (a : Array Bool) :=
 
 theorem tree_result (n k : Nat) (a : Array Bool) :
     (program.eval (enc (n,k,a.toList))).1 =
-      enc (Model.pack (Binary.expected (Small.reduction (cells n a) k))) := by
-  exact (Program.reduction.ok _).trans (congrArg enc (Model.run_eq n k a))
+      enc (Model.pack (Binary.expected (Spaced.reduce (cells n a) k))) := by
+  exact (Program.full.ok _).trans (congrArg enc (full_eq n k a))
 
 theorem halt_iff (n k : Nat) (a : Array Bool) (fuel : Nat) (bits : List Bool) :
     wireRun fuel (start (input n k a)) = .done bits ↔
-    elapsed n k a ≤ fuel ∧ output (Small.reduction (cells n a) k) = bits := by
+    elapsed n k a ≤ fuel ∧ output (Spaced.reduce (cells n a) k) = bits := by
   unfold start input
   rw [wire_steps_eval_iff, tree_result]
   rfl
@@ -67,7 +81,7 @@ The dense matrix and k ≤ n bound the input norm. -/
 theorem polynomial_time :
     ∃ c d : Nat, ∀ (n k : Nat) (a : Array Bool), k ≤ n → a.size = n*n →
       elapsed n k a ≤ c * ((input n k a).length + 1)^d := by
-  obtain ⟨q,hq,h⟩ := accounting Program.reduction output_size
+  obtain ⟨q,hq,h⟩ := accounting Program.full output_size
   obtain ⟨c,d,hc⟩ := hq
   exact ⟨c,d, fun n k a hk ha => Nat.le_trans (h _ (input_mass n k a hk ha)) (hc _)⟩
 

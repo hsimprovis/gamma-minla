@@ -10,26 +10,28 @@ For a directed graph, a feasible arrangement numbers the vertices so that every 
 
 [Anonymous preprint](papers/Gamma-Scheduling-Preprint.pdf) · [LaTeX source](papers/src/Gamma-Scheduling-Preprint.tex) · [Lean proof guide](lean/three-partite/README.md)
 
-The construction produces Θ(n⁶(n+e)²) vertices for n input vertices and e edges. This gives Θ(n¹⁰) for dense graphs and Θ(n⁸) for graphs with O(n) edges. It proves strong NP-hardness of minimizing total completion time with equal weights and of minimizing weighted completion time with unit durations. Both results hold on height-three interval orders of dimension three and fractional dimension between 7/3 and 8/3.
+For a source graph with r vertices and e edges, the reduction produces **Θ((r+e)⁵) vertices or jobs**. This is Θ(r⁵) on graphs with O(r) edges, including the NP-hard family of maximum degree three. For e = Θ(r²) the output has Θ(r¹⁰) vertices.
+
+On height-three interval orders, both minimizing total completion time with equal weights and minimizing weighted completion time with unit durations are strongly NP-hard. The orders have dimension three and fractional dimension between 7/3 and 8/3.
 
 ### Where the exponent comes from
 
-In the [previous construction](https://github.com/hsimprovis/gamma-minla/blob/19ccfab305e30c1e84afb42a2b91a4a34527031a/lean/three-partite/SmallData.lean), spacing L grew cubically to control the accumulated approximation error. Each site used 6L⁷ core copies, and the number of special vertices was the ordinary count times a boundary length of order nL. The resulting exponent was 1 + 21 + 4 = 26.
+[SpacedSource.lean](lean/three-partite/SpacedSource.lean) replaces every edge by a three-edge path and adds isolated vertices. The prepared graph has n = 5(r+e) vertices and at most n edges. Every edge spans at least ⌊n/16⌋+1 positions in the numbering. This lets us increase the reward for selecting a vertex while keeping the penalty for selecting both ends of an edge large enough.
 
-In the new construction, changing an intervening site's orientation changes the edge cost by the same amount for either label. A second local group cancels that change exactly, allowing constant spacing 32. The new cut proof bounds the number of missing interactions by counting copies in an interval of coordinates. This lets us use a constant number of special vertices per ordinary vertex.
+The [previous construction](https://github.com/hsimprovis/gamma-minla/tree/0860b087d933c51c26c4520231210a01d17f82bf) used a cubic scale to cover the entire cost of triples containing one ordinary middle vertex. In every sufficiently cheap arrangement we can now identify jobs that fix the relevant boundary prefixes at each site. Subtracting the resulting common lower bound leaves a smaller error. A linear scale suffices.
 
-| Quantity | Formula with s = n+1 and z = s+e | Role |
-| --- | --- | --- |
-| Normalized core unit M | 4096s²z² | Controls the cost of pairs involving an edge point and another auxiliary point |
-| Scale T | 262144s³ | Controls the remaining triples with one ordinary middle vertex |
-| Ordinary count m | T(6nM + P), where P ≤ M | Six core units per site plus auxiliary points |
-| Output size N | 2a + 513m, where a = 64n + 132 | Includes both boundary layers and 512m special vertices |
+| Quantity | Formula with s = n+1 |
+| --- | --- |
+| Core unit M | 2²⁴s³ |
+| Replication factor T | 2²⁶s |
+| Ordinary vertices m | T(6nM + P), where P ≤ M counts auxiliary points before replication |
+| Output size N | 2a + 513m, where a = 64n + 132 |
 
-[SmallSize.lean](lean/three-partite/SmallSize.lean) proves matching upper and lower bounds for this construction. Further reductions in size may be possible. Both output matrices together have 2N² entries, or Θ(n²⁰) on dense inputs. The degree of the polynomial running-time bound on the binary tree machine is unspecified.
+The n sites, cubic core unit and linear replication factor give degree 1 + 3 + 1 = 5. [Quintic.lean](lean/three-partite/Quintic.lean) proves matching upper and lower bounds for this construction. The two output matrices together contain 2N² entries. The binary tree machine has a verified polynomial running time with unspecified degree.
 
 ### Reproducing the reduction
 
-Start with [the joint Lean theorem](lean/three-partite/VerifiedReduction.lean), `Gamma.Reduction.Binary.verified_reduction`. It connects the decoded output to all three decision problems, including schedules with real start times. It also gives linear-size fractional realizers for both orders and a polynomial bound on the exact first halting time of a fixed binary tree machine, including bit-serial input and output. The earlier manuscript and its original formalization remain available for comparison.
+Start with [the joint Lean theorem](lean/three-partite/VerifiedReduction.lean), `Gamma.Reduction.Binary.verified_reduction`. The verified entry point in [MachineTime.lean](lean/three-partite/MachineTime.lean) is `Program.full.code`. It includes subdivision, which the separate `Program.reduction` omits. The theorem connects the decoded output to all three decision problems, including schedules with real start times. It also gives linear-size fractional realizers for both orders and a polynomial bound on the exact first halting time of a fixed binary tree machine, including bit-serial input and output. The earlier manuscript and its original formalization remain available for comparison.
 
 ## Reading and reproducing the results
 
@@ -38,7 +40,7 @@ The [graph-family map](papers/MinLA-graph-family-map.pdf) and [27-second animati
 | Directory | Contents |
 | --- | --- |
 | [papers](papers/) | Research manuscript, proof notes, corrected 2012 audit and a literature map with links to the authors’ results. |
-| [lean/three-partite](lean/three-partite/) | The direct construction, both scheduling results, binary running time and structural certificates. The graph equivalence is `Gamma.Reduction.Small.correct`. |
+| [lean/three-partite](lean/three-partite/) | The direct construction, both scheduling results, binary running time and structural certificates. `Gamma.Reduction.Spaced.correct` handles the subdivision and `Gamma.Reduction.Small.correct` handles the prepared graph. |
 | [lean/audit-2012](lean/audit-2012/) | Formal audit of the earlier bipartite reduction. Start with `Audit.lean` for the explicit arc-list equivalence and the counterexample to the printed sign. |
 | [examples](examples/) | Exact compressed reductions for the three-vertex chain, three-edge path and four-cycle, with multiplicities, thresholds and witnesses. |
 | [media](media/) | Graph drawings, animated walkthroughs and interactive illustrations. |
@@ -54,7 +56,7 @@ On Windows, enter each of the two project directories in turn and run `lake buil
 
 ## Worked example
 
-For the three-edge path on vertices 0, 1, 2 and 3, the small orientation **0 → 1 ← 2 → 3** has nested out-neighborhoods ∅ ⊂ {1} ⊂ {1, 3}. The actual complexity reduction encodes an Independent Set instance using sources, middle vertices and sinks. At target size two it gives **24 middle-vertex types** for that path and **25** for the four-cycle. The examples store the repeated vertices by type so the exact instances can be inspected on an ordinary computer. The set {0, 2} is a witness for both inputs. [Exact instances](examples/Gamma-path-cycle-instances.json)
+For the three-edge path on vertices 0, 1, 2 and 3, the small orientation **0 → 1 ← 2 → 3** has nested out-neighborhoods ∅ ⊂ {1} ⊂ {1, 3}. The earlier reduction in the linked examples encodes an Independent Set instance using sources, middle vertices and sinks. At target size two it gives **24 middle-vertex types** for that path and **25** for the four-cycle. The examples store the repeated vertices by type so the exact instances can be inspected on an ordinary computer. The set {0, 2} is a witness for both inputs. [Exact instances](examples/Gamma-path-cycle-instances.json)
 
 ## What Lean verifies
 

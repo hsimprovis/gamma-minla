@@ -18,42 +18,54 @@ private theorem map_val (n : Nat) :
   · intro i hi hj
     simp [Fin.cast]
 
-def half (_n : Nat) := 16
+def unit (n : Nat) := n/16+1
+def half (n : Nat) := 16*unit n
 def L (_n : Nat) := 32
 def U (n : Nat) := (n+2) * L n
 def h (n : Nat) (E : Edges) (i : Nat) :=
-  L n / 2 + L n * (E.map (fun (a,j) => if a = i then j-i else 0)).sum
+  half n + L n * (E.map (fun (a,j) => if a = i then j-i else 0)).sum
 def H (n : Nat) (E : Edges) := ((List.range n).map (h n E)).sum
 def rebate (i : Nat) : Nat × Nat → Nat :=
   fun (a,j) => if a=i then 4*(j-a-1)+13 else if j=i then 5 else if a<i ∧ i<j then 9 else 0
 def bonus (_n : Nat) (E : Edges) (i : Nat) := (E.map (rebate i)).sum
 def G (n : Nat) (E : Edges) := ((List.range n).map (bonus n E)).sum
 def P (n : Nat) (E : Edges) := H n E + G n E + E.length
-def T (n : Nat) := 262144*(1+n)^3
-def M (n : Nat) (E : Edges) := 4096*(1+n)^2*(1+n+E.length)^2
+def T (n : Nat) := 67108864*(1+n)
+def M (n : Nat) (_E : Edges) := 16777216*(1+n)^3
 
-theorem L_half (n : Nat) : L n = 2 * half n := by unfold L half; omega
+theorem h_eq_copies (g : Graph n) (v : Fin n) :
+    h n (pairs g) v.val = copies (weighted g) 16 v + (half n - 16) := by
+  rw [copies_pairs]
+  have he : (fun p : Nat × Nat => if p.1=v.val then p.2-v.val else 0) =
+      (fun p : Nat × Nat => if p.1=v.val then p.2-p.1 else 0) := by
+    funext a
+    split <;> simp_all
+  simp only [h,L,half,unit,he]
+  omega
 
 theorem H_eq (g : Graph n) :
     H n (pairs g) = half n * n + L n * ((weighted g).map IS.Edge.w).sum := by
+  have hc (xs : List (Fin n)) :
+      (xs.map (h n (pairs g) ∘ Fin.val)).sum =
+      (xs.map (copies (weighted g) 16)).sum + (half n - 16)*xs.length := by
+    induction xs with
+    | nil => simp
+    | cons v xs ih =>
+      simp only [List.map_cons,List.sum_cons,List.length_cons,Function.comp_apply,
+        h_eq_copies,ih,Nat.mul_succ]
+      omega
   unfold H
-  rw [← map_val n, List.map_map]
-  have hc : h n (pairs g) ∘ Fin.val = copies (weighted g) (half n) := by
-    funext v
-    rw [copies_pairs, ← L_half]
-    unfold Function.comp h
-    dsimp only
-    congr 3
-    apply List.map_congr_left
-    rintro ⟨i,j⟩ _
-    by_cases hv : i = v.val <;> simp [hv]
-  rw [hc, copies_sum _ _ _ (nodup_vertices n), List.length_finRange, ← L_half]
-  simp [frontWeight]
+  rw [← map_val n,List.map_map,hc,copies_sum _ _ _ (nodup_vertices n),List.length_finRange]
+  rw [Nat.sub_mul]
+  have he := Nat.mul_le_mul_right n (show 16 ≤ half n by unfold half unit; omega)
+  simp [frontWeight,L]
+  change 16*n + 32*((weighted g).map IS.Edge.w).sum + (half n*n-16*n) = _
+  omega
 
-def quarter (_n : Nat) := 8
+def quarter (n : Nat) := 8*unit n
 
-theorem dividers (n : Nat) : L n = 4 * quarter n ∧ half n = 2 * quarter n := by
-  unfold L half quarter
+theorem dividers (n : Nat) : half n = 2 * quarter n := by
+  unfold half quarter
   omega
 
 def epsilon (n : Nat) (E : Edges) := U n * P n E * E.length
@@ -65,19 +77,14 @@ def base (n : Nat) (E : Edges) :=
   M n E * (5*H n E + 2*G n E + (E.map price).sum)
 
 theorem threshold_nonnegative (g : Graph n) (k : Nat) (hk : k ≤ n) :
-    k * (M n (pairs g) * L n / 2) ≤ base n (pairs g) := by
+    k * (M n (pairs g) * half n) ≤ base n (pairs g) := by
   let E := pairs g
   let m := M n E
   have hh : half n * n ≤ H n E := by
     change half n * n ≤ H n (pairs g)
     rw [H_eq]
     omega
-  have ht : m * L n / 2 = m * half n := by
-    have hr : m * L n = (m * half n)*2 := by rw [L_half]; ac_rfl
-    rw [hr]
-    omega
-  change k * (m * L n / 2) ≤ base n E
-  rw [ht]
+  change k * (m * half n) ≤ base n E
   calc
     _ = m * (half n * k) := by ac_rfl
     _ ≤ m * H n E := Nat.mul_le_mul_left m (Nat.le_trans (Nat.mul_le_mul_left _ hk) hh)
@@ -129,7 +136,7 @@ def points (n : Nat) (E : Edges) :=
   (List.range n).flatMap (core n E) ++ E.map (probe n)
 
 def target (n k : Nat) (E : Edges) : Nat :=
-  base n E + M n E*L n/4 - k*(M n E*L n/2)
+  base n E + M n E*quarter n - k*(M n E*half n)
 
 
 theorem total_points (g : Graph n) :
@@ -139,6 +146,15 @@ theorem total_points (g : Graph n) :
   rw [total_append, core_size, probe_size, List.length_range]
   simp [P,H,G,Nat.add_assoc]
 
+def indexOf (p : Transfer.Point) : Option Nat :=
+  let t := 32*(p.q/32)
+  if p.q - t = 17 ∨ p.q - t = 26 then none else some t
+
+def reserve (A : Nat) (bs : List Block) : Nat :=
+  (bs.map (fun b => b.count * (match indexOf (point b) with
+    | none => 0
+    | some t => (A*t + 2*t*(A-t) + t*t) - 1024*A))).sum
+
 def transfer (A b t : Nat) (bs : List Block) : Instance :=
   let D := t
   let m := D * total bs
@@ -146,7 +162,7 @@ def transfer (A b t : Nat) (bs : List Block) : Instance :=
   let allBlocks := ⟨A, A, K⟩ :: bs.map (fun p => {p with count := D * p.count})
   let arcs := A^2 + (allBlocks.map (fun c => (c.q + c.j) * c.count)).sum
   let C := arcs + (A^3 - A^2) + K * (2 * A^2 - A) + pairConstant allBlocks
-  ⟨A, allBlocks, C + D^2 * b⟩
+  ⟨A, allBlocks, C + D^2 * b + D * reserve A bs⟩
 
 
 def reduction (g : Graph n) (k : Nat) : Instance :=

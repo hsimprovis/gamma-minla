@@ -25,7 +25,7 @@ private theorem phys_excess (hp : Feasible I.graph p) (hg : Good I) (s : Sides I
 
 /-- Special-special pairs have no excess. Each remaining pair occurs once
 in the ordinary sum or in the sum over special positions. -/
-private theorem pair_cut_cost (hp : Feasible I.graph p) {K : Nat} (hc : classified I K)
+theorem pair_cut_cost (hp : Feasible I.graph p) {K : Nat} (hc : classified I K)
     (s : Sides I) :
     let l := (others I K).map (entry I p s)
     let zs := (specials I K).map (rank I p)

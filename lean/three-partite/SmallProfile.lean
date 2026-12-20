@@ -13,7 +13,7 @@ private theorem first_site (E : Edges) (b : Nat) (hn : 0 < n) :
   have hU : U n = n * L n + 2 * L n := Nat.add_mul _ _ _
   have ht := positiveT n
   have hm := positiveM n E
-  have hh : 0 < h n E 0 := by unfold h; omega
+  have hh : 0 < h n E 0 := by unfold h half unit; omega
   have get (i j count : Nat) (hp : node n i (n * L n + j) count ∈ core n E 0)
       (hc : 0 < count) :
       ∃ u, I.vertex u = .middle (i + 1) (U n + 1 - (n * L n + j)) := by

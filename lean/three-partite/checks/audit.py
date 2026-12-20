@@ -41,7 +41,7 @@ scheduled = ['Gamma.Margins.margins', 'Gamma.Transfer.cut_inequality', 'Gamma.Tr
              'Gamma.Schedule.both', 'Gamma.Schedule.both_timed']
 scheduled += ['Gamma.Reduction.Layout.physical_lower_cut'] + [
     'Gamma.Reduction.Small.' + name for name in (
-        'belowBad', 'size_lower', 'size_sensitive', 'sparse_bound', 'fiber_bound', 'Geo.edgeExact', 'gap', 'point_bounds', 'arrange', 'correct',
+        'belowBad', 'cheap', 'havePins', 'fiber_bound', 'Geo.edgeExact', 'gap', 'point_bounds', 'arrange', 'correct',
         'polynomial_bound', 'reduction_family', 'midpoint_formula',
         'restricted', 'both', 'both_timed')]
 scheduled += [
@@ -57,7 +57,12 @@ scheduled += [
     'Gamma.Reduction.Machine.output_unique',
     'Gamma.Reduction.Machine.halt_iff',
     'Gamma.Reduction.Machine.polynomial_time',
-    'Gamma.Reduction.Binary.verified_reduction']
+    'Gamma.Reduction.Spaced.correct', 'Gamma.Reduction.Spaced.sparse',
+    'Gamma.Reduction.Spaced.separated', 'Gamma.Reduction.Spaced.sparse_bound',
+    'Gamma.Reduction.Spaced.size_sensitive', 'Gamma.Reduction.Spaced.size_lower',
+    'Gamma.Reduction.Spaced.dense_bound', 'Gamma.Reduction.Machine.Model.prepare_eq',
+    'Gamma.Reduction.Machine.full_eq', 'Gamma.Reduction.Layout.pinned_lower',
+    'Gamma.Reduction.Layout.pinned_upper', 'Gamma.Reduction.Binary.verified_reduction']
 assert set(scheduled) <= set(queries)
 assert len(queries) == len(set(queries))
 

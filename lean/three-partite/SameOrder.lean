@@ -35,12 +35,13 @@ end Gamma.Schedule
 namespace Gamma.Reduction.Small
 open Schedule
 
-theorem same_order {n : Nat} (g : Graph n) (k : Nat) (hn : 0 < n) (hk : k ≤ n) :
+theorem same_order {n : Nat} (g : Graph n) (k : Nat) (hn : 0 < n) (hk : k ≤ n)
+    (hs : (pairs g).length ≤ n) (hspan : ∀ i j, (i,j) ∈ pairs g → unit n ≤ j-i) :
     let I := reduction g k
     let p := load (Dim.dual I.graph)
     (∀ i, 1 ≤ p i ∧ p i ≤ 2 * I.size - 1) ∧
     (independentYes g k ↔ yesReal I.graph p ones (bound I)) := by
-  obtain ⟨_, _, _, _, _, w, _⟩ := both_real g k hn hk
+  obtain ⟨_, _, _, _, _, w, _⟩ := both_real g k hn hk hs hspan
   exact ⟨load_bounds (g := Dim.dual (reduction g k).graph)
     (gamma (reduction g k).vertex).1, w.trans (same_order_real _ _)⟩
 

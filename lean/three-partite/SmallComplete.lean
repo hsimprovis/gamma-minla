@@ -6,8 +6,8 @@ import SmallFiber
 # The direct reduction with a single midpoint threshold
 
 All actual counts are T times the normalized counts. Exact energy scaling
-changes the units of the point model. No extra graph replication or additive
-correction to the threshold is needed.
+changes the units of the point model. A site-dependent lower bound accounts
+for triples with one ordinary middle vertex.
 -/
 namespace Gamma.Reduction.Small
 variable {n : Nat}
@@ -21,7 +21,7 @@ theorem ordinary_points (g : Graph n) (b : Block) (hb : b ∈ points n (pairs g)
   omega
 
 theorem polynomial_bound (g : Graph n) (k : Nat) :
-    (reduction g k).size ≤ cSize*(1+n)^10 := size_bound g k
+    (reduction g k).size ≤ cSize*(1+n)^5 := size_bound g k
 
 private theorem midpoint {v t err q b r : Nat} (hv : v + q ≤ b + err)
     (hg : t^2*err + r < t^2*q) : t^2*v + r < t^2*b := by
@@ -35,7 +35,8 @@ private theorem units (gs : List (Copies.Group Transfer.Point)) (b t : Nat) (ht 
   Copies.amplification _ _ gs b t 0 (Nat.pow_pos ht)
 
 /-- Each input and target satisfies both directions of the decision reduction. -/
-theorem correct (g : Graph n) (k : Nat) (hn : 0<n) (hk : k≤n) :
+theorem correct (g : Graph n) (k : Nat) (hn : 0<n) (hk : k≤n)
+    (hs : (pairs g).length ≤ n) (hspan : ∀ i j, (i,j) ∈ pairs g → unit n ≤ j-i) :
     independentYes g k ↔ decisionYes (reduction g k) := by
   let E := pairs g
   let bs := points n E
@@ -52,12 +53,21 @@ theorem correct (g : Graph n) (k : Nat) (hn : 0<n) (hk : k≤n) :
     obtain ⟨hw,hh⟩ := Geo.coordinates g u hu
     simp [A,Geo.blk,node]
     omega
+  have hw : t*M n E ≤ t*total bs*512 := by
+    have hm : M n E ≤ total bs := by
+      unfold bs E
+      rw [total_points]
+      exact Nat.le_trans (show M n (pairs g) ≤ 6*M n (pairs g) by omega)
+        (Nat.le_trans (Nat.le_mul_of_pos_left _ hn) (Nat.le_add_right _ _))
+    have := Nat.mul_le_mul_left t hm
+    omega
   obtain ⟨up,lo⟩ := arrange A b t bs (ordinary_points g) hpos pad (capacity g hn) (fiber_bound g)
-  obtain ⟨fwd,rev⟩ := point_bounds g k hn hk
+    hw (havePins n A b t E) (cheap g k hs)
+  obtain ⟨fwd,rev⟩ := point_bounds g k hn hk hs hspan
   constructor
   · intro yes
     obtain ⟨v,ha,hv⟩ := fwd yes
-    have hm : t^2*v + 5*(t*total bs)*A^2 < t^2*b := midpoint hv (gap g)
+    have hm : t^2*v + t*rawErr A bs < t^2*b := midpoint hv (gap g hs)
     obtain ⟨u,hu,he⟩ := (units (groups bs) v t ht).mpr ha
     apply up
     · exact ⟨u, hu, Nat.le_sub_of_add_le (Nat.le_trans
@@ -78,9 +88,11 @@ theorem midpoint_formula (g : Graph n) (k : Nat) (hk : k ≤ n) :
     let K := T n * total (points n E) * 512
     (I.threshold : Int) = (Layout.expandedBase I K : Int) +
       (T n : Int)^2 * ((base n E : Int) - (M n E : Int) * half n * k
-        + (M n E : Int) * quarter n) := by
+        + (M n E : Int) * quarter n) +
+      (T n : Int) * reserve (2*(U n+2)) (points n E) := by
   dsimp only [reduction]
-  rw [threshold, Int.natCast_add, Int.natCast_mul, Int.natCast_pow, target_int g k hk]
+  rw [threshold]
+  simp only [Int.natCast_add, Int.natCast_mul, Int.natCast_pow, target_int g k hk]
 
 #print axioms correct
 #print axioms polynomial_bound
