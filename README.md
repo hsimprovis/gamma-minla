@@ -22,6 +22,8 @@ The highlighted year follows each result. When a question appears, it stays belo
 
 ![Timeline from general MinLA through the 2013 Γ question and the 2018 scheduling questions to the height-three and fractional-dimension results](media/MinLA-history.gif)
 
+**[Download the timeline video (MP4)](https://github.com/hsimprovis/gamma-minla/raw/refs/heads/main/media/MinLA-history-1974-2026.mp4?download=1)** · 4 min 51 s · 10.9 MB · 50 chapters
+
 [Browse graph families and sources](media/MinLA-history.md) · [The 2013 question](media/MinLA-history.md#the-2013-question-on-γ-oriented-graphs) · [The 2018 questions](media/MinLA-history.md#the-2018-scheduling-questions) · [Step through the diagrams](media/interactive/minla-history.html) (download the HTML file and open it offline).
 
 Each outline encloses a family. A smaller outline inside it marks a subclass. In the 2013 diagram, two disjoint arcs give a transitive bipartite graph outside Γ, while a transitive triangle belongs to Γ and needs three parts. The overlap consists of **bipartite Γ graphs**, where MinLA is polynomial by [Rafayelyan’s algorithm](https://mpcs.sci.am/index.php/mpcs/article/view/356) and [Sargsyan’s recursive proof](https://doi.org/10.46991/PYSUA.2014.48.1.048).
