@@ -3,7 +3,6 @@
   read("/papers/"+file, encoding: none), mime-type: "application/pdf", description: description)
 #attach-paper("Gamma-Scheduling-Preprint.pdf", "Height-three MinLA and scheduling · 2026 preprint")
 #attach-paper("Threshold.pdf", "Scheduling near fractional dimension two · 2026 preprint")
-#attach-paper("Three-partite-Gamma-MinLA.pdf", "Earlier graph-only construction · worked examples")
 #let navy = rgb("#1b3042")
 #let teal = rgb("#126a66")
 #let green = rgb("#246346")
@@ -23,7 +22,6 @@
 #let paper(file, words) = src(repo + "papers/" + file, words)
 #let lean(file, name) = src(repo + "lean/three-partite/" + file + ".lean", text(size: 10.4pt, raw(name)))
 #let direct = "Gamma-Scheduling-Preprint.pdf"
-#let earlier = "Three-partite-Gamma-MinLA.pdf"
 #let textrow(body) = block(width:100%,inset:(top:5pt,bottom:5pt),body)
 #let note(body) = block(width:100%, inset:11pt, fill:teal.lighten(94%), radius:4pt, body)
 #let more = src(repo + "media/MinLA-history.md", [Timeline and sources])
@@ -75,11 +73,11 @@ MinLA with positive arc lengths is NP-complete on *transitively oriented biparti
 #text(size:11.5pt)[¹ #src(label13+"#page=3",[Hovhannes Sargsyan (2013), p. 96]) asked whether the decision problem is NP-complete on Γ-oriented graphs. The height-three construction proves hardness for this subclass and hence for the entire family. A proposed order can be checked in polynomial time.]
 
 #note[
-  *Three papers are attached to this PDF.* These links open the online copies.
+  *Both preprints are attached to this PDF.* These links open the online copies.
   #v(4pt)
   #paper(direct,[MinLA and scheduling at height three]) · #src(repo+"examples/quintic.md",[One-edge example]) #linebreak()
   #paper("Threshold.pdf",[Scheduling near fractional dimension two]) · Growing height #linebreak()
-  #paper(earlier,[Earlier graph-only construction]) · Earlier path and cycle examples
+  #doi("10.5281/zenodo.25472489",[Lean 4 proofs and checks on Zenodo])
 ]
 
 #pagebreak()
@@ -91,11 +89,11 @@ MinLA with positive arc lengths is NP-complete on *transitively oriented biparti
 #entry([Further Γ subclasses · 2014],poly,[Sargsyan treats the $Gamma_"min"^+$-ordered subclass and its ordinal sums. He also solves ordinal sums of bipartite Γ components, even at unbounded height. Each vertex in an earlier component points to every vertex in a later one. #src(thesis+"#page=12",[Theorems 3.3.2–3.3.4.]) #src(thesis+"#page=15",[Theorem 3.5.3.])])
 #entry([Three-partite Γ · 2026 preprint],hard,[In #paper(direct,[Theorem 1]), Hovhannes Sargsyan reduces Independent Set to MinLA. Every source points to every sink. Each middle vertex receives arcs from a prefix of sources and sends arcs to a prefix of sinks. These choices enforce nesting.])
 
-#head[Which construction does each proof use?]
+#head[Size of the height-three construction]
 #note[
   *Height-three preprint.* For an input with $n$ vertices and $e$ edges, the #lean("Quintic", "Quintic.lean") bounds give $Theta((n+e)^5)$ output vertices. This is $Theta(n^5)$ for $e=O(n)$ and $Theta(n^10)$ for $e=Theta(n^2)$. The binary machine has a separate polynomial time bound. #lean("VerifiedReduction","Gamma.Reduction.Binary.verified_reduction") links its output to MinLA and both scheduling decisions.
   #parbreak()
-  *Earlier construction.* The #paper(earlier,[graph-only manuscript]) gives an $O(n^57)$ vertex bound. Its theorem #lean("Complete","Gamma.Reduction.correct") underlies the #src(repo+"examples/README.md",[path and cycle examples]) and #src(repo+"media/Gamma-reduction-walkthrough.mp4",[narrated walkthrough]).
+  *Worked example.* The #src(repo+"examples/quintic.md",[one-edge calculation]) compares two decision thresholds on the same graph. With $m$ ordinary and $16m$ special middle vertices, the output has $2a+17m$ vertices.
 ]
 
 #head[Other precedence structures]

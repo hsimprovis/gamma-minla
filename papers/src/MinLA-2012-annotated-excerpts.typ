@@ -148,10 +148,10 @@ The length of a path counts its edges. The three-edge path $P_4$ has four vertic
   [Orient both paths from 0 to 2 and add $0 -> 2$. The outside square remains an undirected cycle. The orientation has no directed cycle.])
 #example([Earlier three-vertex chain · $P_3$], "path3-input", "path3-two", 130pt,
   [Point both edges to 1. The only out-neighborhoods are $nothing$ and $\{1\}$.])
-#fix([These small examples illustrate Γ-orientation. The proof encodes an Independent Set instance by introducing many middle vertices, as the next page shows.])
+#fix([These small examples illustrate Γ-orientation. The next page reproduces the original graph-only construction. See the #link("https://github.com/hsimprovis/gamma-minla/blob/main/examples/quintic.md")[current quintic example] for the new counts.])
 
 #pagebreak()
-#heading[The actual reduction on these inputs]
+#heading[Archived reduction on these inputs]
 Use the Independent Set bound $k=2$. Each input vertex supplies five groups of points. Each input edge supplies another point. Replication turns a point of type $(q,j)$ into a group of ordinary middle vertices, all with the same incident arrows.
 
 #sub[Where the middle vertex for edge {0, 1} comes from]

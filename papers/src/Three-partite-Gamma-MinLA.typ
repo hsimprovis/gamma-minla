@@ -1,6 +1,6 @@
 #set document(title: "Minimum linear arrangement of 3-partite Γ-oriented graphs")
 #set page(paper: "a4", margin: (x: 26mm, top: 22mm, bottom: 23mm),
-  header: context if counter(page).get().first() > 1 { set text(size: 9pt, style: "italic"); [Minimum linear arrangement of 3-partite Γ-oriented graphs #h(1fr) #counter(page).display()] })
+  header: context { set text(size: 9pt, style: "italic"); [Archived graph-only proof #h(1fr) #link("https://github.com/hsimprovis/gamma-minla/blob/main/papers/Gamma-Scheduling-Preprint.pdf")[Current quintic proof] #h(12pt) #counter(page).display()] })
 #set text(font: "Libertinus Serif", size: 12pt, lang: "en")
 #set par(justify: true, leading: .63em, spacing: .82em)
 #set math.equation(numbering: "(1)")

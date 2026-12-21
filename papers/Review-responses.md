@@ -14,7 +14,7 @@ Directed optimal linear arrangement (GT43) is the relevant problem. We found no 
 
 ### 2. What do Ambühl et al. prove?
 
-[Theorem 7.1 and the numerical data](literature-check.md#what-earlier-scheduling-results-establish) establish NP-hardness with unrestricted processing times and weights. The data can be exponential after integral scaling. The theorem establishes neither strong hardness nor a classification as weakly NP-hard. Height is unbounded across the construction. Its non-tree jobs can induce arbitrary interval orders, hence some outputs have fractional dimension arbitrarily close to four. Section 4.1 gives the leaf-matching argument. This observation does not exclude hardness on a more restricted subfamily.
+[Theorem 7.1 and the numerical data](literature-check.md#what-earlier-scheduling-results-establish) establish NP-hardness with unrestricted processing times and weights. The data can be exponential after integral scaling. The theorem alone does not determine whether hardness is strong. The odd-indexed jobs in Stage 2 form a chain of unbounded length. The comparison in §4.1 uses no claim about the fractional dimension of those instances.
 
 ### 3. Can arbitrary weights be encoded by additional sources and sinks?
 
@@ -63,11 +63,11 @@ The question remains unresolved by these constructions. In the height-three fami
 
 [MachineTime.lean](../lean/three-partite/MachineTime.lean) proves the existence of uniform polynomial constants for the full program. The theorem does not give an evaluated degree. Its cost is the first halting time, including binary input and output on a machine with shared immutable subtrees. The quintic exponent concerns **vertex count** on sparse inputs. Two explicit matrices alone require $\Theta(N^2)$ entries.
 
-After $t$ transitions only $O(t+1)$ nodes can have been allocated. A tape implementation can store each node with indices to its children, using $O(\log(t+2))$ bits per index, and scan that table to implement each elementary access. The simulation therefore has polynomial overhead. This argument, input validation and source hardness are outside Lean. The near-two paper has a separate arithmetic program and a separate [scope statement](Threshold.tex#L441-L447).
+After $t$ transitions only $O(t+1)$ nodes can have been allocated. A tape implementation can store each node with indices to its children, using $O(\log(t+2))$ bits per index, and scan that table to implement each elementary access. The simulation therefore has polynomial overhead. This argument, input validation and source hardness are outside Lean. The near-two paper has a separate arithmetic program and a separate [scope statement](Threshold.tex#L442-L448).
 
 ### 8. What is the reproducible version?
 
-The [Lean snapshot at 3270247](https://github.com/hsimprovis/gamma-minla/tree/327024702eb937b5d464ad16b1e403b12ddc7bdb/lean/three-partite) contains the $16m$ program, the exact size identity, and the companion proof. The [paper directory](./) holds the current preprints. The older identifiers serve different purposes. [7a469bd](https://github.com/hsimprovis/gamma-minla/tree/7a469bd/lean/three-partite) records the previous $512m$ program. [07d98d7](https://github.com/hsimprovis/gamma-minla/blob/07d98d7/papers/Gamma-Scheduling-Preprint.pdf) identifies the prior preprint cited by the companion paper. Most of the subsequent added Lean files implement the separate near-two construction.
+The [Zenodo software release](https://doi.org/10.5281/zenodo.25472489) contains the $16m$ program, the exact size identity and the companion proof. Both [preprints](./) cite that release. Its README gives the reproduction commands and distinguishes the binary machine from the arithmetic program in the near-two result.
 
 For the current combined revision see [GitHub Actions on main](https://github.com/hsimprovis/gamma-minla/actions/workflows/lean.yml?query=branch%3Amain). Check the commit on the run. The [workflow](../.github/workflows/lean.yml) builds both projects, checks dependencies of the main theorem and audits the axioms of named theorems in the three-partite project. [Local commands](../lean/three-partite/README.md) reproduce those checks.
 
@@ -80,7 +80,7 @@ For the current combined revision see [GitHub Actions on main](https://github.co
 | 3. Comparison with the 2011 result | §4.1 and question 2 distinguish the exact assumptions, number sizes and order restrictions. |
 | 4. Missing sources and search scope | §§1 and 4 cite the earlier arrangement and scheduling literature. The [search note](literature-check.md) describes coverage and limitations through 2026. |
 | 5. Recognizing the dimension range | Theorem 2 uses promises. A reduction producing only members of the promised class suffices for hardness. We do not rely on a dimension-recognition algorithm. |
-| 6. Lean and version scope | The abstract and §6 identify the machine. Questions 7 and 8 distinguish the runtime, output size and snapshots. |
+| 6. Lean and version scope | The abstract and §6 identify the machine. Questions 7 and 8 distinguish the runtime, output size and verification scope. |
 | 7. Earlier AI report | The [archived review](Independent-GPT-review.txt) concerns the superseded graph construction. It is historical context only. |
 | 8. Corrections to the 2012 proof | §1.2 links the [sign and shift corrections](MinLA-2012-proof-audit.pdf). The new proof starts independently from Independent Set. An erratum would be a separate communication with the journal and coauthor. |
 | 9. Structure and notation | Six named lemmas isolate the representation, height-two optimum, score gap, multiplicity bound, cut and realization, and boundary counts. §2 defines the labeling problem. The input scale and the extension-agreement bit now have separate symbols. |

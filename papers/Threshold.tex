@@ -27,9 +27,9 @@ For every fixed real $c>2$, two single-machine scheduling problems are
 strongly NP-hard on interval orders $P$ with $2<\fd(P)<c$ and
 $\dim(P)=3$. One problem has equal weights and the other has unit
 processing times. Both reductions use the same precedence order.
-A chain of jobs gives every other job a window. Integer costs force
-an optimum to use only the ends of the windows, where crossing windows
-encode a binary penalty. Long paths of crossings allow us to balance
+A chain of guard jobs gives each mobile job a window and forces every
+optimum to place it at one endpoint. Crossing windows then encode a
+binary penalty. Long paths of crossings allow us to balance
 each incomparable pair in all but at most one pair of extensions.
 A triangle in the source graph yields a quantitative obstruction to
 perfect balance.
@@ -226,7 +226,7 @@ mobile pair costs plus $\sum_i c_i z_i$ equals $E(z)-E(0)$.
 
 Put
 \[
- C=\sum_i |c_i|,\qquad L=2C+8Dm+1,\qquad N=m+DL.
+ \Lambda=\sum_i |c_i|,\qquad L=2\Lambda+8Dm+1,\qquad N=m+DL.
 \]
 Use $DL$ guard jobs, numbered $1,\ldots,DL$, assigning guard $t$
 the singleton interval at $2t-1$.
@@ -259,8 +259,8 @@ At a multiple of $L$ this becomes
  X_i(hL)=2L(h-a_i)(b_i-h)+c_i-\phi(h).
 \]
 Thus $X_i(La_i)=0$ and $X_i(Lb_i)=c_i$. Every interior multiple
-costs at least $2L-2C$. At an interior cut off this grid,
-$X_i(t)\ge L-C$ since $r_i\ge0$ and $\Phi(La_i)\ge-C$.
+costs at least $2L-2\Lambda$. At an interior cut off this grid,
+$X_i(t)\ge L-\Lambda$ since $r_i\ge0$ and $\Phi(La_i)\ge-\Lambda$.
 Both lower bounds exceed $8Dm$.
 
 \begin{lemma}\label{lem:cuts}
@@ -269,9 +269,10 @@ Then $\min F=F_0+\min E-E(0)$, where the first minimum ranges over
 linear extensions.
 \end{lemma}
 \begin{proof}
-Moving a mobile from an interior cut to its left cut saves more than
-$8Dm$ in guard interactions. Keeping all other jobs in their relative
-order changes at most $m-1$ mobile pairs, each by at most $4D$.
+Move mobile $i$ from an interior cut to $La_i$, preserving the relative
+order of all other jobs. Only the cut of $i$ changes. It stays in its
+window, so the cut characterization above gives a feasible extension. The move saves more than $8Dm$ in
+guard interactions and changes at most $m-1$ mobile pairs, each by at most $4D$.
 Consequently an optimum uses endpoints only. Every endpoint vector
 is feasible. At those cuts the excess from guards is $\sum_i c_i z_i$,
 so the table gives the asserted identity.
@@ -280,7 +281,7 @@ so the table gives the asserted identity.
 \subsection{Positive data and decision thresholds}
 
 Write $K=10(N+1)^2$ and $M=N(N+1)/2$. Every signed coefficient has
-absolute value less than $K$. Indeed $D,L\le N$, $C<L$ and
+absolute value less than $K$. Indeed $D,L\le N$, $\Lambda<L$ and
 $h^2L\le D^2 L\le N^2$ for $0\le h\le D$, so
 $|\Phi(t)|\le 3(N+1)^2$. For each of the following two instances use
 the same intervals and let $F_*=F_0+b_*-E(0)$.
@@ -306,9 +307,9 @@ the thresholds to $[0,2KN(N+1)]$ preserves both decisions.
 
 \subsection{Rotating the omitted contacts}
 
-For each $h\in\{0,\ldots,R-1\}$ omit from the graph of crossing
+For each $\rho\in\{0,\ldots,R-1\}$ omit from the graph of crossing
 \emph{types} the short contacts between $t$ and $t+1$ with
-$t\equiv h\pmod R$. Every remaining short component is a path of
+$t\equiv \rho\pmod R$. Every remaining short component is a path of
 at most $R$ positions. Since ports are at least $R$ apart, each
 component contains at most one port. Color long types by their pages.
 Alternate colors along each remaining short path, giving its port,
@@ -341,8 +342,8 @@ parities, so the two origins must have different colors. The three
 origins corresponding to the added triangle make this impossible.
 
 \begin{lemma}\label{lem:strict}
-Let $s$ be the number of crossing pairs of individual mobiles. Every
-$q$-fold realizer has length at least $6sq/(3s-1)$.
+Let $\sigma$ be the number of crossing pairs of individual mobiles. Every
+$q$-fold realizer has length at least $6\sigma q/(3\sigma-1)$.
 \end{lemma}
 \begin{proof}
 In a single extension let $a'_i$ be the indicator that mobile $i$
@@ -361,12 +362,12 @@ Each of the four directional indicators counts an incomparable
 direction, so each sums to at least $q$ over the realizer. In each
 extension some crossing has $a'_i=a'_j$ by nonbipartiteness.
 Summing over all crossings and over all $\ell$ extensions gives
-$\ell+6sq\le3s\ell$.
+$\ell+6\sigma q\le3\sigma\ell$.
 \end{proof}
 
 It follows that
 \[
- 2<\frac{6s}{3s-1}\le\fd(P)\le\frac{2R}{R-1}<c.
+ 2<\frac{6\sigma}{3\sigma-1}\le\fd(P)\le\frac{2R}{R-1}<c.
 \]
 Repeating a realizer $q$ times gives a $q$-fold realizer, so
 $\fd(P)\le\dim(P)$. The three extensions above therefore give
@@ -380,7 +381,7 @@ $n+e+R+1$. Each unary coefficient has absolute value at most $4De+1$.
 The table adds at most $4D$ in absolute value per term, giving the
 convenient bound
 \[
- C\le m(4De+1+8Dm).
+ \Lambda\le m(4De+1+8Dm).
 \]
 Thus $L$, $N$, the intervals, the weights, the durations and the
 clipped thresholds are polynomially bounded. The job data are at most
@@ -402,8 +403,8 @@ the source reduction this proves Theorem~\ref{thm:main}.
 \subsection{What Lean checks}
 
 The formal proof represents real caps and real start times by Dedekind
-cuts. From $c>2$ it obtains a rational $p/q$ strictly between $2$ and $c$.
-Taking $R=p+3$ gives $2Rq<p(R-1)$. Lean checks the finite realizer
+cuts. From $c>2$ it obtains a rational $\mu/\nu$ strictly between $2$ and $c$.
+Taking $R=\mu+3$ gives $2R\nu<\mu(R-1)$. Lean checks the finite realizer
 below the cap, a positive lower gap valid for every fold multiplicity,
 and ordinary dimension three. Applying the infimum definition yields
 the fractional-dimension statement. The scheduling proof allows idle
@@ -495,7 +496,7 @@ D. Prot and O. Bellenguez-Morineau.
 \emph{Journal of Scheduling} 21, 3--16, 2018.
 \bibitem{prior}
 H. Sargsyan.
-\href{https://github.com/hsimprovis/gamma-minla/blob/07d98d7e10c8a99576b653e54a0b61b93d3ac253/papers/Gamma-Scheduling-Preprint.pdf}{Minimum linear arrangement on three-partite $\Gamma$-oriented graphs and single-machine scheduling}.
+\href{https://github.com/hsimprovis/gamma-minla/blob/4a4cbab3da2c31cbbb075416bc0eeff424512134/papers/Gamma-Scheduling-Preprint.pdf}{Minimum linear arrangement on three-partite $\Gamma$-oriented graphs and single-machine scheduling}.
 Preprint, 2026.
 \end{thebibliography}
 \end{document}

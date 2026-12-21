@@ -2,6 +2,7 @@
 
 Run with Python 3.10+ and Pillow 10+. Set GAMMA_MEDIA_OUTPUT to choose a
 destination, or use --proof for a still contact sheet with every caption.
+Pass --video to also export a chaptered MP4 with FFmpeg.
 """
 from __future__ import annotations
 
@@ -610,10 +611,8 @@ def lines(text,y,pt,step,kind,ink):
         label(44,y+i*step,line,pt,ink,kind)
 
 
-# The year scale uses only the distinct dates represented by the scenes.
-# Repeated dates stay put. The window follows the active year across gaps.
-YEARS = list(dict.fromkeys(entry[0] for entry in STORY))
-assert YEARS == sorted(YEARS, key=int)
+YEARS = sorted({int(entry[0]) for entry in STORY})
+assert [str(y) for y in YEARS] == list(dict.fromkeys(entry[0] for entry in STORY))
 CONTRIBUTIONS = {
     "gamma": "Theorem 1 · MinLA",
     "layers": "Theorem 1 · Two vs. three",
@@ -644,32 +643,34 @@ def question_state(index):
     return result
 
 
+def year_x(year):
+    # A fixed calendar scale, including gaps between published results.
+    return 80 + (year - YEARS[0]) * (W - 160) / (YEARS[-1] - YEARS[0])
+
+
 def timeline(index,t):
-    count = 11
-    step = 104
-    current = YEARS.index(STORY[index][0])
-    previous = YEARS.index(STORY[max(0,index-1)][0])
-
-    def start(pos):
-        return max(0,min(pos-count//2,len(YEARS)-count))
-
-    f = ease(t)
-    offset = start(previous)*(1-f) + start(current)*f
-    active = 80 + step*(current-offset)
-    segment(44,539,1156,539,LINE)
-    segment(44,539,active,539,AMBER,3)
-    for i,date in enumerate(YEARS):
-        x = 80 + (i-offset)*step
-        if not 38 <= x <= W-38:
-            continue
-        if i == current:
-            dot(x,539,9,AMBER)
-            dot(x,539,4,INK)
-            rect(x-39,554,x+39,588,9,AMBER)
-            label(x,571,date,24,INK,"mono","mm")
-        else:
-            dot(x,539,4,AMBER if i<current else LINE)
-            label(x,571,date,21,PALE if i<current else MUTED,"mono","mm")
+    current = int(STORY[index][0])
+    previous = int(STORY[max(0,index-1)][0])
+    active = year_x(current)
+    cursor = year_x(previous + (current-previous)*ease(t))
+    left, right = year_x(YEARS[0]), year_x(YEARS[-1])
+    segment(left,539,right,539,LINE)
+    segment(left,539,cursor,539,AMBER,3)
+    for year in range(YEARS[0], YEARS[-1]+1):
+        x = year_x(year)
+        color = AMBER if x <= cursor else MUTED
+        major = year in (YEARS[0],YEARS[-1]) or (year%5 == 0 and left+80 <= x <= right-80)
+        length = 8 if major else 4
+        segment(x,539-length,x,539+length,color,1.5)
+        if year in YEARS:
+            dot(x,539,4,color)
+        # Keep the highlighted year legible even on consecutive dates.
+        if major and abs(x-active) >= 80:
+            label(x,571,str(year),21,PALE if year<current else MUTED,"mono","mm")
+    dot(active,539,9,AMBER)
+    dot(active,539,4,INK)
+    rect(active-39,554,active+39,588,9,AMBER)
+    label(active,571,str(current),24,INK,"mono","mm")
 
 
 GUIDE = (
@@ -782,8 +783,10 @@ p{color:#c7d9eb;margin:.8em auto}strong{color:#6de1ca}
 <img id="art" width="__WIDTH__" height="__HEIGHT__" alt="">
 <nav aria-label="Playback"><button id="prev">← Back</button><button id="play" aria-pressed="false">Play</button>
 <button id="next">Next →</button><select id="menu" aria-label="Choose a result"></select></nav>
-<input id="scrub" aria-label="Timeline" type="range" min="0" step="1" value="0">
+<input id="scrub" aria-label="Result number" type="range" min="0" step="1" value="0">
 <p id="detail" aria-live="polite"></p>
+<p>Each tick marks one year. Dots mark years with results or questions shown here.
+The slider steps through individual results, including those from the same year.</p>
 <p>Read the outlines from outside in. An enclosed family is a subclass. An overlap is an intersection.
 A polynomial algorithm applies to every subclass. Hardness passes to larger classes.
 Use the arrow keys to move one result at a time, or the space bar to play and pause.</p>
@@ -799,6 +802,7 @@ function show(k){
   i=(k+data.length)%data.length;
   menu.value=scrub.value=i;
   const d=data[i];
+  scrub.setAttribute('aria-valuetext',(i+1)+' of '+data.length+', '+d.year);
   el('art').src='data:image/png;base64,'+d.frame;
   const status=d.questions.map(q=>q.year+' · '+q.author+'. '+q.question+' '+(q.answer || 'Open at this point.')).join(' ');
   el('art').alt=d.title+'. '+d.description+' '+d.sets+' '+status;
@@ -853,13 +857,34 @@ def info(i,img):
                 frame=base64.b64encode(buf.getvalue()).decode("ascii"))
 
 
+def video(path, chapter_ends):
+    import subprocess
+    metadata = [";FFMETADATA1",
+                f"title=Minimum Linear Arrangement and scheduling · {YEARS[0]}–{YEARS[-1]}",
+                "artist=Dr. Hovhannes Sargsyan",
+                "comment=https://github.com/hsimprovis/gamma-minla"]
+    start = 0
+    for entry, end in zip(STORY, chapter_ends, strict=True):
+        title = entry[0] + " · " + entry[3].replace("\n"," ")
+        metadata.extend(["[CHAPTER]", "TIMEBASE=1/1000", f"START={start}", f"END={end}", "title="+title])
+        start = end
+    target = OUT/f"MinLA-history-{YEARS[0]}-{YEARS[-1]}.mp4"
+    subprocess.run([
+        "ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-f", "ffmetadata", "-i", "pipe:0",
+        "-map", "0:v", "-map_metadata", "1", "-map_chapters", "1",
+        "-vf", "scale=1600:1008:flags=lanczos:out_color_matrix=bt709,format=yuv420p,fps=25",
+        "-colorspace", "bt709", "-c:v", "libx264", "-preset", "veryfast", "-tune", "animation",
+        "-crf", "15", "-threads", "6", "-movflags", "+faststart", str(target),
+    ], input=("\n".join(metadata)+"\n").encode(), check=True)
+
+
 def build():
     # Use one palette for every diagram so that static text stays pixel-identical.
     samples=Image.new("RGB",(W,4*H))
     for i,kind in enumerate(("arc","proper","nested","cap")):
         samples.paste(page(next(j for j,s in enumerate(STORY) if s[6]==kind),1),(0,H*i))
     pal=samples.quantize(colors=248)
-    frames,durations,entries=[],[],[]
+    frames,durations,entries,chapter_ends=[],[],[],[]
     for i,entry in enumerate(STORY):
         hold = 7000 if entry[6] in MILESTONES else 4800
         for j in range(9):
@@ -867,6 +892,7 @@ def build():
             frames.append(frame)
             durations.append(90 if j<8 else hold)
         entries.append(info(i,frame))
+        chapter_ends.append(sum(durations))
     path=OUT/"MinLA-history.gif"
     frames[0].save(path,save_all=True,append_images=frames[1:],duration=durations,
                    loop=0,disposal=1,optimize=True,include_color_table=False)
@@ -876,6 +902,8 @@ def build():
     viewer=template.replace("__DATA__",json.dumps(entries,ensure_ascii=False,separators=(",",":")))
     (directory/"minla-history.html").write_text(viewer,encoding="utf8")
     print(f"{len(entries)} results, {sum(durations)/1000:.1f} s, {path.stat().st_size:,} bytes")
+    if "--video" in sys.argv:
+        video(path,chapter_ends)
 
 
 if __name__ == "__main__":

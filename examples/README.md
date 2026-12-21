@@ -1,6 +1,10 @@
-# Path and cycle examples
+# Worked examples
 
-For the quintic construction with K = 16m, see [one edge, two targets](quintic.md). The examples below use the earlier reduction.
+Start with **[One edge, two targets](quintic.md)** for the current quintic construction with K = 16m.
+
+## Archived path and cycle examples
+
+All counts, witnesses and scripts below reproduce the original [graph-only construction](../papers/README.md#historical-archive).
 
 The three input graphs below all have the independent set `{0,2}`. With target size k = 2, their full reduced graphs each admit an orientation-respecting arrangement within the recorded length bound. [Exact compressed instances](Gamma-path-cycle-instances.json)
 

@@ -15,7 +15,8 @@ const html = doc.split('<!-- graphic-start -->')[1].split('<!-- graphic-end -->'
 const pagePath = path.join(media, 'tour-preview.html');
 const css=`*{box-sizing:border-box} body{margin:0;background:#f5f7f4;color:#172e3e;font:18px "Segoe UI",sans-serif}
 main{width:960px;height:540px;background:#fff;padding:30px 45px;position:relative}
-header{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.09em;color:#536b72;border-bottom:1px solid #cbd8d4;padding-bottom:12px;margin-bottom:17px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:16px;line-height:20px;color:#405b64;border-bottom:1px solid #cbd8d4;padding-bottom:8px;margin-bottom:17px}
+header strong{color:#874019;background:#fff0df;padding:2px 10px;border-left:3px solid #b05f29}
 .viz-row{display:flex;align-items:center;gap:13px}.text-muted{color:#4c656b}
 h3{margin:0;font-size:26px;font-weight:600;color:#172e3e}
 [data-step]{font-size:15px;font-variant-numeric:tabular-nums}
@@ -24,7 +25,7 @@ h3{margin:0;font-size:26px;font-weight:600;color:#172e3e}
 :root{--foreground:#172e3e;--background:#fff;--muted-foreground:#667a7b;--viz-series-1:#117c70;--viz-series-2:#b05f29;--font-size-base:16px}
 @media(max-width:500px){main{width:100%;padding:10px}header{font-size:10px}h3{font-size:16px}[data-detail]{font-size:14px}}
 `;
-fs.writeFileSync(pagePath,'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+css+'</style><main><header><span>DIRECTED MINIMUM LINEAR ARRANGEMENT</span><span>INDEPENDENT SET → Γ GRAPH</span></header>'+html+'<div class="progress"></div></main>');
+fs.writeFileSync(pagePath,'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+css+'</style><main><header><strong>Archived MinLA example · O(n⁵⁷) vertices</strong><span>Current proof · O((r + e)⁵) vertices · K = 16m</span></header>'+html+'<div class="progress"></div></main>');
 (async()=>{
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined,headless:true,args:['--disable-background-networking','--disable-component-update']});
 try {
@@ -63,7 +64,8 @@ const encoded = spawnSync('ffmpeg', [
   '-hide_banner', '-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0',
   '-i', 'movie.ffconcat', '-i', path.join(__dirname,'narration.m4a'),
   '-i', path.join(publishedMedia,'Gamma-reduction-walkthrough.srt'),
-  '-map','0:v','-map','1:a','-map','2:s','-t',String((Math.ceil(entire * 12) + 1) / 12),'-vf','fps=12','-c:v','libx264',
+  '-map','0:v','-map','1:a','-map','2:s','-t',String((Math.ceil(entire * 12) + 1) / 12),'-vf','fps=24','-c:v','libx264',
+  '-metadata','title=Archived MinLA example · O(n⁵⁷) construction',
   '-preset','medium','-crf','20','-pix_fmt','yuv420p','-c:a','copy','-c:s','mov_text',
   '-metadata:s:s:0','language=eng','-movflags','+faststart',output
 ], {cwd:media,stdio:'inherit'});

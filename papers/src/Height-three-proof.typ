@@ -4,7 +4,7 @@
 #let muted = rgb("#475e6d")
 #set page(paper: "a4", margin: (x: 23mm, top: 25mm, bottom: 23mm),
   header: [#set text(font: "Segoe UI", size: 8pt, fill: muted)
-    Γ-ORIENTED GRAPHS #h(1fr) RESEARCH NOTE  /  03 DECEMBER 2026
+    ARCHIVED GRAPH-ONLY PROOF  /  03 DECEMBER 2026 #h(1fr) #link("https://github.com/hsimprovis/gamma-minla/blob/main/papers/Gamma-Scheduling-Preprint.pdf")[CURRENT QUINTIC PROOF]
     #v(3pt)#line(length: 100%, stroke: .55pt + teal)],
   footer: [#line(length: 100%, stroke: .4pt + muted)
     #set text(font: "Segoe UI", size: 8pt, fill: muted)
