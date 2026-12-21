@@ -4,6 +4,8 @@
 
 Hovhannes Sargsyan, Improvis Olympic Center (IOC), Gyumri, Armenia
 
+Lean 4 proofs and checks for both preprints · [Zenodo DOI 10.5281/zenodo.25472489](https://doi.org/10.5281/zenodo.25472489) · [Source at 4e4f5e9](https://github.com/hsimprovis/gamma-minla/tree/4e4f5e97b58d742e71326aa7b3e1877e7bc1afbf/lean)
+
 For a directed graph, a feasible arrangement numbers the vertices so that every arc points forward. Its cost is the sum of the lengths of **all** arcs, including transitive arcs. A graph is Γ-oriented when its out-neighborhoods are nested by inclusion.
 
 For Hovhannes Sargsyan’s PhD research, **Prof. Stepan Markosyan** posed the problem of determining the computational complexity of Minimum Linear Arrangement on Γ-oriented graphs. Sargsyan’s [2013 paper (p. 96)](https://csit.am/2013/proceedings/DMCA15.pdf#page=3) asks whether the decision problem is NP-complete on this class.

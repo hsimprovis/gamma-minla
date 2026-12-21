@@ -447,9 +447,10 @@ operation count above, the construction time for the realizer and the
 two published source results are external to Lean.
 
 \paragraph{Reading the formalization.}
+Lean release \texttt{4e4f5e9} is archived at \href{https://doi.org/10.5281/zenodo.25472489}{\underline{10.5281/zenodo.25472489}}.
 The files below are in \texttt{lean/three-partite/} in the accompanying
 repository. The main result is \texttt{Cap.verified} in
-\texttt{CapVerified.lean}. Lean proves the decision equivalences and the program bounds together
+\href{https://github.com/hsimprovis/gamma-minla/blob/4e4f5e97b58d742e71326aa7b3e1877e7bc1afbf/lean/three-partite/CapVerified.lean}{\texttt{CapVerified.lean}}. Lean proves the decision equivalences and the program bounds together
 for every explicitly ordered two-page input in the target range. The formal proof of Lemma~\ref{lem:energy}
 uses a counting argument over pairs of copy indices. Choosing one copy
 index for all even positions and another for all odd positions, then
@@ -471,6 +472,10 @@ Expression and table costs & \texttt{CapProgramBound.lean}, \texttt{CapProgramTa
 \bottomrule
 \end{tabular}
 \end{center}
+\smallskip\noindent\emph{Use of generative AI.}
+OpenAI models assisted with mathematical development, drafting and Lean
+formalization. OpenAI and Anthropic Claude models assisted with review.
+\par
 \begin{thebibliography}{9}
 \bibitem{bgr}
 M.~A. Bekos, M. Gronemann and C.~N. Raftopoulou.
