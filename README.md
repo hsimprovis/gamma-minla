@@ -6,7 +6,7 @@ Dr. Hovhannes Sargsyan, Improvis Olympic Center (IOC), Gyumri, Armenia
 
 For a directed graph, a feasible arrangement numbers the vertices so that every arc points forward. Its cost is the sum of the lengths of **all** arcs, including transitive arcs. A graph is Γ-oriented when its out-neighborhoods are nested by inclusion.
 
-Hovhannes Sargsyan credits **Prof. Stepan Markosyan** with the definition of Γ-oriented graphs used here. The definition appears in [Sargsyan’s 2013 paper, p. 96](https://csit.am/2013/proceedings/DMCA15.pdf#page=3).
+For Hovhannes Sargsyan’s PhD research, **Prof. Stepan Markosyan** posed the problem of determining the computational complexity of Minimum Linear Arrangement on Γ-oriented graphs. Sargsyan’s [2013 paper (p. 96)](https://csit.am/2013/proceedings/DMCA15.pdf#page=3) asks whether the decision problem is NP-complete on this class.
 
 ## Three questions answered in this repository
 
