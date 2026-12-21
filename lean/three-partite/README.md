@@ -1,4 +1,21 @@
-# Scheduling and minimum linear arrangement on height-three interval orders
+# Scheduling and minimum linear arrangement on interval orders
+
+## Scheduling near fractional dimension two
+
+Run `lake build` and `python checks/audit.py` in this directory with Lean 4.24.0. The audit includes [Cap.verified](CapVerified.lean). A single program and polynomial bound are chosen for each real cap c > 2, before the input graph and target are supplied.
+
+| Part | What the theorem uses |
+| --- | --- |
+| [Two-page input](CapTriangle.lean) | A simple ordered graph with page labels and no alternating endpoints on one page. Adding a disjoint triangle increases the independent set target by one. |
+| [Energy](CapEnergyBridge.lean) | The sum over all crossing pairs and origin terms detects the independent set target. |
+| [Scheduling](CapCorrect.lean) | The common order has two positive integer job profiles. Both decisions allow real start times and idle time. |
+| [Dimension](CapDimension.lean) | A list of 2R extensions covers each incomparable direction at least R−1 times. A uniform lower gap for every fold multiplicity proves strictness above two. Three extensions suffice and two cannot. |
+| [Program](CapAssemble.lean) | A fixed table program emits the counts, thresholds, scaled mobile cuts, weights and processing times. The guard coordinates follow from row order. |
+| [Cost](CapProgramTable.lean) | The arithmetic interpreter counts input reads, integer operations, bounded loops and scalar writes. Both its step count and all integer magnitudes have polynomial bounds in n+e for explicitly listed graphs with 0 ≤ k ≤ n. |
+
+The program emits the scheduling data. The formal dimension proof constructs witnesses separately. The proof uses the infimum over finite fold ratios as the definition of fractional dimension. The source hardness results and binary simulation argument are given in the [paper](../../papers/Threshold.pdf).
+
+## Height-three construction
 
 Start with [VerifiedReduction.lean](VerifiedReduction.lean). The theorem `Gamma.Reduction.Binary.verified_reduction` combines the decoded binary output, cost bound, three decision equivalences and structural certificates. The input graph uses the strict upper triangle of a Boolean matrix on n vertices. The target k is a natural number, with 0 < n and k ≤ n.
 

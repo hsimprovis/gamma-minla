@@ -11,5 +11,6 @@ import SmallSchedules
 import BinaryCodec
 import VerifiedReduction
 import SameOrder
+import CapVerified
 
 /-! Umbrella import for the project and its regression tests. -/

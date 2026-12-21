@@ -64,6 +64,8 @@ scheduled += [
     'Gamma.Reduction.Spaced.dense_bound', 'Gamma.Reduction.Machine.Model.prepare_eq',
     'Gamma.Reduction.Machine.full_eq', 'Gamma.Reduction.Layout.pinned_lower',
     'Gamma.Reduction.Layout.pinned_upper', 'Gamma.Reduction.Binary.verified_reduction']
+scheduled += ['Cap.verified', 'Cap.Machine.assemble', 'Cap.Layout.Source.certified',
+              'Cap.Windows.yes_real_iff', 'Cap.Machine.Table.bounded', 'Cap.cap_choice']
 assert set(scheduled) <= set(queries)
 assert len(queries) == len(set(queries))
 

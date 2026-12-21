@@ -8,6 +8,16 @@ For a directed graph, a feasible arrangement numbers the vertices so that every 
 
 **The research manuscript proves that the decision problem is NP-complete on three-partite Γ-oriented graphs.** The reduction from Independent Set produces instances of height exactly three. On bipartite Γ-oriented graphs the problem has a polynomial-time algorithm. H. E. Sargsyan posed the question for the unrestricted Γ class in 2013. [Rafayelyan’s bipartite result](https://mpcs.sci.am/index.php/mpcs/article/view/356) · [Sargsyan’s 2013 paper, p. 96](https://csit.am/2013/proceedings/DMCA15.pdf#page=3) · [Sargsyan’s recursive proof](https://doi.org/10.46991/PYSUA.2014.48.1.048)
 
+## Scheduling arbitrarily close to fractional dimension two
+
+**[Read the seven-page paper](papers/Threshold.pdf)** · [LaTeX source](papers/Threshold.tex) · [Lean theorem](lean/three-partite/CapVerified.lean)
+
+For every fixed real c > 2, both scheduling problems are strongly NP-hard on interval orders P with **2 < fdim(P) < c** and ordinary dimension three. One minimizes total completion time with equal weights. The other minimizes weighted completion time with unit processing times. Both use the same precedence order. The height grows with the input.
+
+The proof starts from Independent Set with a supplied two-page layout. A chain of guard jobs creates windows. Crossing windows encode penalties, while long paths between successive contacts make it possible to balance the orders of incomparable jobs in almost every pair of extensions.
+
+`Cap.verified` checks the transformation from this source, the two decision equivalences with real start times, the dimension certificates and polynomial bounds on arithmetic program steps and integer magnitudes. The paper gives the published hardness basis for the source and the binary implementation argument. [Details of the formal model](lean/three-partite/README.md#scheduling-near-fractional-dimension-two)
+
 ## Height-three scheduling and the direct reduction
 
 [Theorem 1 on MinLA](papers/Gamma-Scheduling-Preprint.pdf#page=2) · [Theorem 2 on scheduling](papers/Gamma-Scheduling-Preprint.pdf#page=7) · [LaTeX source](papers/src/Gamma-Scheduling-Preprint.tex) · [Lean proof guide](lean/three-partite/README.md)

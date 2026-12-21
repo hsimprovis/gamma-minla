@@ -1,0 +1,496 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.94in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
+\usepackage[hidelinks,pdfauthor={Dr. Hovhannes Sargsyan},
+  pdftitle={Scheduling on interval orders of fractional dimension arbitrarily close to two}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\fd}{\operatorname{fdim}}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+\newcommand{\io}{\text{interval order}}
+
+\setlength{\emergencystretch}{2em}
+\linespread{1.015}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Scheduling on interval orders of fractional\\[3pt]
+dimension arbitrarily close to two\par}
+\medskip
+{\large Dr. Hovhannes Sargsyan\par}
+{\small Improvis Olympic Center, Gyumri, Armenia\par}
+{\small \href{mailto:hovo@improvis.ai}{\texttt{hovo@improvis.ai}}\par}
+\end{center}
+
+\begin{abstract}
+For every fixed real $c>2$, two single-machine scheduling problems are
+strongly NP-hard on interval orders $P$ with $2<\fd(P)<c$ and
+$\dim(P)=3$. One problem has equal weights and the other has unit
+processing times. Both reductions use the same precedence order.
+A chain of jobs gives every other job a window. Integer costs force
+an optimum to use only the ends of the windows, where crossing windows
+encode a binary penalty. Long paths of crossings allow us to balance
+each incomparable pair in all but at most one pair of extensions.
+A triangle in the source graph yields a quantitative obstruction to
+perfect balance.
+\end{abstract}
+
+\section{The result}
+
+Jobs are available at time zero and run without preemption on one
+machine. Write $p_j,w_j,C_j$ for processing time, weight and completion
+time. In an \emph{interval order}, job $i$ precedes job $j$ exactly when
+the right endpoint of $i$ lies strictly to the left of the left endpoint
+of $j$. All weights and processing times in our instances are positive
+integers, so deleting idle time preserves feasibility and cannot increase
+either objective.
+
+A $q$-fold realizer of a finite order $P$ is a list of linear extensions
+in which both directions of each incomparable pair occur at least $q$
+times each. Repetitions count. For a nonchain let $t(q)$ be the minimum length.
+The ordinary dimension is $t(1)$ and the fractional dimension
+is $\inf_{q\ge1} t(q)/q$~\cite{bs}. This infimum equals the limiting
+ratio by subadditivity, since realizers concatenate.
+
+\begin{theorem}\label{thm:main}
+For every fixed real $c>2$, the problems
+\[
+  1\mid\io\mid\sum_j C_j
+  \qquad\text{and}\qquad
+  1\mid\io,\,p_j=1\mid\sum_j w_jC_j
+\]
+are strongly NP-hard even when $2<\fd(P)<c$ and $\dim(P)=3$.
+The reduction supplies an interval representation and a $q$-fold
+realizer of length less than $cq$.
+\end{theorem}
+
+Prot and Bellenguez-Morineau~\cite[Section~4.3]{prot} ask about
+weighted completion time for fractional dimension in $(2,3)$ and about
+equal weights on interval orders. The theorem gives a common hard
+subclass for these questions. The earlier height-three construction
+in~\cite{prior} gives fractional dimension between $7/3$ and $8/3$.
+Here the height grows with the input.
+
+\section{From a graph layout to crossing windows}
+
+A two-page layout orders the vertices and assigns each edge a page
+in $\{0,1\}$. Edges on one page never have strictly alternating
+endpoints. Independent Set is NP-hard on simple graphs supplied with
+such a layout. Indeed, Fleischner, Sabidussi and Sarvanov~\cite{fss}
+prove hardness on cubic Hamiltonian planar graphs, and Bekos,
+Gronemann and Raftopoulou~\cite[Theorem~17]{bgr} construct two-page layouts of
+planar graphs of maximum degree at most four in quadratic time.
+Only planarity and the degree bound are needed for this step.
+
+Append three consecutive vertices forming a disjoint triangle and
+put its edges on one page. Raise the target by one. Any independent
+set extends by one vertex, and the triangle contributes at most one. Denote the resulting
+graph by $G$, with $n$ vertices numbered $0,\dots,n-1$ in layout
+order, $e$ edges and target $k$. Write $f=uv$ with $u<v$.
+
+Choose a fixed integer $R\ge3$ with $2R/(R-1)<c$. Set
+\[
+ T=4nR,\qquad B_v=v(T+2),\qquad D=4n(T+2).
+\]
+At vertex $v$, position $t\in\{0,\ldots,T\}$ has a short window
+\[
+ I(v,t)=[4(B_v+t)+1,\ 4(B_v+t)+7].
+\]
+The two \emph{ports} of $f=uv$ are at positions
+\[
+ i_f=2R(2n-1-v)\quad\text{at }u,\qquad
+ j_f=2R(n-1-u)+1\quad\text{at }v.
+\]
+With $s_f=B_u+i_f$ and $t_f=B_v+j_f$, the long window of $f$ is
+$J_f=[4s_f+4,4t_f+4]$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.37cm,y=0.42cm,thick]
+\foreach \i in {0,...,5}{
+\pgfmathsetmacro{\y}{-mod(\i,2)}
+\draw[|-|] (4*\i+1,\y)--(4*\i+7,\y);
+}
+\draw[|-|] (12,1.4)--(31,1.4);
+\draw[dashed] (12,1.4)--(12,0);
+\fill (12,0) circle (2pt);
+\node[above] at (21.5,1.45) {\small long window to another block};
+\node[below] at (14,-1.3) {\small six consecutive short windows};
+\end{tikzpicture}
+\caption{The port point belongs to a single short window. Only consecutive
+short windows cross within a vertex block.}
+\end{figure}
+
+Two windows \emph{cross} when their endpoints strictly alternate.
+The vertex blocks are disjoint and all endpoints lie between $1$ and
+$D$. Consecutive short windows in one block cross, and all other
+distinct short windows are disjoint. Each long window crosses precisely
+its two ports among short windows. At a vertex, incoming ports precede
+outgoing ports. Each group is ordered by decreasing opposite endpoint.
+The separation is at least $2R$ within a group and at least $2R-1$
+between groups. Thus the two long windows of edges incident to a common
+vertex are nested or disjoint. Long windows crossing each other belong
+to opposite pages. Different window types have distinct endpoints,
+by the port spacing and the residues of endpoints modulo four.
+
+\section{The binary cost}
+
+Put
+\[
+ H=8D(n+e+1)^2,\qquad m=n(T+1)H+e,\qquad U=2De^2 .
+\]
+Use $H$ mobile jobs for each short window and one mobile job for
+each long window. Copies are distinct jobs. Write $[a_i,b_i]$ for
+the window of mobile $i$, and $i\bowtie j$ for the oriented crossing
+$a_i<a_j<b_i<b_j$. Define
+\[
+ A_{ij}=a_j-a_i+b_j-b_i,\qquad d_f=4(t_f-s_f).
+\]
+Each crossing has $1\le A_{ij}\le 2D$.
+It is $8$ between successive shorts and $d_f$ at either port of $f$.
+Give each copy of $I(v,0)$ the unary coefficient
+$u_i=\sum_{f\ni v}d_f-1$. All other $u_i$ vanish. For a bit vector
+$z\in\{0,1\}^m$ define
+\[
+ E(z)=\sum_i u_i z_i + \sum_{i\bowtie j} A_{ij}\ind{z_i=z_j},
+ \qquad b_* = H\left(\sum_f d_f-k\right)+H/2.
+\]
+
+\begin{lemma}\label{lem:energy}
+The graph $G$ has an independent set of size at least $k$ if and only
+if $\min_z E(z)\le b_*$.
+\end{lemma}
+\begin{proof}
+With all other bits fixed, copies of a given short window have identical
+cost functions and no mutual interactions. Giving them a common minimizing
+bit cannot increase the cost. Repeating this for each type shows
+that some minimum is uniform. In a uniform
+assignment, equal bits on successive shorts cost $8H^2$ at that contact
+alone. The unary terms total at least $-nH$. Since $\sum_f d_f\le 2De$
+and $H>n+2De$, the resulting cost exceeds $b_*$.
+
+Suppose then that all short paths alternate. Write $x_v$ for the
+bit at position zero. The ports of $uv$ have bits $x_u$ and $1-x_v$.
+Ignoring long--long crossings, the minimum cost at the two ports is
+$Hd_f\ind{x_u=x_v}$, attained independently for each edge. Adding
+the unary terms and writing $S=\{v:x_v=1\}$ gives
+\[
+ H\left(\sum_f d_f-|S|+2\sum_{f\subseteq S} d_f\right).
+\]
+Deleting one endpoint of any edge internal to $S$ decreases this
+expression, since every $d_f\ge1$. Its minimum is therefore
+$H(\sum_f d_f-\alpha(G))$, where $\alpha(G)$ is the maximum
+independent set size. Long--long crossings add between zero and
+$U<H/2$ on every assignment. This proves both directions.
+\end{proof}
+
+\section{Implementing the cost on one machine}
+
+We first compute a signed coefficient $r_j$ for each job. For unit
+processing times the signed objective $F=\sum_j r_j C_j$ counts
+each $r_j$ once and, for each unordered pair, adds the coefficient
+of its later job. We will convert it to two positive instances after
+establishing the cost identity.
+
+\subsection{Pair corrections}
+
+For each mobile $i$ put $r_i=2(a_i+b_i)$ and initialize $c_i=u_i$.
+For each pair with $a_i<a_j$, apply the following additions.
+\[
+\begin{array}{lrr}
+\toprule
+\text{configuration}&\Delta c_i&\Delta c_j\\
+\midrule
+a_i<a_j<b_i<b_j & A_{ij} & -A_{ij}\\
+a_i<a_j<b_j<b_i & r_j-r_i & 0\\
+b_i<a_j & 0 & 0\\
+\bottomrule
+\end{array}
+\]
+Equal windows require no correction, and copies have the same $c_i$.
+
+To see the purpose of the table, suppose bit zero places a mobile at
+its left endpoint and bit one at its right endpoint. Relative to the
+all-left order, the crossing pair reverses exactly when
+$z_i(1-z_j)=1$. Its change in cost, including the table entries, is
+\[
+ -2A_{ij}z_i(1-z_j)+A_{ij}(z_i-z_j)
+   = A_{ij}(\ind{z_i=z_j}-1).
+\]
+For nested windows the outer bit $z_i$ decides whether the pair
+reverses. The table cancels the change $(r_i-r_j)z_i$.
+Disjoint windows preserve their order. Hence the change in the
+mobile pair costs plus $\sum_i c_i z_i$ equals $E(z)-E(0)$.
+
+\subsection{The guard chain}
+
+Put
+\[
+ C=\sum_i |c_i|,\qquad L=2C+8Dm+1,\qquad N=m+DL.
+\]
+Use $DL$ guard jobs, numbered $1,\ldots,DL$, assigning guard $t$
+the singleton interval at $2t-1$.
+Give mobile $i$ the interval $[2La_i,2Lb_i]$. Thus the number of guards
+preceding it, called its cut, lies in $[La_i,Lb_i]$. Conversely, any
+choice of integer cuts in the respective windows gives a linear
+extension by inserting mobiles at their cuts, breaking ties arbitrarily.
+Indeed, strictly separated mobile windows force strictly ordered cuts.
+
+Define $\phi(a_i)=c_i$ and $\phi(h)=0$ at every other integer, in
+particular at each $b_i$. This is well defined since different types
+have distinct endpoints and copies share the same correction.
+For $0\le t\le DL$ use the potential
+\[
+ \Phi(t)=
+ \begin{cases}
+  2h^2L+\phi(h)&t=hL,\\
+  -L& L\nmid t.
+ \end{cases}
+\]
+The signed coefficient of guard $t$ is $\Phi(t)-\Phi(t-1)$.
+For mobile $i$ at cut $t$, the sum of its pair costs with all guards
+is $r_i t+\Phi(DL)-\Phi(t)$, by telescoping. Its excess over the
+left cut is therefore
+\[
+ X_i(t)=r_i(t-La_i)-\Phi(t)+\Phi(La_i).
+\]
+At a multiple of $L$ this becomes
+\[
+ X_i(hL)=2L(h-a_i)(b_i-h)+c_i-\phi(h).
+\]
+Thus $X_i(La_i)=0$ and $X_i(Lb_i)=c_i$. Every interior multiple
+costs at least $2L-2C$. At an interior cut off this grid,
+$X_i(t)\ge L-C$ since $r_i\ge0$ and $\Phi(La_i)\ge-C$.
+Both lower bounds exceed $8Dm$.
+
+\begin{lemma}\label{lem:cuts}
+Let $F_0$ be the signed objective when every mobile uses its left cut.
+Then $\min F=F_0+\min E-E(0)$, where the first minimum ranges over
+linear extensions.
+\end{lemma}
+\begin{proof}
+Moving a mobile from an interior cut to its left cut saves more than
+$8Dm$ in guard interactions. Keeping all other jobs in their relative
+order changes at most $m-1$ mobile pairs, each by at most $4D$.
+Consequently an optimum uses endpoints only. Every endpoint vector
+is feasible. At those cuts the excess from guards is $\sum_i c_i z_i$,
+so the table gives the asserted identity.
+\end{proof}
+
+\subsection{Positive data and decision thresholds}
+
+Write $K=10(N+1)^2$ and $M=N(N+1)/2$. Every signed coefficient has
+absolute value less than $K$. Indeed $D,L\le N$, $C<L$ and
+$h^2L\le D^2 L\le N^2$ for $0\le h\le D$, so
+$|\Phi(t)|\le 3(N+1)^2$. For each of the following two instances use
+the same intervals and let $F_*=F_0+b_*-E(0)$.
+\[
+\begin{array}{llr}
+\toprule
+p_j & w_j & \text{decision threshold}\\
+\midrule
+1 & K+r_j & F_*+KM\\
+K-r_j & 1 & F_*+KM-(N+1)\sum_j r_j\\
+\bottomrule
+\end{array}
+\]
+The last sum includes every guard and every mobile. A job in position
+$\ell$ contributes $(K+r_j)\ell$ to the first objective, and its
+processing time contributes $(K-r_j)(N+1-\ell)$ to the second.
+Thus both thresholds follow from Lemmas~\ref{lem:energy}
+and~\ref{lem:cuts}. The data lie between $1$ and $2K$. Every
+no-idle objective is positive and at most $2KN(N+1)$. Clipping
+the thresholds to $[0,2KN(N+1)]$ preserves both decisions.
+
+\section{Dimension of the constructed order}
+
+\subsection{Rotating the omitted contacts}
+
+For each $h\in\{0,\ldots,R-1\}$ omit from the graph of crossing
+\emph{types} the short contacts between $t$ and $t+1$ with
+$t\equiv h\pmod R$. Every remaining short component is a path of
+at most $R$ positions. Since ports are at least $R$ apart, each
+component contains at most one port. Color long types by their pages.
+Alternate colors along each remaining short path, giving its port,
+if present, the color opposite to its incident long type. All
+retained crossings are bichromatic.
+
+Make an endpoint extension with these colors as bits and a second
+one with the complementary bits. Reverse the tie order of copies in
+the second extension. A mobile and any guard inside its interval
+occur in both orders. For nested windows the outer bit decides the
+order. Every retained crossing occurs in both directions because one
+window uses its left cut and the other its right cut. This exhausts
+the incomparable pairs except for omitted contacts, since guards
+form a chain. Each contact is omitted for only one residue, so the
+$2R$ extensions give an $(R-1)$-fold realizer.
+
+For one fixed residue the omitted contacts form a matching of
+types. Every omitted pair already occurs in forward order in at least
+one of the two extensions. A third endpoint extension takes the
+earlier window of each omitted pair late and the later window early.
+All other bits may be arbitrary. This proves $\dim(P)\le3$.
+
+\subsection{A quantitative obstruction to balance}
+
+The crossing graph of individual mobiles admits no proper two-coloring.
+To see this, choose one copy of each short type. Colors must alternate
+along every short path. The two ports of each edge must have the same
+color since each crosses its long window. Their indices have opposite
+parities, so the two origins must have different colors. The three
+origins corresponding to the added triangle make this impossible.
+
+\begin{lemma}\label{lem:strict}
+Let $s$ be the number of crossing pairs of individual mobiles. Every
+$q$-fold realizer has length at least $6sq/(3s-1)$.
+\end{lemma}
+\begin{proof}
+In a single extension let $a'_i$ be the indicator that mobile $i$
+precedes the first guard inside its interval, and let $b'_i$ indicate
+that it follows its last internal guard. For $i\bowtie j$ let $y$
+indicate that $j$ precedes $i$. Then
+\[
+ \ind{a'_i=a'_j}+a'_i+a'_j+2b'_j+2y\le3.
+\]
+Indeed, $y=1$ forces $a'_i=b'_j=0$, because the first guard inside
+$i$ precedes $j$ and the last guard inside $j$ follows $i$.
+Also $b'_j=1$ forces $a'_j=y=0$. In the remaining case $y=b'_j=0$,
+the three remaining terms are at most one each.
+
+Each of the four directional indicators counts an incomparable
+direction, so each sums to at least $q$ over the realizer. In each
+extension some crossing has $a'_i=a'_j$ by nonbipartiteness.
+Summing over all crossings and over all $\ell$ extensions gives
+$\ell+6sq\le3s\ell$.
+\end{proof}
+
+It follows that
+\[
+ 2<\frac{6s}{3s-1}\le\fd(P)\le\frac{2R}{R-1}<c.
+\]
+Repeating a realizer $q$ times gives a $q$-fold realizer, so
+$\fd(P)\le\dim(P)$. The three extensions above therefore give
+$\dim(P)=3$.
+
+\section{Size, construction time and verification}
+
+The construction uses integer arithmetic. The number of mobile jobs is
+$m=n(4nR+1)H+e$. The formulas for $D$ and $H$ are polynomial in
+$n+e+R+1$. Each unary coefficient has absolute value at most $4De+1$.
+The table adds at most $4D$ in absolute value per term, giving the
+convenient bound
+\[
+ C\le m(4De+1+8Dm).
+\]
+Thus $L$, $N$, the intervals, the weights, the durations and the
+clipped thresholds are polynomially bounded. The job data are at most
+$20(N+1)^2$ and the thresholds at most $20N(N+1)^3$.
+
+After the layout is supplied, one scan of the edges computes all
+ports, fees and unary sums. Listing the jobs and scanning all mobile
+pairs takes $O(m^2+n+e)$ arithmetic operations, including the calculation
+of $E(0)$ and the corrections. A table indexed by $0,\dots,D$ stores
+$\phi$. One pass over the guards computes the potential differences.
+Comparing all job pairs suffices to list the precedence relation and
+compute the all-left cost. For each residue one pass along the paths
+sets the colors, and pairwise comparisons suffice to order the jobs.
+These steps take $O((R+1)N^2+n+e)$ arithmetic operations in total.
+For fixed $R$ all operands have polynomial bit length, including the
+input target. Even unary output has polynomial length. Together with
+the source reduction this proves Theorem~\ref{thm:main}.
+
+\subsection{What Lean checks}
+
+The formal proof represents real caps and real start times by Dedekind
+cuts. From $c>2$ it obtains a rational $p/q$ strictly between $2$ and $c$.
+Taking $R=p+3$ gives $2Rq<p(R-1)$. Lean checks the finite realizer
+below the cap, a positive lower gap valid for every fold multiplicity,
+and ordinary dimension three. Applying the infimum definition yields
+the fractional-dimension statement. The scheduling proof allows idle
+time and verifies the reduction to schedules without gaps.
+
+The formal program uses the numbers of vertices and edges, the target,
+and indexed reads from the two arrays of edge endpoints in the original
+vertex order. We use the NP-hard source problem with target between
+zero and the number of vertices.
+The page assignment is needed to construct the realizer. The numerical
+scheduling data depend only on the ordered graph and the target.
+
+For each fixed $R$ one program handles all input sizes. It uses integer expressions with
+comparisons, conditionals, arithmetic, natural division and remainder,
+and sums over bounded index ranges. Rewriting input reads incorporates
+the disjoint triangle. The output header gives the counts of mobiles
+and guards and the two clipped thresholds. A mobile row gives $La_i,Lb_i$, the weight $K+r_i$ and the
+processing time $K-r_i$ for the respective problems. A guard row gives
+the weight and processing time, with its interval fixed by row order.
+
+The interpreter charges one step for each literal, variable, input
+access and operator, including the branch test after evaluating its
+condition. It evaluates only the selected alternative. A sum charges
+for evaluating its bound, starting the loop and each iteration in
+addition to computing the summands. The table charges one step per
+scalar write and per row iteration. Expressions may recompute a quantity
+on every use. Structural
+induction bounds the step count and the magnitudes of all intermediate
+values, including partial sums, by polynomials in the original vertex
+and edge counts. In a sum, the bound and hence the index are polynomially
+bounded. Substituting this bound into the polynomial for the body
+and multiplying by the number of iterations gives another polynomial.
+
+\newpage
+\paragraph{Binary implementation.}
+For explicitly listed vertices and edges these bounds imply polynomial
+bit complexity. Each arithmetic operation on polynomially bounded integers
+has a polynomial-time binary implementation, and even a sequential scan
+for each indexed read would suffice. This binary simulation, the direct
+operation count above, the construction time for the realizer and the
+two published source results are external to Lean.
+
+\paragraph{Reading the formalization.}
+The files below are in \texttt{lean/three-partite/} in the accompanying
+repository. The main result is \texttt{Cap.verified} in
+\texttt{CapVerified.lean}. Lean proves the decision equivalences and the program bounds together
+for every explicitly ordered two-page input in the target range. The formal proof of Lemma~\ref{lem:energy}
+uses a counting argument over pairs of copy indices. Choosing one copy
+index for all even positions and another for all odd positions, then
+averaging over the two independent choices, preserves the expected cost
+when every selected copy is replicated $H$ times. This works because
+short--short contacts always have an even and an odd endpoint.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Proof step & Entry files\\
+\midrule
+Layout and triangle & \texttt{CapTriangle.lean}, \texttt{CapLayout.lean}\\
+Independent Set and the binary cost & \texttt{CapEnergy.lean}, \texttt{CapEnergyBridge.lean}\\
+Guard interactions and rounding & \texttt{CapGuard.lean}, \texttt{CapRound.lean}\\
+Scheduling and real start times & \texttt{CapCorrect.lean}, \texttt{CapReal.lean}\\
+Dimension and finite realizers & \texttt{CapDimension.lean}, \texttt{CapLower.lean}\\
+Program assembly & \texttt{CapEmit.lean}, \texttt{CapAssemble.lean}\\
+Expression and table costs & \texttt{CapProgramBound.lean}, \texttt{CapProgramTable.lean}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{thebibliography}{9}
+\bibitem{bgr}
+M.~A. Bekos, M. Gronemann and C.~N. Raftopoulou.
+\href{https://doi.org/10.4230/LIPIcs.STACS.2014.137}{Two-page book embeddings of 4-planar graphs}.
+\emph{STACS 2014}, LIPIcs 25, 137--148, 2014.
+\bibitem{bs}
+G. Brightwell and E.~R. Scheinerman.
+\href{https://doi.org/10.1007/BF00814406}{Fractional dimension of partial orders}.
+\emph{Order} 9, 139--158, 1992.
+\bibitem{fss}
+H. Fleischner, G. Sabidussi and V.~I. Sarvanov.
+\href{https://doi.org/10.1016/j.disc.2010.05.028}{Maximum independent sets in 3- and 4-regular Hamiltonian graphs}.
+\emph{Discrete Mathematics} 310, 2742--2749, 2010.
+\bibitem{prot}
+D. Prot and O. Bellenguez-Morineau.
+\href{https://doi.org/10.1007/s10951-017-0519-z}{A survey on how the structure of precedence constraints may change the complexity class of scheduling problems}.
+\emph{Journal of Scheduling} 21, 3--16, 2018.
+\bibitem{prior}
+H. Sargsyan.
+\href{https://github.com/hsimprovis/gamma-minla/blob/07d98d7e10c8a99576b653e54a0b61b93d3ac253/papers/Gamma-Scheduling-Preprint.pdf}{Minimum linear arrangement on three-partite $\Gamma$-oriented graphs and single-machine scheduling}.
+Preprint, 2026.
+\end{thebibliography}
+\end{document}
