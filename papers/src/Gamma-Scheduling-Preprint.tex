@@ -452,12 +452,13 @@ If $\delta(v,Z)>0$, the integer $d_v$ in Lemma~\ref{lem:cut} is at
 least one, and every special contributes at least $d_v$ since
 $2q_v,2j_v\le a$. Thus $K\ge W$ and $\sum\delta<W^2/8$ leave fewer
 than $W/8$ such vertices. At each site $B_i,C_i$ each retain at least
-$W/2$ zero-excess vertices. Their $q$ indices increase by $28$ and
-their $j$ indices decrease by $2$ from $B_i$ to $C_i$. A common label
-would cost at least $2(W/2)^2$, contradicting Lemma~\ref{lem:cut}.
-Hence $B_i\cup C_i$ has a zero-excess vertex of each label.
-The left one has exactly a source prefix before it, the right one a sink
-prefix after it, of lengths $h,\ell\in[t,t+65]$, respectively.
+$W/2$ zero-excess vertices. From $B_i$ to $C_i$ the $q$ index increases by $28$
+and the $j$ index decreases by $2$. If all these zero-excess vertices
+had the same label, their cost would be at least $2(W/2)^2$,
+contradicting Lemma~\ref{lem:cut}. Choose one of each label in $B_i\cup C_i$.
+By zero excess the sources before the left vertex form exactly
+$\mathcal S_{q_L}$ and the sinks after the right vertex form exactly
+$\mathcal T_{j_R}$, where $q_L,j_R\in[t,t+65]$.
 
 For a core vertex $v$ at this site, the number of triples
 with $v$ between two boundary vertices is $\lvert L_v\rvert\,\lvert H_v\rvert$.
@@ -469,12 +470,12 @@ before it. After $v$ it contributes the number of required sinks after it.
 In each layer every pair with indices at most $t$ counts once,
 regardless of order. For the upper bound each of these $2t$ vertices
 contributes at most $65$ extra and each remaining vertex at most $t+65$.
-For the lower bound a source outside $\mathcal S_h$ follows
-$\mathcal S_t$ by the left vertex. Before $v$ it therefore contributes
+For the lower bound, every source outside $\mathcal S_{q_L}$ follows
+the chosen left vertex and hence all of $\mathcal S_t$. Before $v$ it therefore contributes
 at least $t$, and after $v$ it contributes $j_v\ge t$ since every
-source precedes every sink. Dually a sink outside $\mathcal T_\ell$
-contributes at least $t$. Only $S_i$ with $t<i\le h$ and $T_i$ with
-$t<i\le\ell$ can fall short among the remaining vertices, at most
+source precedes every sink. Dually a sink outside $\mathcal T_{j_R}$
+contributes at least $t$. Only $S_i$ with $t<i\le q_L$ and $T_i$ with
+$t<i\le j_R$ can fall short among the remaining vertices, at most
 $130$ in all. Hence
 \[
 \begin{aligned}
@@ -542,18 +543,10 @@ $k$ on an $n$-vertex input. Clearing denominators can require exponentially
 many unit jobs. This establishes ordinary hardness and leaves the strong
 form with one unit parameter to be proved.
 
-The same construction permits unbounded height and fractional dimension
-arbitrarily close to four. The odd-indexed jobs $e_i$ in their Stage~2
-form a chain. To see the second assertion, take a complete binary tree
-and add a matching on leaves. The graph has maximum degree three.
-Breadth-first search from the root leaves the matching outside the tree.
-Use distinct leaves in order for the endpoints of any finite interval
-representation, breaking ties with left endpoints first. Match the two
-leaves of each interval. The non-tree jobs $b_{ij}$ have intervals
-$[i,j-1/2]$, so they induce the chosen order. Restricting a realizer
-to a suborder preserves its coverage. Now use the interval orders of
-Trotter and Winkler \citep[Theorem~7.1]{tw}. This observation concerns
-the full construction and leaves open what a restricted subfamily can do.
+\emph{Remark.} The orders in that reduction have unbounded height.
+In the Stage~2 table \citep[p.~662]{amms}, job $e_i$ has interval
+$[n+i,n+i+1]$. The odd-indexed $e_i$ therefore form a chain of
+length $\lceil n/2\rceil$. Our reduction uses only three levels.
 
 Prot and Bellenguez-Morineau \citep[Section~4.3]{prot} identified two
 questions about exact optimization. Could equal weights make the
@@ -685,14 +678,13 @@ $N-b_v$ on the original order are verified separately in
 nonnegative real starts, modeled by Dedekind cuts.
 
 \emph{Reproduction.}
-The \href{https://github.com/hsimprovis/gamma-minla/tree/327024702eb937b5d464ad16b1e403b12ddc7bdb/lean/three-partite}{\underline{Lean sources at \texttt{3270247}}}
-verify $K=16m$, including the exact size $2a+17m$. In that directory run
-\texttt{lake build} with Lean~4.24.0 and then \texttt{python checks/audit.py}.
-The earlier \href{https://github.com/hsimprovis/gamma-minla/tree/7a469bda82ab1353be374f69d5d232f9b8a9dfe7/lean/three-partite}{\underline{snapshot \texttt{7a469bd}}}
-uses $512m$ special vertices. Run \texttt{python checks/quintic\_example.py}
-for the worked instance and \texttt{python checks/cut\_lower.py} for
-examples where a single special fails the cut inequality.
-Lean release \texttt{4e4f5e9} is archived at \href{https://doi.org/10.5281/zenodo.25472489}{\underline{10.5281/zenodo.25472489}}.
+The \href{https://doi.org/10.5281/zenodo.25472489}{\underline{Lean archive (DOI 10.5281/zenodo.25472489)}}
+contains the proof for $K=16m$ and $N=2a+17m$.
+In \texttt{lean/three-partite/}, run \texttt{lake build} with Lean~4.24.0,
+then \texttt{python checks/audit.py} with Python~3.10 or later.
+Run \texttt{python checks/quintic\_example.py} for the worked instance and
+\texttt{python checks/cut\_lower.py} for examples where one special
+fails the cut inequality.
 
 \emph{Proof correspondence.}
 The proofs of \texttt{Small.fiber\_bound} and \texttt{Small.capacity}
@@ -755,7 +747,6 @@ and checks of the formal statements.
 \bibitem{thesis} Sargsyan H (2014) \href{https://www.alexara.am/council044/H\%20Sargsyan\%20698kb.pdf}{Numbering of vertices of directed graphs}. Dissertation abstract, Yerevan State University, Yerevan, Armenia.
 \bibitem{sm} Sargsyan HE, Markosyan SY (2012) \href{https://doi.org/10.46991/PYSUA.2012.46.2.050}{Minimum linear arrangement of the transitive oriented, bipartite graphs}. \emph{Proc. Yerevan State Univ. Phys. Math. Sci.} 46(2):50--54.
 \bibitem{sitters} Sitters R (2021) \href{https://doi.org/10.1137/19M126918X}{Polynomial time approximation schemes for the traveling repairman and other minimum latency problems}. \emph{SIAM J. Comput.} 50(5):1580--1602.
-\bibitem{tw} Trotter WT, Winkler P (1998) Ramsey theory and sequences of random variables. \emph{Combin. Probab. Comput.} 7:221--238.
 \bibitem{woe} Woeginger GJ (2003) \href{https://doi.org/10.1016/S0166-218X(02)00427-4}{On the approximability of average completion time scheduling under precedence constraints}. \emph{Discrete Appl. Math.} 131(1):237--252.
 \end{thebibliography}
 
