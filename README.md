@@ -8,6 +8,14 @@ For a directed graph, a feasible arrangement numbers the vertices so that every 
 
 **The research manuscript proves that the decision problem is NP-complete on three-partite Γ-oriented graphs.** The reduction from Independent Set produces instances of height exactly three. On bipartite Γ-oriented graphs the problem has a polynomial-time algorithm. H. E. Sargsyan posed the question for the unrestricted Γ class in 2013. [Rafayelyan’s bipartite result](https://mpcs.sci.am/index.php/mpcs/article/view/356) · [Sargsyan’s 2013 paper, p. 96](https://csit.am/2013/proceedings/DMCA15.pdf#page=3) · [Sargsyan’s recursive proof](https://doi.org/10.46991/PYSUA.2014.48.1.048)
 
+## A timeline of MinLA and scheduling
+
+![Timeline from general MinLA through the 2013 Γ question and the 2018 scheduling questions to the height-three and fractional-dimension results](media/MinLA-history.gif)
+
+[Browse graph families and sources](media/MinLA-history.md) · [The 2013 question](media/MinLA-history.md#the-2013-question-on-γ-oriented-graphs) · [The 2018 questions](media/MinLA-history.md#the-2018-scheduling-questions) · [Step through the diagrams](media/interactive/minla-history.html) (download the HTML file and open it offline).
+
+Each outline encloses a family. A smaller outline inside it marks a subclass. In the 2013 diagram, two disjoint arcs give a transitive bipartite graph outside Γ, while a transitive triangle belongs to Γ and needs three parts. The overlap consists of **bipartite Γ graphs**, where MinLA is polynomial. Our preprint proves **NP-completeness** as soon as three parts are allowed in Γ.
+
 ## Scheduling arbitrarily close to fractional dimension two
 
 **[Read the seven-page paper](papers/Threshold.pdf)** · [LaTeX source](papers/Threshold.tex) · [Lean theorem](lean/three-partite/CapVerified.lean)
@@ -47,9 +55,17 @@ The [previous construction](https://github.com/hsimprovis/gamma-minla/tree/0860b
 
 The n sites, cubic core unit and linear replication factor give degree 1 + 3 + 1 = 5. [Quintic.lean](lean/three-partite/Quintic.lean) proves matching upper and lower bounds for this construction. The two output matrices together contain 2N² entries. The binary tree machine has a verified polynomial running time with unspecified degree.
 
-### Reproducing the reduction
+## Reviewer’s guide to the proofs
 
-Start with [the joint Lean theorem](lean/three-partite/VerifiedReduction.lean), `Gamma.Reduction.Binary.verified_reduction`. The verified entry point in [MachineTime.lean](lean/three-partite/MachineTime.lean) is `Program.full.code`. It includes subdivision, which the separate `Program.reduction` omits. The theorem connects the decoded output to all three decision problems, including schedules with real start times. It also gives linear-size fractional realizers for both orders and a polynomial bound on the exact first halting time of a fixed binary tree machine, including bit-serial input and output. The earlier manuscript and its original formalization remain available for comparison.
+| What to check | Manuscript and Lean source |
+| --- | --- |
+| Height-three reduction | [§6, Formal verification and scope](papers/src/Gamma-Scheduling-Preprint.tex#L564) explains how [`Gamma.Reduction.Binary.verified_reduction`](lean/three-partite/VerifiedReduction.lean#L13) connects one binary output to MinLA and both scheduling decisions with real start times. Lean also proves that both orders have linear-size fractional realizers. |
+| The shorter proof | Compare [§3](papers/src/Gamma-Scheduling-Preprint.tex#L283) with [`transfer_bounds`](lean/three-partite/SmallComplete.lean#L39), [`midpoint_test`](lean/three-partite/SmallComplete.lean#L80) and [`correct`](lean/three-partite/SmallComplete.lean#L92) on the prepared graph. |
+| Binary running time | [`Program.full.code`](lean/three-partite/MachineTime.lean#L19-L29) includes subdivision, which `Program.reduction` omits. [`halt_iff`](lean/three-partite/MachineTime.lean#L41) identifies the first halt and output. [`polynomial_time`](lean/three-partite/MachineTime.lean#L81) bounds transitions on valid inputs, including bitwise input and output. |
+| Every fixed c > 2 | [`Cap.verified`](lean/three-partite/CapVerified.lean#L33) checks both scheduling decisions, dimension certificates and polynomial bounds on arithmetic steps and integer magnitudes. [§6 of the second paper](papers/Threshold.tex#L375) gives the binary implementation argument. |
+| Worked four-cycle | In the [earlier construction](examples/README.md#inspect-the-lean-examples), [`decisionTwo` and `decisionThree`](examples/lean/CycleExample.lean#L41-L45) check that the answer changes from yes to no when the target increases from two to three. [Inspect the compressed graph](examples/Four-cycle-reduced-graph.json). |
+
+After `lake build` in `lean/three-partite`, run `python checks/audit.py` there. The [axiom audit](lean/three-partite/checks/audit.py) checks public named theorems against an allowlist of `propext`, `Classical.choice` and `Quot.sound`. The papers rely on published hardness results for the source problems. The [binary time proof](lean/three-partite/README.md#binary-running-time) counts shared-tree machine transitions. Tape-machine simulation and native Lean execution times lie outside its scope.
 
 ## Reading and reproducing the results
 

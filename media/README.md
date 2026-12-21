@@ -1,5 +1,9 @@
 # Graph drawings and animations
 
+## Explore the history of MinLA
+
+The [animated timeline](MinLA-history.gif) follows the questions, researchers and results from general MinLA to Γ-oriented graphs and scheduling. Download the [interactive timeline](interactive/minla-history.html) and open it offline to step through the diagrams at your own pace. The [graph-family index](MinLA-history.md) links each result to its source.
+
 ## Explore the reduction
 
 Download the repository or an individual HTML file, then open the HTML in a browser. The three drawings work offline and contain their own data.
@@ -22,6 +26,8 @@ To recompute the three compressed arrangements and compare every value with the 
 The [vector drawings](diagrams/) and [six illustrated sheets](figures/) accompany the [annotated PDF](../papers/MinLA-2012-annotated-excerpts.pdf). Pages 1–3 reproduce cropped excerpts from Sargsyan and Markosyan (2012) under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). [Attribution and changes](../papers/README.md#attribution-for-the-2012-excerpts)
 
 ## Rebuild the media
+
+To regenerate the history animation, run `python media/video-src/render_history.py` from the repository root with Python 3.10 or later and Pillow 10 or later. The renderer uses Cambria and Segoe UI on Windows or DejaVu fonts.
 
 From the repository root, run `python media/diagrams/gamma_figures.py` for the eight SVG drawings. The script uses the Python standard library.
 
