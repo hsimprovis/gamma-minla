@@ -8,6 +8,8 @@ For a directed graph, a feasible arrangement numbers the vertices so that every 
 
 For Hovhannes Sargsyan’s PhD research, **Prof. Stepan Markosyan** posed the problem of determining the computational complexity of Minimum Linear Arrangement on Γ-oriented graphs. Sargsyan’s [2013 paper (p. 96)](https://csit.am/2013/proceedings/DMCA15.pdf#page=3) asks whether the decision problem is NP-complete on this class.
 
+**Why now?** The possibility that AI could soon help settle [P versus NP](https://www.claymath.org/millennium/p-vs-np/) gave us a sense of urgency. We wanted to answer the 2013 question on Γ-oriented graphs while the broader problem remains open. The MinLA decision problem already has a polynomial-time algorithm on bipartite Γ-oriented graphs. Our result shows that such an algorithm exists for three-partite Γ-oriented graphs if and only if P = NP.
+
 ## Three questions answered in this repository
 
 | Original question | Answer in the 2026 preprints |
