@@ -2,7 +2,7 @@
 
 ## Explore the history of MinLA
 
-The [animated timeline](MinLA-history.gif) follows the questions, researchers and results from general MinLA to Γ-oriented graphs and scheduling. Download the [interactive timeline](interactive/minla-history.html) and open it offline to step through the diagrams at your own pace. The [graph-family index](MinLA-history.md) links each result to its source.
+The [animated timeline](MinLA-history.gif) updates the year as each result appears and keeps the status of the [three questions](../README.md#three-questions-answered-in-this-repository) in view. Download the [interactive timeline](interactive/minla-history.html) and open it offline to step through the diagrams at your own pace. The [graph-family index](MinLA-history.md) links each result to its source.
 
 ## Explore the reduction
 

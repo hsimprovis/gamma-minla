@@ -6,15 +6,25 @@ Dr. Hovhannes Sargsyan, Improvis Olympic Center (IOC), Gyumri, Armenia
 
 For a directed graph, a feasible arrangement numbers the vertices so that every arc points forward. Its cost is the sum of the lengths of **all** arcs, including transitive arcs. A graph is Γ-oriented when its out-neighborhoods are nested by inclusion.
 
-**The research manuscript proves that the decision problem is NP-complete on three-partite Γ-oriented graphs.** The reduction from Independent Set produces instances of height exactly three. On bipartite Γ-oriented graphs the problem has a polynomial-time algorithm. H. E. Sargsyan posed the question for the unrestricted Γ class in 2013. [Rafayelyan’s bipartite result](https://mpcs.sci.am/index.php/mpcs/article/view/356) · [Sargsyan’s 2013 paper, p. 96](https://csit.am/2013/proceedings/DMCA15.pdf#page=3) · [Sargsyan’s recursive proof](https://doi.org/10.46991/PYSUA.2014.48.1.048)
+## Three questions answered in this repository
+
+| Original question | Answer in the 2026 preprints |
+| --- | --- |
+| [2013 · H. E. Sargsyan, p. 96](https://csit.am/2013/proceedings/DMCA15.pdf#page=3) · Is the MinLA decision problem NP-complete on Γ-oriented graphs in general? | **Yes.** [Theorem 1](papers/Gamma-Scheduling-Preprint.pdf#page=2) proves NP-completeness already on three-partite Γ-oriented graphs of height exactly three. |
+| [2018 · D. Prot and O. Bellenguez-Morineau, §4.3](https://arxiv.org/pdf/1510.04833#page=13) · How hard is minimizing total weighted completion time when the fractional dimension of the precedence order lies strictly between two and three? | **Strongly NP-hard** even with unit processing times on [height-three interval orders with 7/3 ≤ fdim(P) ≤ 8/3](papers/src/Gamma-Scheduling-Preprint.tex#L463-L469). |
+| [2018 · Prot and Bellenguez-Morineau, §4.3](https://arxiv.org/pdf/1510.04833#page=13) · Can we minimize total completion time in polynomial time on interval orders with equal weights? | **Strongly NP-hard** even at height three when processing times may vary. [Theorem 2](papers/Gamma-Scheduling-Preprint.pdf#page=7) |
+
+[A second construction](papers/Threshold.tex#L55-L64) proves strong NP-hardness for **both single-machine problems** on interval orders with 2 < fdim(P) < c for every fixed c > 2. Here the height grows with the input.
 
 ## A timeline of MinLA and scheduling
+
+The highlighted year follows each result. When a question appears, it stays below the timeline until the end. A check mark shows when a preprint in this repository answers it.
 
 ![Timeline from general MinLA through the 2013 Γ question and the 2018 scheduling questions to the height-three and fractional-dimension results](media/MinLA-history.gif)
 
 [Browse graph families and sources](media/MinLA-history.md) · [The 2013 question](media/MinLA-history.md#the-2013-question-on-γ-oriented-graphs) · [The 2018 questions](media/MinLA-history.md#the-2018-scheduling-questions) · [Step through the diagrams](media/interactive/minla-history.html) (download the HTML file and open it offline).
 
-Each outline encloses a family. A smaller outline inside it marks a subclass. In the 2013 diagram, two disjoint arcs give a transitive bipartite graph outside Γ, while a transitive triangle belongs to Γ and needs three parts. The overlap consists of **bipartite Γ graphs**, where MinLA is polynomial. Our preprint proves **NP-completeness** as soon as three parts are allowed in Γ.
+Each outline encloses a family. A smaller outline inside it marks a subclass. In the 2013 diagram, two disjoint arcs give a transitive bipartite graph outside Γ, while a transitive triangle belongs to Γ and needs three parts. The overlap consists of **bipartite Γ graphs**, where MinLA is polynomial by [Rafayelyan’s algorithm](https://mpcs.sci.am/index.php/mpcs/article/view/356) and [Sargsyan’s recursive proof](https://doi.org/10.46991/PYSUA.2014.48.1.048).
 
 ## Scheduling arbitrarily close to fractional dimension two
 

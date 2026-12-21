@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(os.environ.get("GAMMA_MEDIA_OUTPUT", ROOT / "media"))
 OUT.mkdir(parents=True, exist_ok=True)
-W, H = 1200, 592
+W, H = 1200, 756
 S = 2
 INK = "#102036"
 BLUE = "#162D47"
@@ -107,7 +107,7 @@ STORY = [
      N, "Transitively oriented bipartite graphs\ncan have incomparable successor sets.", "trans", "Transitive, without nesting"),
     ("2013", D, "Hovhannes Sargsyan",
      "Is MinLA NP-complete\non Γ-oriented graphs\nin general?",
-     "Open in 2013", "The labeling algorithm is optimal\nin two parts. The general question\nremained open.", "nested", "Two parts with nested successors"),
+     "Open in 2013", "The labeling algorithm is optimal\nin two parts. The general question\nremained open.", "2013", "Two parts with nested successors"),
     ("2014", U, "Alexander Setzer  ·  Preprint",
      "Did the outerplanar result\nsettle unrestricted MinLA?",
      "A different restriction", "The earlier algorithm also requires\na crossing-free drawing. That extra\ncondition can change the optimum.", "outer", "An outerplanar graph"),
@@ -136,17 +136,17 @@ STORY = [
      "When is a degree bound\nfor directed MinLA exact?",
      "Dimension at most two", "Equality characterizes transitively closed\norders of dimension at most two.", "dim", "Two orders on the same elements"),
     ("2018", T, "Prot & Bellenguez-Morineau",
-     "Could equal weights make\ninterval-order scheduling\npolynomial?",
-     OPEN, "Minimize total completion time.\nJob durations may still vary.", "unweighted", "Question 1  /  Equal weights"),
-    ("2018", T, "Prot & Bellenguez-Morineau",
      "How hard is weighted\ncompletion time between\nfractional dimensions 2 and 3?",
-     OPEN, "The question concerns the whole class\nwith 2 < fdim(P) < 3.", "axis", "Question 2  /  Weighted jobs"),
+     OPEN, "The question covers all precedence\norders with 2 < fdim(P) < 3.", "axis", "Weighted completion time"),
+    ("2018", T, "Prot & Bellenguez-Morineau",
+     "Could equal weights make\ninterval-order scheduling\npolynomial?",
+     OPEN, "Minimize total completion time.\nJob durations may still vary.", "unweighted", "Equal weights on interval orders"),
     ("2018", U, "Jiang, Liu, Parthiban & Sundara Rajan",
      "What if two smaller cubes\nare joined by a matching?",
      P, "Bijective connection networks include\nMöbius, crossed, twisted, locally twisted,\nspined and Z-cubes.", "bij", "Two squares joined by a matching"),
     ("2019", U, "Arockiaraj, Liu & Shalini",
      "Can we solve enhanced\nhypercubes?",
-     "Exact solution", "On a path host, the minimum wirelength\nis the minimum linear arrangement cost.", "enhanced", "Enhanced cubes"),
+     "Exact solution", "The 2019 article appeared online in 2018.\nEmbedding into a path gives an optimal\nlinear arrangement.", "enhanced", "Enhanced cubes"),
     ("2021", U, "Abraham & Arockiaraj",
      "What happens in products\nof cube networks with paths?",
      "Exact solutions", "The paper treats specific hypercube,\nfolded, complete Josephus and locally\ntwisted cube products.", "product", "A cube × path example"),
@@ -158,10 +158,13 @@ STORY = [
      "Exact solution", "The authors give the minimum for\ngeneralized Sierpiński graphs S(n, m)\nwith n ≥ 2 and m ≥ 3.", "sier", "Sierpiński graph S(3, 3)"),
     ("2025", U, "G. Caroline Vincy & M. David Raj",
      "Can we arrange powers of\nthe complement of an\n11-cycle?",
-     "Exact solution", "The path-host result gives the minimum\nfor these Cartesian powers.", "eleven", "The complement of an 11-cycle"),
-    ("2025–26", U, "Leo Joshwa, Sundara Rajan, Rajalaxmi & Cangul¹",
-     "How far do the results on\nextended Sierpiński graphs\nreach?",
-     "Exact solutions", "For p ≥ 2, the initial cases q = 3, 4\nextend to q ≥ 3 in 2026.\n¹ Cangul coauthored the 2025 paper.", "ext", "Four copies joined in pairs"),
+     "Exact solution", "First published online in 2024, the\npaper gives the minimum for these\nCartesian powers.", "eleven", "The complement of an 11-cycle"),
+    ("2025", U, "Leo Joshwa, Sundara Rajan, Rajalaxmi & Cangul",
+     "Which extended Sierpiński\nnetworks have an exact\nlinear arrangement?",
+     "First cases", "For S⁺⁺(p, q) with p ≥ 2, the authors\nobtain the minimum for q = 3 and 4.", "ext34", "Four copies joined in pairs"),
+    ("2026", U, "Leo Joshwa, Sundara Rajan & Rajalaxmi",
+     "Can we remove the upper\nlimit on q?",
+     "General case", "The result now covers S⁺⁺(p, q) for\nevery p ≥ 2 and q ≥ 3.", "ext", "An example with q = 3"),
     ("2026", U, "Aishwarya, Sundara Rajan, Rajalaxmi & Emilet",
      "Which hiked hypercubes\nhave an exact layout?",
      "Exact solution", "The paper treats the initial segments\nS = {1, …, j} for 1 ≤ j ≤ n.", "hike", "Underlying binary cube"),
@@ -179,7 +182,7 @@ STORY = [
      "Two parts versus three", "Two parts admit a polynomial algorithm.\nAllowing three makes the decision\nproblem NP-complete.", "layers", "Height equals the number of parts needed"),
     ("2026", T, "Hovhannes Sargsyan  ·  Preprint",
      "What becomes of the two\n2018 scheduling questions?",
-     HARD, "Equal weights and, separately, unit\ndurations with weights. Both reductions\nuse height-three interval orders.", "band", "Both questions answered"),
+     HARD, "Both are hard on height-three interval\norders. The weighted case stays hard\neven with unit processing times.", "band", "Both questions answered"),
     ("2026", T, "Hovhannes Sargsyan  ·  Preprint",
      "How close to two can the\nhard instances get?",
      "Strongly NP-hard", "For every fixed c > 2, both problems\nremain hard with 2 < fdim(P) < c\nand ordinary dimension three.", "cap", "The upper bound approaches 2"),
@@ -482,11 +485,12 @@ LAYER = {
     "bij": [G,("Bijective connection graphs",POL),("Hypercubes",POL)],
     "enhanced": [G,("Enhanced hypercubes",POL),("Folded hypercubes",POL)],
     "eleven": [G,("Cartesian powers",""),("Powers of K₁₁ − C₁₁",POL)],
-    "ext": [G,("Extended Sierpiński",POL)],
+    "ext34": [G,("Extended Sierpiński",""),("p ≥ 2, q = 3 or 4",POL)],
+    "ext": [G,("Extended Sierpiński",""),("p ≥ 2, q ≥ 3",POL)],
     "circ": [G,("Circulants",""),("RC(2ⁿ, 4), n even",POL)],
     "hike": [G,("Hiked hypercubes",""),("S = {1, …, j}",POL)],
 }
-ALIASES = {"dim2":"dim","bier":"dim","perm":"dim","product":"cube","bij":"cube",
+ALIASES = {"ext34":"ext","dim2":"dim","bier":"dim","perm":"dim","product":"cube","bij":"cube",
            "hike":"cube","halin2":"halin","leaf":"tree","cover":"tree",
            "width":"series","layers":"nested"}
 
@@ -513,7 +517,7 @@ def overlap(kind,t):
     current = kind=="gamma"
     outer = PER if perm else TR
     upper = ("Comparability",N) if perm else ("Transitive bipartite",N)
-    lower = ("Cocomparability",N) if perm else ("Γ-oriented",N if current else ASK if kind=="nested" else "")
+    lower = ("Cocomparability",N) if perm else ("Γ-oriented",N if current else ASK if kind=="2013" else "")
     middle = ("Permutation graphs",N) if perm else ("Bipartite Γ",POL)
     outline(599,76,1158,504,LINE)
     row(619,104,1137,*outer)
@@ -522,7 +526,7 @@ def overlap(kind,t):
     rect(617,227+dy,1140,486,14,BLUE)
     rect(619,229+dy,1138,365,14,"#203D54")
     outline(617,132,1140,367,RED)
-    outline(617,227+dy,1140,486,RED if current or perm else AMBER if kind=="nested" else ICE)
+    outline(617,227+dy,1140,486,RED if current or perm else AMBER if kind=="2013" else ICE)
     row(638,156,1119,*upper)
     row(638,257+dy,1119,*middle)
     row(638,398,1119,*lower)
@@ -552,7 +556,7 @@ def chain_for(kind,year):
 
 def panel(canvas,kind,t,caption,year):
     global draw
-    if kind in ("perm","trans","gamma") or (kind=="nested" and year=="2013"):
+    if kind in ("perm","trans","gamma","2013"):
         overlap(kind,t)
         return
     chain = chain_for(kind,year)
@@ -606,6 +610,107 @@ def lines(text,y,pt,step,kind,ink):
         label(44,y+i*step,line,pt,ink,kind)
 
 
+# The year scale uses only the distinct dates represented by the scenes.
+# Repeated dates stay put. The window follows the active year across gaps.
+YEARS = list(dict.fromkeys(entry[0] for entry in STORY))
+assert YEARS == sorted(YEARS, key=int)
+CONTRIBUTIONS = {
+    "gamma": "Theorem 1 · MinLA",
+    "layers": "Theorem 1 · Two vs. three",
+    "band": "Theorem 2 · Scheduling",
+    "cap": "Threshold paper · Theorem 1",
+}
+ASKED = {
+    "2013": ("Sargsyan", ("Is MinLA NP-complete on", "Γ-oriented graphs?"),
+             "gamma", "NP-complete in three parts"),
+    "axis": ("Prot & Bellenguez-Morineau", ("How hard is weighted completion", "time for 2 < fdim(P) < 3?"),
+             "band", "Strongly NP-hard"),
+    "unweighted": ("Prot & Bellenguez-Morineau", ("How hard is scheduling with", "equal weights on interval orders?"),
+                   "band", "Strongly NP-hard"),
+}
+# Use scene positions so seeking backwards restores the historical state.
+MILESTONES = {entry[6]: i for i,entry in enumerate(STORY)
+              if entry[6] in ASKED or entry[6] in CONTRIBUTIONS}
+
+
+def question_state(index):
+    result = []
+    for key,(author,lines,answer_key,answer) in ASKED.items():
+        start = MILESTONES[key]
+        end = MILESTONES[answer_key]
+        if index >= start:
+            result.append(dict(year=STORY[start][0], author=author, question=" ".join(lines),
+                               answer=STORY[end][0]+" · "+answer if index>=end else ""))
+    return result
+
+
+def timeline(index,t):
+    count = 11
+    step = 104
+    current = YEARS.index(STORY[index][0])
+    previous = YEARS.index(STORY[max(0,index-1)][0])
+
+    def start(pos):
+        return max(0,min(pos-count//2,len(YEARS)-count))
+
+    f = ease(t)
+    offset = start(previous)*(1-f) + start(current)*f
+    active = 80 + step*(current-offset)
+    segment(44,539,1156,539,LINE)
+    segment(44,539,active,539,AMBER,3)
+    for i,date in enumerate(YEARS):
+        x = 80 + (i-offset)*step
+        if not 38 <= x <= W-38:
+            continue
+        if i == current:
+            dot(x,539,9,AMBER)
+            dot(x,539,4,INK)
+            rect(x-39,554,x+39,588,9,AMBER)
+            label(x,571,date,24,INK,"mono","mm")
+        else:
+            dot(x,539,4,AMBER if i<current else LINE)
+            label(x,571,date,21,PALE if i<current else MUTED,"mono","mm")
+
+
+GUIDE = (
+    ("FAMILY INCLUSION", ICE, "An inner outline marks a subclass.",
+     "An overlap shows the intersection."),
+    ("POLYNOMIAL TIME", TEAL, "An algorithm for a family also",
+     "works on every subclass."),
+    ("NP-HARDNESS", RED, "Hardness on a subclass carries",
+     "over to every larger family."),
+)
+
+
+def question_strip(index):
+    # Replace one reading tip at a time with a question. Once introduced,
+    # its text stays fixed and only the answer line changes.
+    questions = question_state(index)
+    rect(0,605,W,H,0,BLUE)
+    for i,(_,lines,_,_) in enumerate(ASKED.values()):
+        x = 42+i*379
+        if i:
+            segment(x-21,624,x-21,735,LINE)
+        if i>=len(questions):
+            title,color,one,two = GUIDE[i]
+            label(x,640,title,20,color,"mono")
+            label(x,679,one,21,PALE,width=339)
+            label(x,708,two,21,PALE,width=339)
+            continue
+        item = questions[i]
+        label(x,630,item["year"]+" · "+item["author"],19,ICE,"bold",width=339)
+        label(x,664,lines[0],22,TEXT,"body",width=339)
+        label(x,691,lines[1],22,TEXT,"body",width=339)
+        status = item["answer"]
+        color = TEAL if status else AMBER
+        if status:
+            stroke([(x,726),(x+5,731),(x+15,719)],color,3)
+        else:
+            dot(x+7,726,7,color)
+            dot(x+7,726,4,BLUE)
+        label(x+25,725,status or "Open question",21,color,"bold",width=315)
+
+
 def page(index,t):
     global draw
     year,area,author,q,status,detail,kind,caption = STORY[index]
@@ -616,6 +721,9 @@ def page(index,t):
     label(1156,38,f"{index+1:02} / {len(STORY):02}",21,MUTED,"mono","rm")
     segment(44,64,556,64,LINE)
     label(42,119,year,84,AMBER,"digits")
+    if kind in CONTRIBUTIONS:
+        label(551,105,"THIS REPOSITORY",21,TEAL,"mono","rm")
+        label(551,137,CONTRIBUTIONS[kind],21,TEXT,"bold","rm",298)
     label(45,184,author,24,PALE,"bold",width=523)
     lines(q,244+(3-len(q.splitlines()))*21,41,45,"serif",TEXT)
     color = tone(status)
@@ -625,27 +733,18 @@ def page(index,t):
     label(73,396,status,30,color,"bold",width=479)
     lines(detail,440,24,29,"body",PALE)
     panel(canvas,kind,t,caption,year)
-    n = len(STORY)-1
-    step = 1100/n
-    segment(49,538,1149,538,LINE)
-    segment(49,538,49+step*max(0,index-1+ease(t)),538,AMBER,3)
-    for j in range(n+1):
-        x=49+j*step
-        dot(x,538,4,AMBER if j<=index else LINE)
-        if j==index:
-            dot(x,538,9,AMBER)
-            dot(x,538,5,INK)
-        if j in (0,4,8,13,19,24,30,36,n):
-            label(x,567,STORY[j][0],18,AMBER if j==index else MUTED,"mono","mm")
+    timeline(index,t)
+    question_strip(index)
     return canvas.resize((W,H),Image.Resampling.LANCZOS)
 
 
 def proof():
-    sheet = Image.new("RGB",(3*480,((len(STORY)+2)//3)*237),LINE)
+    tile_h = round(480*H/W)
+    sheet = Image.new("RGB",(3*480,((len(STORY)+2)//3)*tile_h),LINE)
     for i in range(len(STORY)):
         card=page(i,1)
-        sheet.paste(card.resize((479,236)),((i%3)*480,(i//3)*237))
-        if STORY[i][6] in ("gamma","layers","cap","proper","arc"):
+        sheet.paste(card.resize((479,tile_h-1)),((i%3)*480,(i//3)*tile_h))
+        if STORY[i][6] in ("gamma","layers","cap","proper","arc","2013","axis","unweighted","product","band"):
             card.save(OUT/(STORY[i][6]+".png"))
     sheet.save(OUT/"History-proof.png")
 
@@ -657,7 +756,7 @@ HTML = """<!doctype html>
 <style>
 *{box-sizing:border-box}
 body{color:#faf9f2;background:#0b1626;margin:0;font:17px/1.5 system-ui,sans-serif}
-main{max-width:1240px;margin:auto;padding:2vh 1.4vw}
+main{max-width:min(1240px,max(840px,calc(158vh - 410px)));margin:auto;padding:2vh 1.4vw}
 h1{font:normal clamp(22px,3vw,36px) Georgia,serif;margin:0 0 .7em}
 img{display:block;border-radius:12px;width:100%;height:auto}
 nav,header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -669,15 +768,18 @@ button[aria-pressed=true]{background:#6de1ca;color:#102036}
 select{flex:1;min-width:min(100%,300px)}
 input{width:100%;accent-color:#ffcb76;margin:14px auto}
 header{color:#92bbff;margin-bottom:15px;font-size:.94em}
+header button{padding:6px 10px}
 p{color:#c7d9eb;margin:.8em auto}strong{color:#6de1ca}
 @media(max-width:600px){main{padding:10px}button,select{padding:6px 10px;font-size:15px}}
 </style>
 <main>
 <h1>Minimum Linear Arrangement and scheduling</h1>
 <header>Jump to <button data-target="nested">Bipartite Γ</button>
-<button data-target="2013">2013 question</button><button data-target="unweighted">2018 questions</button>
-<button data-target="gamma">2026 answers</button><button data-target="cap">Near two</button></header>
-<img id="art" width="1200" height="592" alt="">
+<button data-target="2013">2013 question</button><button data-target="axis">2018 weighted</button>
+<button data-target="unweighted">2018 equal weights</button>
+<button data-target="gamma">MinLA answer</button><button data-target="band">Scheduling answers</button>
+<button data-target="cap">Near two</button></header>
+<img id="art" width="__WIDTH__" height="__HEIGHT__" alt="">
 <nav aria-label="Playback"><button id="prev">← Back</button><button id="play" aria-pressed="false">Play</button>
 <button id="next">Next →</button><select id="menu" aria-label="Choose a result"></select></nav>
 <input id="scrub" aria-label="Timeline" type="range" min="0" step="1" value="0">
@@ -698,7 +800,8 @@ function show(k){
   menu.value=scrub.value=i;
   const d=data[i];
   el('art').src='data:image/png;base64,'+d.frame;
-  el('art').alt=d.title+'. '+d.description+' '+d.sets;
+  const status=d.questions.map(q=>q.year+' · '+q.author+'. '+q.question+' '+(q.answer || 'Open at this point.')).join(' ');
+  el('art').alt=d.title+'. '+d.description+' '+d.sets+' '+status;
   el('detail').textContent=d.description;
 }
 function pause(){
@@ -739,13 +842,13 @@ def info(i,img):
     img.save(buf,format="PNG",optimize=True)
     if kind=="perm":
         sets = "Permutation graphs are exactly the comparability graphs that are also cocomparability graphs."
-    elif kind in ("trans","gamma") or year=="2013":
+    elif kind in ("trans","gamma","2013"):
         sets = "The intersection of the Γ and transitive bipartite families is bipartite Γ, in P."
     else:
         sets = " contains ".join(title+(" ("+cost+")" if cost else "")
                                for title,cost in chain_for(kind,year))+"."
     return dict(title=year+" · "+area+" · "+q.replace("\n"," ")+" · "+author,
-                key="2013" if year=="2013" else kind,
+                key=kind,year=year,questions=question_state(i),
                 description=(q+" "+status+". "+detail).replace("\n"," "),sets=sets,
                 frame=base64.b64encode(buf.getvalue()).decode("ascii"))
 
@@ -758,17 +861,19 @@ def build():
     pal=samples.quantize(colors=248)
     frames,durations,entries=[],[],[]
     for i,entry in enumerate(STORY):
+        hold = 7000 if entry[6] in MILESTONES else 4800
         for j in range(9):
             frame=page(i,j/8).quantize(palette=pal,dither=Image.Dither.NONE)
             frames.append(frame)
-            durations.append(90 if j<8 else 4800)
+            durations.append(90 if j<8 else hold)
         entries.append(info(i,frame))
     path=OUT/"MinLA-history.gif"
     frames[0].save(path,save_all=True,append_images=frames[1:],duration=durations,
                    loop=0,disposal=1,optimize=True,include_color_table=False)
     directory=OUT/"interactive"
     directory.mkdir(exist_ok=True)
-    viewer=HTML.replace("__DATA__",json.dumps(entries,ensure_ascii=False,separators=(",",":")))
+    template=HTML.replace("__WIDTH__",str(W)).replace("__HEIGHT__",str(H))
+    viewer=template.replace("__DATA__",json.dumps(entries,ensure_ascii=False,separators=(",",":")))
     (directory/"minla-history.html").write_text(viewer,encoding="utf8")
     print(f"{len(entries)} results, {sum(durations)/1000:.1f} s, {path.stat().st_size:,} bytes")
 
