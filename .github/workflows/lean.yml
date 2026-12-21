@@ -32,5 +32,7 @@ jobs:
           lake env lean checks/machine.lean
           python3 checks/every_cut.py
           python3 checks/direct.py
+          python3 checks/quintic_example.py
+          python3 checks/cut_lower.py
           python3 checks/seven.py
           python3 checks/check_pairs.py

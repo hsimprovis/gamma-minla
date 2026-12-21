@@ -178,18 +178,18 @@ def reserve : Fast (fun z : TransferInput => Model.reserve z.1 z.2.2.2) :=
   sumN.comp (each (snd.comp (snd.comp snd)) reserveTerm)
 
 def blocks : Fast (fun z : TransferInput =>
-    (z.1, z.1, z.2.2.1 * Model.mass z.2.2.2 * 512) ::
+    (z.1, z.1, z.2.2.1 * Model.mass z.2.2.2 * 16) ::
       z.2.2.2.map (fun p => (p.1, p.2.1, z.2.2.1*p.2.2))) :=
   let t := fst.comp (snd.comp snd)
   let bs := snd.comp (snd.comp snd)
-  let k := times.comp (pair (times.comp (pair t (blockMass.comp bs))) (const 512))
+  let k := times.comp (pair (times.comp (pair t (blockMass.comp bs))) (const 16))
   let scale := pair (fst.comp snd) (pair (fst.comp (snd.comp snd))
     (times.comp (pair (t.comp fst) (snd.comp (snd.comp snd)))))
   cons.comp (pair (pair fst (pair fst k)) (each bs scale))
 
 def transfer : Fast (fun z : TransferInput => Model.transfer z.1 z.2.1 z.2.2.1 z.2.2.2) :=
   let t := fst.comp (snd.comp snd)
-  let k := times.comp (pair (times.comp (pair t (blockMass.comp (snd.comp (snd.comp snd))))) (const 512))
+  let k := times.comp (pair (times.comp (pair t (blockMass.comp (snd.comp (snd.comp snd))))) (const 16))
   let square := (power 2).comp fst
   let term := times.comp (pair (plus.comp (pair (fst.comp snd) (fst.comp (snd.comp snd))))
     (snd.comp (snd.comp snd)))

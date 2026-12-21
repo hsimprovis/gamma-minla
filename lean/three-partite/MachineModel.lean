@@ -83,7 +83,7 @@ def reserveTerm (A : Nat) (b : Triple) :=
 def reserve (A : Nat) (bs : List Triple) := (bs.map (reserveTerm A)).sum
 
 def transfer (A b t : Nat) (bs : List Triple) : Compressed :=
-  let K := t * mass bs * 512
+  let K := t * mass bs * 16
   let blocks := (A,A,K) :: bs.map (fun p => (p.1, p.2.1, t*p.2.2))
   let arcs := A^2 + (blocks.map (fun c => (c.1+c.2.1)*c.2.2)).sum
   let C := arcs + (A^3 - A^2) + K*(2*A^2-A) + pairSum blocks
@@ -203,7 +203,7 @@ private theorem transfer_eq (A b t : Nat) (bs : List Block) :
     transfer A b t (bs.map block) = compress (Small.transfer A b t bs) := by
   simp only [compress, Small.transfer, transfer, mass_eq, reserve_eq, List.map_cons, List.map_map,
     Function.comp_def]
-  have hp := pairSum_eq (⟨A,A,t*total bs*512⟩ :: bs.map (fun p => {p with count := t*p.count}))
+  have hp := pairSum_eq (⟨A,A,t*total bs*16⟩ :: bs.map (fun p => {p with count := t*p.count}))
   simp only [List.map_cons, List.map_map, Function.comp_def, block] at hp
   simp only [block, hp]
 

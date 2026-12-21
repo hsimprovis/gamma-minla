@@ -36,7 +36,7 @@ private theorem units (gs : List (Copies.Group Transfer.Point)) (b t : Nat) (ht 
 
 /-- A point cost with room for the transfer error gives an accepting schedule.
 Every accepting schedule yields a point cost at most the unscaled target. -/
-theorem transfer_bounds (g : Graph n) (k : Nat) (hn : 0<n) (hs : (pairs g).length ≤ n) :
+theorem transfer_bounds (g : Graph n) (k : Nat) (hn : 5 ≤ n) (hs : (pairs g).length ≤ n) :
     let bs := points n (pairs g)
     let b := target n k (pairs g)
     ((∃ v, Copies.attainable (W .L) (W .R) (groups bs) v ∧
@@ -49,7 +49,7 @@ theorem transfer_bounds (g : Graph n) (k : Nat) (hn : 0<n) (hs : (pairs g).lengt
   let A := 2*(U n + 2)
   let b := target n k E
   have ht := positiveT n
-  have hpos : 0<t*total bs*512 := Nat.mul_pos (Nat.mul_pos ht (total_pos g hn)) (by decide)
+  have hpos : 0<t*total bs*16 := Nat.mul_pos (Nat.mul_pos ht (total_pos g (by omega))) (by decide)
   have pad : ∀ v ∈ bs, 2*v.q ≤ A ∧ 2*v.j ≤ A := by
     intro v hv
     change v ∈ points n (pairs g) at hv
@@ -58,12 +58,12 @@ theorem transfer_bounds (g : Graph n) (k : Nat) (hn : 0<n) (hs : (pairs g).lengt
     obtain ⟨hw,hh⟩ := Geo.coordinates g u hu
     simp [A,Geo.blk,node]
     omega
-  have hw : t*M n E ≤ t*total bs*512 := by
+  have hw : t*M n E ≤ t*total bs*16 := by
     have hm : M n E ≤ total bs := by
       unfold bs E
       rw [total_points]
       exact Nat.le_trans (show M n (pairs g) ≤ 6*M n (pairs g) by omega)
-        (Nat.le_trans (Nat.le_mul_of_pos_left _ hn) (Nat.le_add_right _ _))
+        (Nat.le_trans (Nat.le_mul_of_pos_left _ (by omega)) (Nat.le_add_right _ _))
     have := Nat.mul_le_mul_left t hm
     omega
   obtain ⟨up,lo⟩ := arrange A b t bs (ordinary_points g) hpos pad (capacity g hn) (fiber_bound g)
@@ -77,23 +77,23 @@ theorem transfer_bounds (g : Graph n) (k : Nat) (hn : 0<n) (hs : (pairs g).lengt
   · exact fun yes => (units (groups bs) b t ht).mp (lo yes)
 
 /-- At the midpoint the point model and the schedule have the same answer. -/
-theorem midpoint_test (g : Graph n) (k : Nat) (hn : 0<n) (hk : k≤n)
+theorem midpoint_test (g : Graph n) (k : Nat) (hn : 5 ≤ n) (hk : k≤n)
     (hs : (pairs g).length ≤ n) (hspan : ∀ i j, (i,j) ∈ pairs g → unit n ≤ j-i) :
     Copies.attainable (W .L) (W .R) (groups (points n (pairs g))) (target n k (pairs g)) ↔
       decisionYes (reduction g k) := by
   obtain ⟨up,lo⟩ := transfer_bounds g k hn hs
-  obtain ⟨fwd,rev⟩ := point_bounds g k hn hk hs hspan
+  obtain ⟨fwd,rev⟩ := point_bounds g k (by omega) hk hs hspan
   refine ⟨?_, lo⟩
   intro ha
   obtain ⟨v,hv,hm⟩ := fwd (rev ha)
   exact up ⟨v,hv,Nat.le_of_lt (midpoint hm (gap g hs))⟩
 
 /-- Each input and target satisfies both directions of the decision reduction. -/
-theorem correct (g : Graph n) (k : Nat) (hn : 0<n) (hk : k≤n)
+theorem correct (g : Graph n) (k : Nat) (hn : 5 ≤ n) (hk : k≤n)
     (hs : (pairs g).length ≤ n) (hspan : ∀ i j, (i,j) ∈ pairs g → unit n ≤ j-i) :
     independentYes g k ↔ decisionYes (reduction g k) := by
   rw [← midpoint_test g k hn hk hs hspan]
-  obtain ⟨fwd,rev⟩ := point_bounds g k hn hk hs hspan
+  obtain ⟨fwd,rev⟩ := point_bounds g k (by omega) hk hs hspan
   refine ⟨?_, rev⟩
   intro yes
   obtain ⟨v,⟨u,hu,he⟩,hv⟩ := fwd yes
@@ -109,7 +109,7 @@ of the two adjacent independent-set scores, without a slack correction. -/
 theorem midpoint_formula (g : Graph n) (k : Nat) (hk : k ≤ n) :
     let E := pairs g
     let I := reduction g k
-    let K := T n * total (points n E) * 512
+    let K := T n * total (points n E) * 16
     (I.threshold : Int) = (Layout.expandedBase I K : Int) +
       (T n : Int)^2 * ((base n E : Int) - (M n E : Int) * half n * k
         + (M n E : Int) * quarter n) +

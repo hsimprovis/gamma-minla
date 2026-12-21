@@ -22,6 +22,8 @@ for path in sorted(src.glob('*.lean')):
         if match:
             queries.append('.'.join(ns + [match[1]]))
     assert not ns
+assert 'Gamma.gamma_iff_interval' in queries
+assert 'Gamma.permutation_2143' in queries
 assert 'Gamma.twoSourceConjecture_false' in queries
 assert 'Gamma.Reduction.Size.polynomial_bound' in queries
 assert 'Gamma.Reduction.correct' in queries
@@ -41,7 +43,7 @@ scheduled = ['Gamma.Margins.margins', 'Gamma.Transfer.cut_inequality', 'Gamma.Tr
              'Gamma.Schedule.both', 'Gamma.Schedule.both_timed']
 scheduled += ['Gamma.Reduction.Layout.physical_lower_cut'] + [
     'Gamma.Reduction.Small.' + name for name in (
-        'belowBad', 'cheap', 'havePins', 'fiber_bound', 'Geo.edgeExact', 'gap', 'point_bounds', 'arrange',
+        'belowBad', 'cheap', 'havePins', 'fiber_bound', 'capacity', 'Geo.edgeExact', 'gap', 'point_bounds', 'arrange',
         'transfer_bounds', 'midpoint_test', 'correct',
         'polynomial_bound', 'reduction_family', 'midpoint_formula',
         'restricted', 'both', 'both_timed')]
@@ -60,7 +62,7 @@ scheduled += [
     'Gamma.Reduction.Machine.polynomial_time',
     'Gamma.Reduction.Spaced.correct', 'Gamma.Reduction.Spaced.sparse',
     'Gamma.Reduction.Spaced.separated', 'Gamma.Reduction.Spaced.sparse_bound',
-    'Gamma.Reduction.Spaced.size_sensitive', 'Gamma.Reduction.Spaced.size_lower',
+    'Gamma.Reduction.Spaced.size_exact', 'Gamma.Reduction.Spaced.size_sensitive', 'Gamma.Reduction.Spaced.size_lower',
     'Gamma.Reduction.Spaced.dense_bound', 'Gamma.Reduction.Machine.Model.prepare_eq',
     'Gamma.Reduction.Machine.full_eq', 'Gamma.Reduction.Layout.pinned_lower',
     'Gamma.Reduction.Layout.pinned_upper', 'Gamma.Reduction.Binary.verified_reduction']

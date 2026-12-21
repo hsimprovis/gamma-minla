@@ -9,10 +9,10 @@ open Layout Expand
 
 private theorem packing (A b t : Nat) (bs : List Block) :
     let I := transfer A b t bs
-    (others I (t*total bs*512)).map (pt I) =
+    (others I (t*total bs*16)).map (pt I) =
       (spread ((groups bs).map (Copies.scale t))).map Prod.fst := by
   intro I
-  let K := t*total bs*512
+  let K := t*total bs*16
   let tail := bs.map (fun p => {p with count := t*p.count})
   have hs : (spread ((groups bs).map (Copies.scale t))).map Prod.fst = blocks tail := by
     rw [spread_map]
@@ -26,7 +26,7 @@ private theorem packing (A b t : Nat) (bs : List Block) :
 
 theorem threshold (A b t : Nat) (bs : List Block) :
     let I := transfer A b t bs
-    I.threshold = expandedBase I (t*total bs*512) + t^2*b + t*reserve A bs := by
+    I.threshold = expandedBase I (t*total bs*16) + t^2*b + t*reserve A bs := by
   intro I
   have h₁ : Transfer.total (fun i => (pt I i).q + (pt I i).j) (allIds I) =
       (I.middles.map (fun c => (c.q+c.j)*c.count)).sum := by
@@ -42,13 +42,13 @@ theorem threshold (A b t : Nat) (bs : List Block) :
   rfl
 
 theorem arrange (A b t : Nat) (bs : List Block)
-    (h : ∀ v ∈ bs, Transfer.ordinary A (point v)) (hpos : 0 < t*total bs*512)
+    (h : ∀ v ∈ bs, Transfer.ordinary A (point v)) (hpos : 0 < t*total bs*16)
     (hpad : ∀ v ∈ bs, 2*v.q ≤ A ∧ 2*v.j ≤ A) {B : Nat}
-    (hcap : 2*(t*B)*A ≤ t*total bs*512)
+    (hcap : (t*B)*(A/2) ≤ t*total bs*16)
     (hf : ∀ (d : Bool) (k : Nat), (bs.map (fun v =>
       v.count * (if (if d then (point v).q else (point v).j) = k then 1 else 0))).sum ≤ B)
-    {w : Nat} (hw : w ≤ t*total bs*512)
-    (hpins : Pinned (transfer A b t bs) (t*total bs*512) w indexOf)
+    {w : Nat} (hw : w ≤ t*total bs*16)
+    (hpins : Pinned (transfer A b t bs) (t*total bs*16) w indexOf)
     (hcheap : t^2*b + t*reserve A bs < w^2/8) :
     let gs := (groups bs).map (Copies.scale t)
     let I := transfer A b t bs
@@ -56,7 +56,7 @@ theorem arrange (A b t : Nat) (bs : List Block)
       t*rawErr A bs ≤ t^2*b → decisionYes I) ∧
     (decisionYes I → Copies.attainable (W .L) (W .R) gs (t^2*b)) := by
   intro gs I
-  let K := t*total bs*512
+  let K := t*total bs*16
   have hc : classified I K := classified_transfer h
   have hn : total I.middles = K + t*total bs := total_actual _ _ _ _
   have hk : K ≤ total I.middles := by omega

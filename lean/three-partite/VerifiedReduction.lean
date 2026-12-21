@@ -23,6 +23,8 @@ theorem verified_reduction :
       elapsed n k a ≤ fuel ∧ output I = bits) ∧
     (∀ result : Model.Output, (enc result).wire = output I ↔
       result = Model.pack (expected I)) ∧
+    I.size = 2*(2*(Small.U (Spaced.N g)+2)) +
+      17*(Small.T (Spaced.N g) * total (Small.points (Spaced.N g) (pairs (Spaced.graph g)))) ∧
     I.size ≤ Small.cSize * (1+5*(n+(pairs g).length))^5 ∧
     ((pairs g).length ≤ 2*n → I.size ≤ Small.cSize*15^5*(1+n)^5) ∧
     IsGamma h ∧
@@ -38,7 +40,7 @@ theorem verified_reduction :
   let g := cells n a
   let G := Spaced.graph g
   let j := Spaced.target g k
-  have hp := Spaced.positive g hn
+  have hp : 5 ≤ Spaced.N g := by unfold Spaced.N Spaced.s; omega
   have ht := Spaced.target_le g hk
   have hs := Spaced.sparse g
   have hd := Spaced.separated g
@@ -46,7 +48,7 @@ theorem verified_reduction :
   obtain ⟨lf,lr⟩ := Dim.linearUpper (Small.reduction G j).vertex
   have eq := Spaced.correct g k
   exact ⟨hc n k a hk ha, halt_iff n k a, fun o => output_unique o _,
-    sz, Spaced.sparse_bound g k, (Small.reduction_family G j).1, fwd, rev, lf, lr, hv, hb,
+    Spaced.size_exact g k, sz, Spaced.sparse_bound g k, (Small.reduction_family G j).1, fwd, rev, lf, lr, hv, hb,
     eq.trans (Small.correct G j hp ht hs hd), eq.trans w, eq.trans u⟩
 
 #print axioms verified_reduction

@@ -8,6 +8,18 @@ variable {n : Nat}
 
 def reduce (g : Graph n) (k : Nat) := Small.reduction (graph g) (target g k)
 
+/-- Omitted cells of the original adjacency matrix create no extra blocks.
+The expansion has sixteen special copies for every ordinary occurrence. -/
+theorem size_exact (g : Graph n) (k : Nat) :
+    let bs := Small.points (N g) (pairs (graph g))
+    let m := Small.T (N g) * total bs
+    (reduce g k).size = 2*(2*(Small.U (N g)+2)) + 17*m := by
+  dsimp only
+  unfold reduce Small.reduction Instance.size
+  rw [Small.total_actual]
+  simp only [Small.transfer]
+  omega
+
 theorem size_sensitive (g : Graph n) (k : Nat) :
     (reduce g k).size ≤ Small.cSize*(1+5*(n+(pairs g).length))^5 :=
   Small.size_bound (graph g) (target g k)

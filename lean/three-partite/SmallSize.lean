@@ -166,7 +166,7 @@ theorem total_bound (g : Graph n) :
   have := P_mass g
   omega
 
-def cSize := 264 + 513*7*67108864*16777216
+def cSize := 264 + 17*7*67108864*16777216
 
 theorem size_bound (g : Graph n) (k : Nat) :
     (reduction g k).size ≤ cSize*(1+n)^5 := by
@@ -181,10 +181,10 @@ theorem size_bound (g : Graph n) (k : Nat) :
     rw [Nat.pow_succ s 4, Nat.pow_succ s 3]
     ac_rfl
   unfold reduction Instance.size
-  rw [total_actual, show cSize = 264 + 513*(7*67108864*16777216) by decide,
-    Nat.add_mul, Nat.mul_assoc 513]
+  rw [total_actual, show cSize = 264 + 17*(7*67108864*16777216) by decide,
+    Nat.add_mul, Nat.mul_assoc 17]
   apply Nat.add_le_add ha
-  change _ ≤ 513*((7*67108864*16777216)*s^5)
+  change _ ≤ 17*((7*67108864*16777216)*s^5)
   omega
 
 end Gamma.Reduction.Small

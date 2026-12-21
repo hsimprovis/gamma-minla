@@ -8,10 +8,10 @@ variable {n : Nat}
 
 theorem scaled_sum (A b t : Nat) (bs : List Block) (f : Transfer.Point → Nat) :
     let I := transfer A b t bs
-    Transfer.total (fun i => f (pt I i)) (others I (t*total bs*512)) =
+    Transfer.total (fun i => f (pt I i)) (others I (t*total bs*16)) =
       t * (bs.map (fun v => v.count * f (point v))).sum := by
   intro I
-  let K := t*total bs*512
+  let K := t*total bs*16
   let tail := bs.map (fun p => {p with count := t*p.count})
   have heq : (others I K).map (pt I) = blocks tail := by
     unfold others
@@ -54,10 +54,10 @@ private theorem location (E : Edges) (v : Block) (hv : v ∈ points n E)
 
 theorem havePins (n A b t : Nat) (E : Edges) :
     let bs := points n E
-    Pinned (transfer A b t bs) (t*total bs*512) (t*M n E) indexOf := by
+    Pinned (transfer A b t bs) (t*total bs*16) (t*M n E) indexOf := by
   intro bs
   let I := transfer A b t bs
-  let K := t*total bs*512
+  let K := t*total bs*16
   have cnt (x : Block) (h : x ∈ bs) :
       t*x.count ≤ Transfer.total (fun j => if pt I j = point x then 1 else 0) (others I K) := by
     rw [scaled_sum A b t bs (fun p => if p = point x then 1 else 0)]

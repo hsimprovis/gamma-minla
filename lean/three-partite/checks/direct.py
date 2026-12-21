@@ -34,7 +34,7 @@ def reference(n, edges, k):
     for i, j in edges:
         blocks.append((j*L+17, U+1-((n-i)*L+5), T))
     m = sum(z for _, _, z in blocks)
-    K = m*512
+    K = m*16
     blocks.insert(0, (A, A, K))
     arcs = A*A + sum((q+j)*z for q, j, z in blocks)
     # Count pairs sharing each boundary index by sweeping distinct endpoints.

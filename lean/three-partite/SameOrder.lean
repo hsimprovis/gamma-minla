@@ -35,7 +35,7 @@ end Gamma.Schedule
 namespace Gamma.Reduction.Small
 open Schedule
 
-theorem same_order {n : Nat} (g : Graph n) (k : Nat) (hn : 0 < n) (hk : k ≤ n)
+theorem same_order {n : Nat} (g : Graph n) (k : Nat) (hn : 5 ≤ n) (hk : k ≤ n)
     (hs : (pairs g).length ≤ n) (hspan : ∀ i j, (i,j) ∈ pairs g → unit n ≤ j-i) :
     let I := reduction g k
     let p := load (Dim.dual I.graph)

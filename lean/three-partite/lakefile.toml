@@ -87,6 +87,7 @@ roots = [
   "Gamma",
   "IdleTime",
   "Independent",
+  "IntervalClass",
   "Intervals",
   "Layout",
   "LayoutCut",

@@ -158,7 +158,7 @@ def reserve (A : Nat) (bs : List Block) : Nat :=
 def transfer (A b t : Nat) (bs : List Block) : Instance :=
   let D := t
   let m := D * total bs
-  let K := m * 512
+  let K := m * 16
   let allBlocks := ⟨A, A, K⟩ :: bs.map (fun p => {p with count := D * p.count})
   let arcs := A^2 + (allBlocks.map (fun c => (c.q + c.j) * c.count)).sum
   let C := arcs + (A^3 - A^2) + K * (2 * A^2 - A) + pairConstant allBlocks
@@ -169,8 +169,8 @@ def reduction (g : Graph n) (k : Nat) : Instance :=
   transfer (2*(U n + 2)) (target n k (pairs g)) (T n) (points n (pairs g))
 
 theorem total_actual (A b t : Nat) (bs : List Block) :
-    total (transfer A b t bs).middles = t * total bs * 512 + t * total bs := by
-  change t * total bs * 512 + total (bs.map (fun p => {p with count := t*p.count})) = _
+    total (transfer A b t bs).middles = t * total bs * 16 + t * total bs := by
+  change t * total bs * 16 + total (bs.map (fun p => {p with count := t*p.count})) = _
   rw [scale_total]
 
 open Layout Transfer
@@ -186,9 +186,9 @@ private theorem ordinary_lookup {A : Nat} (bs : List Block) (i : Nat) (hi : i < 
       exact ih _ (by omega) (fun c hc => ho c (by simp [hc]))
 
 theorem classified_transfer {A b t : Nat} {bs : List Block} (h : ∀ v ∈ bs, ordinary A (point v)) :
-    classified (transfer A b t bs) (t*Reduction.total bs*512) := by
+    classified (transfer A b t bs) (t*Reduction.total bs*16) := by
   let d := t
-  let K := d*Reduction.total bs*512
+  let K := d*Reduction.total bs*16
   let tail := bs.map (fun p => {p with count := d*p.count})
   have he : Reduction.total (transfer A b t bs).middles = K+Reduction.total tail := rfl
   constructor

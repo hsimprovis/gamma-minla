@@ -28,7 +28,7 @@ private theorem one_decompose (hp : Feasible I.graph p) {K : Nat} (hc : classifi
   rw [tm, tp per, Counting.total_append, sp]
 
 theorem pinned_lower (hp : Feasible I.graph p) {K : Nat} (hc : classified I K)
-    (hk : K ≤ Reduction.total I.middles) {B : Nat} (hm : 2*B*I.A ≤ K) (hpos : 0 < K)
+    (hk : K ≤ Reduction.total I.middles) {B : Nat} (hm : B * (I.A / 2) ≤ K) (hpos : 0 < K)
     (hpad : ∀ i ∈ others I K, 2*(pt I i).q ≤ I.A ∧ 2*(pt I i).j ≤ I.A)
     (hfib : ∀ k : Nat,
       T (fun i => if (pt I i).q = k then 1 else 0) (others I K) ≤ B ∧

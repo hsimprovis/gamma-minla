@@ -129,7 +129,7 @@ def check_padded(points, a):
     rng = Random(512)
     m = len(points)
     d = max(max(Counter(col).values()) for col in zip(*points))
-    k = 2*a*d
+    k = (a//2)*d
     assert k < a*m and all(0 < 2*x <= a for p in points for x in p)
     charged = 0
     for _ in range(400):
@@ -166,7 +166,7 @@ def check_padded(points, a):
                         charges[v] += loss
                     charged += 1
             for v in range(m):
-                assert charges[v] <= a*d*delta(v, z) <= budget[v]
+                assert charges[v] <= (a//2)*d*min(delta(v, z), a//2) <= budget[v]
     assert charged
     print(f"Padded a={a}, D={d}, K={k}: {400*k} cuts, {charged} positive charges")
 
