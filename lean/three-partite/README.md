@@ -19,11 +19,13 @@ The program emits the scheduling data. The formal dimension proof constructs wit
 
 Start with [VerifiedReduction.lean](VerifiedReduction.lean). The theorem `Gamma.Reduction.Binary.verified_reduction` combines the decoded binary output, cost bound, three decision equivalences and structural certificates. The input graph uses the strict upper triangle of a Boolean matrix on n vertices. The target k is a natural number, with 0 < n and k ≤ n.
 
+[IntervalClass.lean](IntervalClass.lean) proves the equivalence with interval orders and verifies that no orientation of the permutation graph of 2143 is Γ-oriented. The [worked example](../../examples/quintic.md) and the [cut counterexample](../../papers/Review-responses.md) describe the two new integer checks.
+
 ## Why the vertex bound is quintic
 
 [SpacedSource](SpacedSource.lean) replaces each of the e edges by a three-edge path. It uses five bands of width n+e and isolated vertices to separate endpoints. The target increases by 4(n+e). [MachineSpace](MachineSpace.lean) implements the conversion on the binary tree machine. [Quintic](Quintic.lean) proves that the composed reduction `Spaced.reduce` has Θ((n+e)⁵) vertices for n ≥ 1. The theorem `Spaced.sparse_bound` specializes this to O(n⁵) for e ≤ 2n, including the NP-hard subcubic family. The dense bound remains O(n¹⁰). The verified entry point `Program.full.code` runs on the original matrix and performs the entire conversion.
 
-The remaining paragraphs use n for the **prepared** graph size. It has at most n edges, each with index span at least u = ⌊n/16⌋+1. The direct construction is in [SmallData.lean](SmallData.lean). The following theorems belong to Gamma.Reduction.Small.
+The remaining paragraphs use n for the **prepared** graph size. Spacing makes n ≥ 5 for every nonempty input. It has at most n edges, each with index span at least u = ⌊n/16⌋+1. The direct construction is in [SmallData.lean](SmallData.lean). The following theorems belong to Gamma.Reduction.Small.
 
 | Result | What Lean checks |
 |---|---|
@@ -40,7 +42,7 @@ The remaining paragraphs use n for the **prepared** graph size. It has at most n
 
 - [Balanced](Balanced.lean), [BalancedEdge](BalancedEdge.lean), [SmallModel](SmallModel.lean), [SmallParts](SmallParts.lean), [SmallEdge](SmallEdge.lean), [SmallEstimate](SmallEstimate.lean) and [SmallScore](SmallScore.lean) formalize the planar configurations, auxiliary error and cancellation. They specialize the geometric arguments to the new scales. [SmallDecision](SmallDecision.lean) preserves the full forward margin.
 - The normalized core unit is M = 2²⁴s³ with s = n+1. The executable graph multiplies every ordinary point count by T = 2²⁶s once. Each energy is then measured in T² units. The proof uses the zero-slack case of Copies.amplification for this exact change of units.
-- [SmallFiber](SmallFiber.lean) and [SmallSize](SmallSize.lean) prove the numerical inequalities, including the bound on the sum of both errors. [Cut](Cut.lean), [LayoutCut](LayoutCut.lean) and [SmallLayout](SmallLayout.lean) show that cutting at any special middle vertex in any feasible permutation gives a labeling within the excess budget. At most 7TM ordinary vertices share any one coordinate. The proof charges missing interaction costs only to coordinate values within the excess at the cut. This allows 512 special vertices per ordinary vertex. [SmallProfile](SmallProfile.lean) gives the structural restrictions on both precedence orders.
+- [SmallFiber](SmallFiber.lean) and [SmallSize](SmallSize.lean) prove the numerical inequalities, including the bound on the sum of both errors. [Cut](Cut.lean), [LayoutCut](LayoutCut.lean) and [SmallLayout](SmallLayout.lean) show that cutting at any special middle vertex in any feasible permutation gives a labeling within the excess budget. At most 2TM ordinary vertices share a coordinate. The charge for each pair and the effective excess are each capped at half the boundary size. Hence 16m special vertices suffice for m ordinary ones. The binary theorem includes the exact total 2a + 17m. [SmallProfile](SmallProfile.lean) gives the structural restrictions on both precedence orders.
 - [RealTime](RealTime.lean) defines real numbers by Dedekind cuts over the rationals. [RealSchedules](RealSchedules.lean) proves that packing a feasible permutation decreases or preserves each real completion time and the weighted objective.
 - [LinearCoins](LinearCoins.lean) proves the pairwise distribution by recursion on the seed length. [LinearUpper](LinearUpper.lean) labels all N jobs, although only the middle jobs use coins. Each order has a fractional realizer with at most 16(N+1) extensions counting repetitions. The certificate is separate from the reduction output.
 
@@ -69,6 +71,8 @@ python checks/audit.py
 lake env lean checks/dependencies.lean
 lake env lean checks/machine.lean
 python checks/direct.py
+python checks/quintic_example.py
+python checks/cut_lower.py
 python checks/every_cut.py
 python checks/seven.py
 python checks/check_pairs.py

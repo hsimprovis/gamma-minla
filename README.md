@@ -2,21 +2,23 @@
 
 **[Minimum Linear Arrangement on Three-Partite Γ-Oriented Graphs and Single-Machine Scheduling](papers/Gamma-Scheduling-Preprint.pdf)**
 
-Dr. Hovhannes Sargsyan, Improvis Olympic Center (IOC), Gyumri, Armenia
+Hovhannes Sargsyan, Improvis Olympic Center (IOC), Gyumri, Armenia
 
 For a directed graph, a feasible arrangement numbers the vertices so that every arc points forward. Its cost is the sum of the lengths of **all** arcs, including transitive arcs. A graph is Γ-oriented when its out-neighborhoods are nested by inclusion.
 
 For Hovhannes Sargsyan’s PhD research, **Prof. Stepan Markosyan** posed the problem of determining the computational complexity of Minimum Linear Arrangement on Γ-oriented graphs. Sargsyan’s [2013 paper (p. 96)](https://csit.am/2013/proceedings/DMCA15.pdf#page=3) asks whether the decision problem is NP-complete on this class.
 
-**Why now?** The possibility that AI could soon help settle [P versus NP](https://www.claymath.org/millennium/p-vs-np/) gave us a sense of urgency. We wanted to answer the 2013 question on Γ-oriented graphs while the broader problem remains open. The MinLA decision problem already has a polynomial-time algorithm on bipartite Γ-oriented graphs. Our result shows that such an algorithm exists for three-partite Γ-oriented graphs if and only if P = NP.
+These graphs are exactly the full strict relations of interval orders. For example, the permutation 2143 has just two inversions, giving two disjoint edges. In every orientation the two tails have distinct singleton out-neighborhoods, so this permutation graph admits no Γ-orientation. [Lean proof of both statements](lean/three-partite/IntervalClass.lean)
 
-## Three questions answered in this repository
+[Worked example with one edge](examples/quintic.md) · [Responses to the Opus review](papers/Review-responses.md) · [Prior results and search scope](papers/literature-check.md)
+
+## Three questions about arrangement and scheduling
 
 | Original question | Answer in the 2026 preprints |
 | --- | --- |
-| [2013 · H. E. Sargsyan, p. 96](https://csit.am/2013/proceedings/DMCA15.pdf#page=3) · Is the MinLA decision problem NP-complete on Γ-oriented graphs in general? | **Yes.** [Theorem 1](papers/Gamma-Scheduling-Preprint.pdf#page=2) proves NP-completeness already on three-partite Γ-oriented graphs of height exactly three. |
-| [2018 · D. Prot and O. Bellenguez-Morineau, §4.3](https://arxiv.org/pdf/1510.04833#page=13) · How hard is minimizing total weighted completion time when the fractional dimension of the precedence order lies strictly between two and three? | **Strongly NP-hard** even with unit processing times on [height-three interval orders with 7/3 ≤ fdim(P) ≤ 8/3](papers/src/Gamma-Scheduling-Preprint.tex#L463-L469). |
-| [2018 · Prot and Bellenguez-Morineau, §4.3](https://arxiv.org/pdf/1510.04833#page=13) · Can we minimize total completion time in polynomial time on interval orders with equal weights? | **Strongly NP-hard** even at height three when processing times may vary. [Theorem 2](papers/Gamma-Scheduling-Preprint.pdf#page=7) |
+| [2013 · H. E. Sargsyan, p. 96](https://csit.am/2013/proceedings/DMCA15.pdf#page=3) · Is the MinLA decision problem NP-complete on Γ-oriented graphs in general? | [Theorem 1](papers/Gamma-Scheduling-Preprint.pdf#page=2) proves strong NP-completeness on three-partite Γ-oriented graphs of height exactly three. |
+| [2018 · D. Prot and O. Bellenguez-Morineau, §4.3](https://arxiv.org/pdf/1510.04833#page=13) · How hard is minimizing total weighted completion time when the fractional dimension of the precedence order lies strictly between two and three? | **Strongly NP-hard** even with unit processing times on [height-three interval orders with 7/3 ≤ fdim(P) ≤ 8/3](papers/src/Gamma-Scheduling-Preprint.tex#L570-L576). |
+| [2018 · Prot and Bellenguez-Morineau, §4.3](https://arxiv.org/pdf/1510.04833#page=13) · Can we minimize total completion time in polynomial time on interval orders with equal weights? | **Strongly NP-hard** even at height three when processing times may vary. [Theorem 2](papers/Gamma-Scheduling-Preprint.pdf#page=8) |
 
 [A second construction](papers/Threshold.tex#L55-L64) proves strong NP-hardness for **both single-machine problems** on interval orders with 2 < fdim(P) < c for every fixed c > 2. Here the height grows with the input.
 
@@ -44,7 +46,7 @@ The proof starts from Independent Set with a supplied two-page layout. A chain o
 
 ## Height-three scheduling and the direct reduction
 
-[Theorem 1 on MinLA](papers/Gamma-Scheduling-Preprint.pdf#page=2) · [Theorem 2 on scheduling](papers/Gamma-Scheduling-Preprint.pdf#page=7) · [LaTeX source](papers/src/Gamma-Scheduling-Preprint.tex) · [Lean proof guide](lean/three-partite/README.md)
+[Theorem 1 on MinLA](papers/Gamma-Scheduling-Preprint.pdf#page=2) · [Theorem 2 on scheduling](papers/Gamma-Scheduling-Preprint.pdf#page=8) · [LaTeX source](papers/src/Gamma-Scheduling-Preprint.tex) · [Lean proof guide](lean/three-partite/README.md)
 
 For a source graph with r vertices and e edges, the reduction produces **Θ((r+e)⁵) vertices or jobs**. This is Θ(r⁵) on graphs with O(r) edges, including the NP-hard family of maximum degree three. For e = Θ(r²) the output has Θ(r¹⁰) vertices.
 
@@ -54,7 +56,7 @@ On height-three interval orders, both minimizing total completion time with equa
 
 The decision threshold lies halfway between two consecutive independent-set scores. A labeling that reaches this threshold yields an independent set. From that set we can choose a labeling with enough room to pay for placing the jobs in their prescribed gaps. This gives an exact decision equivalence even though the two costs can differ.
 
-In [SmallComplete.lean](lean/three-partite/SmallComplete.lean), `transfer_bounds` proves the two cost implications and `midpoint_test` combines them with the score gap. The [longer proof](https://github.com/hsimprovis/gamma-minla/blob/904089a3f6879191f400d6b5eb1925c1c0bedcc3/papers/Gamma-Scheduling-Preprint.pdf) gives more detail on the same construction.
+In [SmallComplete.lean](lean/three-partite/SmallComplete.lean), `transfer_bounds` proves the two cost implications and `midpoint_test` combines them with the score gap. The [longer proof](https://github.com/hsimprovis/gamma-minla/blob/904089a3f6879191f400d6b5eb1925c1c0bedcc3/papers/Gamma-Scheduling-Preprint.pdf) describes the earlier version with 512m special vertices.
 
 ### Where the exponent comes from
 
@@ -67,7 +69,9 @@ The [previous construction](https://github.com/hsimprovis/gamma-minla/tree/0860b
 | Core unit M | 2²⁴s³ |
 | Replication factor T | 2²⁶s |
 | Ordinary vertices m | T(6nM + P), where P ≤ M counts auxiliary points before replication |
-| Output size N | 2a + 513m, where a = 64n + 132 |
+| Output size N | 2a + 17m, where a = 64n + 132 |
+
+The construction uses **16 special middles per ordinary middle**. At most 2TM ordinary vertices share a coordinate. The [cut proof](lean/three-partite/Cut.lean) caps each vertex’s excess at a/2. Together these bounds reduce the earlier factor of 512 to 16. [Why a single special fails](papers/Review-responses.md#4-is-a-single-special-vertex-enough-is-the-factor-512-necessary)
 
 The n sites, cubic core unit and linear replication factor give degree 1 + 3 + 1 = 5. [Quintic.lean](lean/three-partite/Quintic.lean) proves matching upper and lower bounds for this construction. The two output matrices together contain 2N² entries. The binary tree machine has a verified polynomial running time with unspecified degree.
 
@@ -75,8 +79,8 @@ The n sites, cubic core unit and linear replication factor give degree 1 + 3 + 1
 
 | What to check | Manuscript and Lean source |
 | --- | --- |
-| Height-three reduction | [§6, Formal verification and scope](papers/src/Gamma-Scheduling-Preprint.tex#L564) explains how [`Gamma.Reduction.Binary.verified_reduction`](lean/three-partite/VerifiedReduction.lean#L13) connects one binary output to MinLA and both scheduling decisions with real start times. Lean also proves that both orders have linear-size fractional realizers. |
-| The shorter proof | Compare [§3](papers/src/Gamma-Scheduling-Preprint.tex#L283) with [`transfer_bounds`](lean/three-partite/SmallComplete.lean#L39), [`midpoint_test`](lean/three-partite/SmallComplete.lean#L80) and [`correct`](lean/three-partite/SmallComplete.lean#L92) on the prepared graph. |
+| Height-three reduction | [§6, Formal verification and scope](papers/src/Gamma-Scheduling-Preprint.tex#L676) explains how [`Gamma.Reduction.Binary.verified_reduction`](lean/three-partite/VerifiedReduction.lean#L13) connects one binary output to MinLA and both scheduling decisions with real start times. Lean also proves that both orders have linear-size fractional realizers. |
+| The shorter proof | Compare [§3](papers/src/Gamma-Scheduling-Preprint.tex#L336) with [`transfer_bounds`](lean/three-partite/SmallComplete.lean#L39), [`midpoint_test`](lean/three-partite/SmallComplete.lean#L80) and [`correct`](lean/three-partite/SmallComplete.lean#L92) on the prepared graph. |
 | Binary running time | [`Program.full.code`](lean/three-partite/MachineTime.lean#L19-L29) includes subdivision, which `Program.reduction` omits. [`halt_iff`](lean/three-partite/MachineTime.lean#L41) identifies the first halt and output. [`polynomial_time`](lean/three-partite/MachineTime.lean#L81) bounds transitions on valid inputs, including bitwise input and output. |
 | Every fixed c > 2 | [`Cap.verified`](lean/three-partite/CapVerified.lean#L33) checks both scheduling decisions, dimension certificates and polynomial bounds on arithmetic steps and integer magnitudes. [§6 of the second paper](papers/Threshold.tex#L375) gives the binary implementation argument. |
 | Worked four-cycle | In the [earlier construction](examples/README.md#inspect-the-lean-examples), [`decisionTwo` and `decisionThree`](examples/lean/CycleExample.lean#L41-L45) check that the answer changes from yes to no when the target increases from two to three. [Inspect the compressed graph](examples/Four-cycle-reduced-graph.json). |
@@ -104,13 +108,15 @@ Both Lean projects use **Lean 4.24.0** and the standard library. From a clone of
 
 On Windows, enter each of the two project directories in turn and run `lake build`. Each project has its own `lean-toolchain` file.
 
-## Worked example
+## Worked examples
+
+The [current one-edge example](examples/quintic.md) computes both decision thresholds and the exact cost of a feasible arrangement from compressed groups. Its [checker](lean/three-partite/checks/quintic_example.py) enumerates all 32,768 subsets of the prepared graph.
 
 For the three-edge path on vertices 0, 1, 2 and 3, the small orientation **0 → 1 ← 2 → 3** has nested out-neighborhoods ∅ ⊂ {1} ⊂ {1, 3}. The earlier reduction in the linked examples encodes an Independent Set instance using sources, middle vertices and sinks. At target size two it gives **24 middle-vertex types** for that path and **25** for the four-cycle. The examples store the repeated vertices by type so the exact instances can be inspected on an ordinary computer. The set {0, 2} is a witness for both inputs. [Exact instances](examples/Gamma-path-cycle-instances.json)
 
 ## What Lean verifies
 
-The three-partite project checks the decision equivalence, the target graph properties, the verifier and polynomial bounds in its stated cost model. The NP-completeness conclusion uses the classical NP-completeness of Independent Set. An independent GPT agent examined both directions of the reduction and recorded its checks and one wording ambiguity in an earlier draft. [Read the GPT review](papers/Independent-GPT-review.txt)
+The three-partite project checks the decision equivalence, the target graph properties, the verifier and polynomial bounds in its stated cost model. The NP-completeness conclusion uses the classical NP-completeness of Independent Set. The [archived GPT review](papers/Independent-GPT-review.txt) discusses the superseded O(n⁵⁷) construction only.
 
 The 2012 paper addresses the larger family of transitively oriented bipartite graphs. Its printed condition (2) reverses the sign of the arc length. The independent audit uses the positive length and one arc from each edge predecessor to each endpoint. It proves both directions with the published threshold and gives concrete counterexamples to two printed shift counts. [Sargsyan and Markosyan (2012)](https://doi.org/10.46991/PYSUA.2012.46.2.050)
 

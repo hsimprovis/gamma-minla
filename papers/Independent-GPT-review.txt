@@ -1,6 +1,6 @@
 Independent GPT review of the height-three reduction
 
-This is the review of the earlier proof draft. The job counts and page references below refer to that draft. The current Lean projects and their build instructions are in the repository's lean directory. This review was conducted by a GPT agent independently of the drafting agent.
+Archived review of the superseded O(n^57) construction. The current quintic construction has a different proof. The job counts and page references below refer to that draft. The current Lean projects and their build instructions are in the repository's lean directory. This review was conducted by a GPT agent independently of the drafting agent.
 
 Independent referee report
 Directed minimum linear arrangement at height three

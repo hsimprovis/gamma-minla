@@ -58,17 +58,28 @@
 Height counts vertices on a longest directed path. In a transitive orientation such a path is a clique after erasing the arrows. Conversely, vertices at the same longest-path depth form an independent set. Thus height is exactly the number of parts needed.
 
 #head[Where the 2012 theorem sits]
-MinLA with positive arc lengths is NP-complete on *transitively oriented bipartite graphs*. The green box marks the intersection of that family with Γ. For example, the two disjoint arcs $a -> x$ and $b -> y$ have incomparable out-neighborhoods $\{x\}$ and $\{y\}$. They belong to the 2012 class. The transitive triangle needs three parts. #doi(old,[Sargsyan & Markosyan, pp. 50–54.])
+MinLA with positive arc lengths is NP-complete on *transitively oriented bipartite graphs*. The green box marks the intersection of that family with Γ. The transitive triangle belongs to Γ but needs three parts. #doi(old,[Sargsyan & Markosyan, pp. 50–54.])
 
+#grid(columns:(142pt, 1fr),column-gutter:11pt,align:horizon,
+  block(width:142pt,height:67pt,fill:fog.lighten(40%),radius:4pt)[
+    #for (i,j) in (1,0,3,2).enumerate() {
+      let x = 20pt + 34pt * i
+      let t = if i < 2 {teal} else {rust}
+      place(top+left,dx:x - 3pt,dy:5pt,text(size:11pt,weight:"bold",fill:t,str(i+1)))
+      place(top+left,dx:x - 3pt,dy:54pt,text(size:11pt,weight:"bold",fill:t,str(j+1)))
+      place(top+left,line(start:(x,17pt),end:(20pt+34pt*j,49pt),stroke:1.6pt+t))
+    }
+  ],
+  [*A permutation graph outside Γ.* In $2,1,4,3$ only the pairs $(1,2)$ and $(3,4)$ cross. Thus the graph consists of two disjoint edges. In every orientation the tails have distinct singleton successor sets. Neither contains the other. #lean("IntervalClass","permutation_2143")])
 #head[The 2013 question]
 #text(size:11.5pt)[¹ #src(label13+"#page=3",[Hovhannes Sargsyan (2013), p. 96]) asked whether the decision problem is NP-complete on Γ-oriented graphs. The height-three construction proves hardness for this subclass and hence for the entire family. A proposed order can be checked in polynomial time.]
 
 #note[
   *Three papers are attached to this PDF.* These links open the online copies.
   #v(4pt)
-  #paper(direct,[MinLA and scheduling at height three]) · Theorems 1 and 2 #linebreak()
+  #paper(direct,[MinLA and scheduling at height three]) · #src(repo+"examples/quintic.md",[One-edge example]) #linebreak()
   #paper("Threshold.pdf",[Scheduling near fractional dimension two]) · Growing height #linebreak()
-  #paper(earlier,[Earlier graph-only construction]) · Basis of the worked examples
+  #paper(earlier,[Earlier graph-only construction]) · Earlier path and cycle examples
 ]
 
 #pagebreak()
@@ -84,7 +95,7 @@ MinLA with positive arc lengths is NP-complete on *transitively oriented biparti
 #note[
   *Height-three preprint.* For an input with $n$ vertices and $e$ edges, the #lean("Quintic", "Quintic.lean") bounds give $Theta((n+e)^5)$ output vertices. This is $Theta(n^5)$ for $e=O(n)$ and $Theta(n^10)$ for $e=Theta(n^2)$. The binary machine has a separate polynomial time bound. #lean("VerifiedReduction","Gamma.Reduction.Binary.verified_reduction") links its output to MinLA and both scheduling decisions.
   #parbreak()
-  *Earlier construction.* The #paper(earlier,[graph-only manuscript]) gives an $O(n^57)$ vertex bound. Its theorem #lean("Complete","Gamma.Reduction.correct") underlies the #src(repo+"examples/README.md",[worked examples]) and #src(repo+"media/Gamma-reduction-walkthrough.mp4",[narrated walkthrough]).
+  *Earlier construction.* The #paper(earlier,[graph-only manuscript]) gives an $O(n^57)$ vertex bound. Its theorem #lean("Complete","Gamma.Reduction.correct") underlies the #src(repo+"examples/README.md",[path and cycle examples]) and #src(repo+"media/Gamma-reduction-walkthrough.mp4",[narrated walkthrough]).
 ]
 
 #head[Other precedence structures]

@@ -4,7 +4,7 @@ The directed problem asks for a topological numbering that minimizes the sum of 
 
 | Document | Contents |
 | --- | --- |
-| [MinLA and single-machine scheduling](Gamma-Scheduling-Preprint.pdf) | Theorem 1 proves NP-completeness on three-partite Γ-oriented graphs. Theorem 2 proves strong NP-hardness for two scheduling problems on height-three interval orders with 7/3 ≤ fdim(P) ≤ 8/3. [LaTeX source](src/Gamma-Scheduling-Preprint.tex) · [Lean theorem](../lean/three-partite/VerifiedReduction.lean#L13) |
+| [MinLA and single-machine scheduling](Gamma-Scheduling-Preprint.pdf) | Theorem 1 proves strong NP-completeness on three-partite Γ-oriented graphs. Theorem 2 proves strong NP-hardness for two scheduling problems on height-three interval orders with 7/3 ≤ fdim(P) ≤ 8/3. [LaTeX source](src/Gamma-Scheduling-Preprint.tex) · [Lean theorem](../lean/three-partite/VerifiedReduction.lean#L13) |
 | [Scheduling on interval orders of fractional dimension arbitrarily close to two](Threshold.pdf) | Both scheduling problems remain strongly NP-hard on interval orders with 2 < fdim(P) < c for every fixed c > 2. This construction allows height to grow. [LaTeX source](Threshold.tex) · [Lean theorem](../lean/three-partite/CapVerified.lean#L33) |
 | [Earlier graph manuscript](Three-partite-Gamma-MinLA.pdf) | The original O(n⁵⁷)-vertex reduction from Independent Set, the NP-completeness theorem at height three, and drawings of the chain and square. [Typst source](src/Three-partite-Gamma-MinLA.typ) |
 | [Height-three technical supplement](Height-three-proof.pdf) | Calculations and error bounds for the earlier construction, plus a separate counterexample with exactly two sources. [Typst source](src/Height-three-proof.typ) |
@@ -13,6 +13,8 @@ The directed problem asks for a topological numbering that minimizes the sum of 
 | [Graph-family map and linked bibliography](MinLA-graph-family-map.pdf) | Directed and undirected MinLA results and the scheduling questions. The map embeds both current preprints and the earlier graph manuscript as PDF attachments. [Typst source](src/MinLA-graph-family-map.typ) · [Reference links](references.md) |
 
 The formal developments are in [lean/three-partite](../lean/three-partite/) and [lean/audit-2012](../lean/audit-2012/).
+
+[Responses to the Opus review](Review-responses.md) · [Literature and search scope](literature-check.md) · [Worked quintic construction](../examples/quintic.md)
 
 ## Rebuild
 
