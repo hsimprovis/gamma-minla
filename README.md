@@ -114,4 +114,8 @@ The 2012 paper addresses the larger family of transitively oriented bipartite gr
 
 ## About the Improvis Olympic Center
 
-The Improvis Olympic Center opened in 2020 in Gyumri, Armenia. It offers free advanced courses in mathematics, programming and physics. Former Olympiad medalists are among the instructors who prepare students for national and international competitions. [IOC website](https://ioc.am/) · [Student and coach achievements](https://ioc.am/achievements)
+The Improvis Olympic Center opened in 2020 in Gyumri, Armenia. It offers free advanced courses in mathematics, programming and physics. Former Olympiad medalists are among the instructors who prepare students for national and international competitions.
+
+IOC also conducts extensive research and development in artificial intelligence (AI), medical technology (MedTech), robotics, unmanned aircraft systems (UAS), unmanned aerial vehicles (UAVs), and related fields.
+
+[IOC website](https://ioc.am/) · [Student and coach achievements](https://ioc.am/achievements)
