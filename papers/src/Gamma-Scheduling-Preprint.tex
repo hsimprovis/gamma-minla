@@ -2,7 +2,7 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
 \usepackage[numbers,sort&compress]{natbib}
-\usepackage[hidelinks,pdfauthor={},pdftitle={Single-Machine Scheduling and Minimum Linear Arrangement on Height-Three Interval Orders}]{hyperref}
+\usepackage[hidelinks,pdfauthor={Dr. Hovhannes Sargsyan},pdftitle={Minimum Linear Arrangement on Three-Partite Gamma-Oriented Graphs and Single-Machine Scheduling}]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
 \newcommand{\fdim}{\operatorname{fdim}}
@@ -12,146 +12,116 @@
 \setlength{\emergencystretch}{2em}
 \begin{document}
 \begin{center}
-{\LARGE\bfseries Single-Machine Scheduling and Minimum Linear Arrangement on Height-Three Interval Orders\par}
+{\LARGE\bfseries Minimum Linear Arrangement on \mbox{Three-Partite} $\Gamma$-Oriented Graphs and Single-Machine Scheduling\par}
 \medskip
-{\small Preprint}
+{\large Dr. Hovhannes Sargsyan\par}
+{\small Improvis Olympic Center, Gyumri, Armenia\par}
+{\small \href{mailto:hovo@improvis.ai}{\texttt{hovo@improvis.ai}}\par}
+\smallskip
+{\small 21 December 2026\par}
 \end{center}
 \begin{abstract}
-Minimizing total completion time on a single machine is strongly NP-hard
-on interval orders of height three. The same holds for total weighted
-completion time with unit durations. Our instances have dimension three,
-fractional dimension between $7/3$ and $8/3$, and variable job data at
-most $2N-1$ for $N$ jobs. In our reduction both objectives equal total arc length plus
-a constant. We encode Independent Set by early and late positions of
-middle jobs and recover a labeling from any feasible sequence.
-For an input graph with $r$ vertices and $e$ edges the reduction
-uses $\Theta((r+e)^5)$ jobs, hence $\Theta(r^5)$ on subcubic graphs.
-This proves NP-completeness of the orientation-respecting minimum linear
-arrangement decision problem on three-partite $\Gamma$-oriented graphs.
-For valid inputs, Lean verifies the decision equivalences and polynomial running time of the reduction on a binary tree machine.
-\par\medskip\noindent\textbf{Keywords.} single-machine scheduling, interval orders, fractional dimension, precedence constraints, minimum linear arrangement, computational complexity.
+Minimum linear arrangement on an oriented graph asks for a numbering that
+respects every arc and minimizes the sum of arc lengths. When the
+out-neighborhoods are nested, the graph is $\Gamma$-oriented. The problem
+is polynomially solvable on bipartite $\Gamma$-oriented graphs.
+We answer a question of Sargsyan (2013)~\citep{csit} by proving that the decision
+problem is NP-complete on \mbox{three-partite} $\Gamma$-oriented graphs.
+Our reduction from Independent Set uses $\Theta((r+e)^5)$ vertices
+for an input with $r$ vertices and $e$ edges. The same construction
+answers two questions in the 2018 survey of Prot and Bellenguez-Morineau~\citep{prot}.
+On interval orders of height three, minimizing total completion time on
+one machine is strongly NP-hard, as is minimizing total weighted
+completion time with unit durations. The orders have fractional
+dimension between $7/3$ and $8/3$. Lean verifies all three reductions
+and polynomial running time on a binary tree machine.
+\par\medskip\noindent\textbf{Keywords.} minimum linear arrangement, $\Gamma$-oriented graphs, interval orders, single-machine scheduling, precedence constraints, fractional dimension.
 \end{abstract}
 
-\section{Introduction}\label{sec:intro}
-In an \emph{interval order}, each job has a closed interval. One job
-must precede another exactly when its interval ends strictly before
-the other begins. The intervals impose no release dates or deadlines.
-How hard is scheduling when the height, the number of jobs in a
-longest chain, is only three?
+\section{Minimum linear arrangement}\label{sec:intro}
+Minimum linear arrangement (MinLA) asks how to place the vertices
+of a graph at consecutive integer positions so that the total edge
+length is as small as possible. Which graph classes admit an efficient
+algorithm, and what changes when every edge must point forward?
 
-All jobs are available at time zero on one machine. Processing is
-nonpreemptive. Job $v$ has positive integer duration $p_v$, positive
-integer weight $w_v$ and completion time $C_v$. We minimize $\sum_v w_v C_v$.
+\subsection{Graph classes and admissible arrangements}
+In undirected MinLA each edge contributes the absolute difference
+between its endpoints' positions. The problem is polynomially solvable
+on trees but NP-hard on bipartite graphs in general. It is also
+NP-hard on interval graphs and on permutation graphs \citep{cohen}.
 
-\begin{theorem}\label{thm:main}
-On interval orders of height three, minimizing $\sum_v C_v$ with
-arbitrary durations and minimizing $\sum_v w_v C_v$ with unit durations
-are both strongly NP-hard. Hardness persists when every minimal element
-precedes every maximal element and the order $P$ satisfies
+For an oriented graph $H=(V,A)$ on $N$ vertices, a feasible arrangement
+is a bijection $f:V\to\{1,\ldots,N\}$ such that $f(u)<f(v)$ for every
+arc $uv\in A$. We minimize
 \[
- \odim(P)=3,\qquad 7/3\le \fdim(P)\le 8/3.
+ \mathcal L(f)=\sum_{uv\in A}\bigl(f(v)-f(u)\bigr).
 \]
-For $N$ jobs the variable data are at most $2N-1$ and the decision
-threshold is at most $2N^3$ in the constructed instances.
-\end{theorem}
+Every arc counts, including those implied by transitivity. For a
+transitively closed acyclic graph this is the sum over all comparable
+pairs in a linear extension. Dividing by the number
+of arcs, when positive, gives the average relational distance
+studied by Brightwell and Patel \citep{bp}. For orders of dimension
+at most two, Bier and Zaguia's bound \citep{bz} gives the exact minimum
+$\tfrac12\sum_v(d^-(v)-d^+(v))^2$.
 
-\subsection{Position in the scheduling literature}
-For arbitrary precedence constraints, both objectives in
-Theorem~\ref{thm:main} are already NP-hard
-(Lawler~\citep{lawler}, see also Prot and Bellenguez-Morineau~\citep{prot}).
-The issue here is whether hardness persists when a height-three
-interval representation restricts the possible precedence relations.
+For bipartite orientations the structure of the successor sets is decisive.
+Call $H$ \emph{$\Gamma$-oriented} if the out-neighborhoods
+$N^+(u)=\{v:uv\in A\}$ are linearly ordered by inclusion.
+In 2009 Rafayelyan \citep{raf} gave a polynomial algorithm for
+bipartite $\Gamma$-oriented graphs. In 2012 Sargsyan and Markosyan
+\citep{sm} established NP-completeness for the larger class of
+transitively oriented bipartite graphs, with arc length measured
+from tail to head. Two disjoint arcs illustrate the difference.
+They form a transitive bipartite orientation, yet the two tails have
+incomparable singleton out-neighborhoods. The hardness result therefore
+leaves open what happens when we keep nesting and allow a third part.
 
-The interaction between scheduling and order dimension can be seen through
-the vertex cover formulation of Correa and Schulz~\citep{cs} and
-Amb\"uhl and Mastrolilli~\citep{am}. In particular, the weighted problem
-is polynomially solvable on orders of dimension at most two.
-Amb\"uhl et al.~\citep{amms} studied the role of fractional dimension in
-approximation and proved NP-hardness for interval orders with unrestricted
-processing times and weights. Their construction in Section~7 uses powers
-with growing exponents. Expanding a numerical parameter into that many
-unit jobs need not give a polynomial reduction. Sitters~\citep{sitters}
-gave a polynomial-time approximation scheme for interval orders. The
-distinction between approximation and exact optimization matters even
-with small job data, as Theorem~\ref{thm:main} shows.
-
-Two questions motivate our restrictions. Amb\"uhl et al.~\citep{amms}
-and Prot and Bellenguez-Morineau~\citep[Section 4.3]{prot} discuss exact
-optimization for fractional dimension strictly between two and three.
-The latter survey also asks about equal weights on interval orders.
-Theorem~\ref{thm:main} establishes strong NP-hardness for equal weights
-on interval orders, even at height three. For both objectives the result
-holds under every fractional-dimension cap $c$ with $8/3\le c<3$. Section~\ref{sec:dimension} defines the two dimension parameters.
-The bounds are promises on the constructed instances, so the reduction
-requires no recognition algorithm for fractional dimension.
-
-\subsection{Proof strategy}
-How can an interval order of height three encode an arbitrary graph?
-A job in the middle layer can move close to its last required
-predecessor or close to its first required successor. These two
-positions act as binary labels. The difficulty is to control the
-schedules that place jobs elsewhere.
-
-Section~\ref{sec:scheduling} first converts both scheduling objectives
-to a single sum of arc lengths. Section~\ref{sec:points} builds a
-labeling problem in which the reward for selecting a vertex is less
-than the cost of selecting both ends of an edge. The four groups of points at each site have balanced
-coordinate sums. As a result, switching an intervening site changes
-the cost of an edge by exactly the same amount under either label
-of its edge point. Local terms cancel this change, so consecutive
-sites can stay a constant distance apart.
-Section~\ref{sec:transfer} realizes this problem by middle jobs.
-A collection of identical jobs separates the early and late positions.
-Cutting at \emph{any} one of them recovers labels whose cost is covered
-by the excess arc length. Bounding how many jobs share a coordinate
-keeps the number of separating jobs proportional to the number of
-ordinary middle jobs. A sharper count of the triples involving one
-middle job controls the error even when the sources and sinks appear
-in arbitrary order. From a graph with $r$ vertices and $e$ edges we
-obtain $\Theta((r+e)^5)$ jobs. This is $\Theta(r^5)$ on the
-NP-hard family of graphs of maximum degree three. Section~\ref{sec:dimension} proves the
-dimension bounds and completes the scheduling proof.
-
-
-\section{One arrangement for both objectives}\label{sec:scheduling}
-Let $H$ contain all comparable pairs of an $N$-element order, including
-transitive arcs. A linear extension $f$ numbers its vertices from $1$ to $N$
-with every arc pointing forward. Write $\mathcal L(f)=\sum_{uv\in H}(f(v)-f(u))$.
-For related distance problems see \citet{bp,bz}.
+\subsection{The question of 2013 and the \mbox{three-partite} case}
+In 2013 Sargsyan \citep[p.~96]{csit} proved his labeling algorithm
+optimal in the bipartite $\Gamma$ case and asked whether MinLA is
+NP-complete on $\Gamma$-oriented graphs in general. In 2014 he gave a recursive proof for the bipartite case
+\citep{rec}. His dissertation that year also established optimality on
+ordinal sums of bipartite
+$\Gamma$-oriented graphs \citep[Theorem~3.5.3]{thesis}, where every
+vertex of an earlier component precedes every vertex of a later one.
+These results left the general question open. We resolve it by
+allowing just one more part.
 
 \begin{theorem}\label{thm:minla}
-Deciding whether $\mathcal L(f)\le C$ for some extension is NP-complete
-on interval orders of height three with all minima below all maxima,
-equivalently on three-partite $\Gamma$-oriented graphs with these restrictions.
+Given a \mbox{three-partite} $\Gamma$-oriented graph and an integer $C$,
+deciding whether it has a feasible arrangement of length at most $C$
+is NP-complete. This holds even at height exactly three with every
+source pointing to every sink.
 \end{theorem}
 
-A graph is $\Gamma$-oriented when its out-neighborhoods are nested.
-This forces transitivity since $u\to v$
-forces $N^+(v)\subsetneq N^+(u)$. Such orders are exactly interval orders
-\citep{fish}. Coloring by longest chain ending at each vertex gives three
-layers, and every chain is a clique. Nesting, height and the source--sink
-condition are polynomial to check. A permutation then certifies
-feasibility and length. The theorem answers Sargsyan's question
-\citep[p.~96]{csit} beyond the bipartite case \citep{raf,rec}.
+The decision problem is therefore NP-complete on the full $\Gamma$ class.
+To see the role of the third part, observe that $u\to v$
+implies $N^+(v)\subsetneq N^+(u)$ by nesting and the absence of loops.
+Thus $H$ is acyclic and transitive. Every chain forms a clique, and
+coloring each vertex by the size of a longest chain ending there uses
+as many colors as the height (the maximum chain size). Hence bipartiteness corresponds to
+height at most two and \mbox{three-partiteness} to height at most three.
+Nesting, height and the source--sink condition are polynomial to check.
+A permutation certifies feasibility and length, giving membership in NP.
 
-\emph{Reduction to scheduling.}
-For $b_v=d^-(v)-d^+(v)$ we have $\sum b_v=0$ and
-$\sum b_v f(v)=\mathcal L(f)$. Pack the jobs from time zero since
-removing idle time cannot increase completion times. Then
-\[
- \sum_v(N+b_v)f(v)=\Delta+\mathcal L(f)
- =\sum_v(N-b_v)(N+1-f(v)),\qquad \Delta=N^2(N+1)/2.
-\]
-These are respectively the unit-duration and unit-weight objectives,
-since each duration enters $N+1-f(v)$ completion times. Equivalently,
-reverse the order and sequence for the second problem and use durations
-$\lambda_v=N+b_v$ \citep[Proposition~4]{woe}. All data lie in $[1,2N-1]$.
-Since $\mathcal L(f)\le N^3$, the common threshold
-$C^*=\Delta+\min(C,N^3)\le2N^3$ gives strong NP-hardness once we prove
-Theorem~\ref{thm:minla} with the promised dimension bounds.
+\subsection{Why the middle layer matters}
+A middle vertex can sit immediately after its last required source
+or immediately before its first required sink. These two positions
+encode a binary choice. Section~\ref{sec:points} encodes Independent
+Set by pairs of coordinates. Section~\ref{sec:transfer} turns the
+coordinates into predecessor and successor sets and recovers a choice
+from \emph{any} sufficiently short arrangement. The reduction uses
+$\Theta((r+e)^5)$ vertices for $r$ input vertices and $e$ edges,
+hence $\Theta(r^5)$ on \mbox{subcubic} graphs.
+
+The graph will also serve as a precedence order. In
+Sections~\ref{sec:scheduling} and~\ref{sec:dimension} we use the
+same arrangement to answer two questions about single-machine
+scheduling from the 2018 survey of Prot and Bellenguez-Morineau
+\citep{prot}.
 
 
-\section{A gap for two labels}\label{sec:points}
+\section{Encoding Independent Set by two labels}\label{sec:points}
 Start with Independent Set \citep{karp} on a simple graph $G$ with
 $r\ge1$ vertices, $e$ edges and target $0\le k_0\le r$. Put $w=r+e$.
 On $n=5w$ positions numbered from zero, retain the original vertices
@@ -166,7 +136,7 @@ paths and original vertices is $\alpha(G)+e$, attained by starting with
 a maximum independent set. Add the $5w-r-2e$ isolates. Set $k=k_0+4w\le 5w=n$.
 
 Write $F$ for the $3e\le n$ new edges, oriented by index. Every edge
-$f=(i,j)$ spans $d_f=j-i\ge u=\lfloor n/16\rfloor+1$. For a subset $S$ of its vertices let $F[S]$ be its induced edges. Then
+$f=(i,j)$ spans $d_f=j-i\ge u=\lfloor n/16\rfloor+1$. For $S\subseteq V(G_0)$, let $F[S]$ be the edges induced by $S$. Then
 \[
  \max_S\left(u|S|-2\sum_{f\in F[S]}d_f\right)=u\alpha(G_0),
 \]
@@ -174,9 +144,18 @@ since deleting an endpoint of any induced edge improves the score.
 This spacing lets us reward each selected vertex in proportion to $n$.
 
 \emph{Encoding the score.}
-In a multiset of integer points, label each occurrence left or right. Only pairs strictly increasing
-in both coordinates interact. Their costs are $|\Delta y|$ for two left
-labels, $|\Delta x|$ for two right labels and zero otherwise.
+We assign a left or right label to each occurrence of an integer
+point. Each vertex $t$ of $G_0$ has four large groups of points whose
+interactions form the path $D_t B_t C_t A_t$. At the decision threshold
+the groups must alternate in a uniform labeling, leaving two states
+$r_t\in\{0,1\}$ for exclusion and selection. An edge point $w_f$
+penalizes selecting both endpoints of $f$. Two local groups $X_t,Y_t$
+cancel the unwanted linear terms, leaving the vertex reward and the
+edge penalty in the score above.
+
+Two occurrences interact only if one is strictly larger in both
+coordinates. An interacting pair costs $|\Delta y|$ for two left
+labels and $|\Delta x|$ for two right labels. All other pairs cost zero.
 Let $E$ be the minimum total cost. Coincident copies can be made uniform
 in turn by taking their cheaper label, since they do not interact.
 Hence multiplying all counts by $T$ multiplies $E$ by $T^2$.
@@ -228,10 +207,13 @@ Add $w_f=(32j+16,32(n-i)+5)$ for each $f=(i,j)$.
 The local groups will cancel the linear terms contributed by these
 edge points. For $d=j-i$ set
 \[
- h_t=16u+32\sum_{j:(t,j)\in F}(j-t),\quad
+ h_t=16u+32\sum_{j':(t,j')\in F}(j'-t),\quad
  g_t=\sum_{f\in F}\ell_{ft},\qquad
  \ell_{ft}=\begin{cases}
- 4d+9&t=i,\\5&t=j,\\9&i<t<j,\\0&\text{otherwise}.
+ 4d + 9 & t=i,\\
+ 5      & t=j,\\
+ 9      & i<t<j,\\
+ 0      & \text{otherwise}.
  \end{cases}
 \]
 The auxiliary points $X,Y,w_f$ number
@@ -298,30 +280,39 @@ to be at least $u(k-1/2)$, so $\alpha(G_0)\ge k$.
 \end{proof}
 
 
-\section{From labels to jobs}\label{sec:transfer}
+\section{From labels to \mbox{three-partite} \texorpdfstring{$\Gamma$}{Gamma}-oriented graphs}\label{sec:transfer}
+We now construct the graph $H$ of Theorem~\ref{thm:minla}.
 Multiply the point counts by $T$. Each of the $m=T(6nM+P)$ occurrences
-gives an ordinary middle job $v$ of type $(q_v,j_v)=(x+1,U+1-y)$.
-Add $K=512m$ special middles of type $(a,a)$, where $a=2(U+2)$.
+gives an ordinary middle vertex $v$ of type $(q_v,j_v)=(x+1,U+1-y)$.
+Add $K=512m$ special middles of type $(a,a)$, where $a=2(U+2)=64n+132$.
 Take $a$ sources $S_i$ and $a$ sinks $T_i$, indexed from one.
 All sources precede all sinks. Each middle requires the first $q_v$
-sources and precedes the first $j_v$ sinks. These are exactly the
-comparisons given by the respective source, middle and sink intervals
+sources and precedes the first $j_v$ sinks. These are all the arcs.
+Assign to sources, middles and sinks, respectively, the intervals
 \[
  [0,i],\qquad [q_v+1,2a+1-j_v],\qquad [2a+2-i,2a+2].
 \]
-Ordinary jobs satisfy $1\le q_v,j_v\le a/2$. All middle intervals contain $a+1$ and each special lies above every
-source and below every sink. Thus the height is three. Put $W=TM$. Any fixed ordinary $q$ or $j$
+An arc goes from $u$ to $v$ precisely when the interval of $u$ ends
+strictly before that of $v$ begins. Thus a vertex with an earlier right
+endpoint has a superset of the successors of one with a later right
+endpoint. This proves nesting. The three layers are independent.
+Every ordinary middle vertex satisfies $1\le q_v,j_v\le a/2$,
+and every special has $q_v=j_v=a$. Thus $S_1<v<T_1$ for every middle
+vertex $v$. The height is three, and the sources and sinks are
+precisely the minimal and maximal elements, respectively.
+
+Put $W=TM$. Any fixed ordinary $q$ or $j$
 occurs at most $D=7W$ times since the core offsets in either direction span less than $32$
 and $P\le M$. Hence $2aD\le K$ by $a\le196n$ and $m\ge6nW$.
 
-\emph{Counting pairs.}
+\par\smallskip\noindent\emph{Counting pairs.}\enspace
 In an extension $f$, each arc contributes one plus the number of
-intervening jobs. Thus beyond the arc count $\rho$ we count triples
-whose outer jobs form an arc. With no middle job there are
-$2a\binom a2$ such triples. With one special and two boundary jobs
+intervening vertices. Thus beyond the arc count $\rho$ we count triples
+whose outer vertices form an arc. With no middle vertex there are
+$2a\binom a2$ such triples. With one special and two boundary vertices
 (sources or sinks) there are $K\binom{2a}2$. Write $R_f(v)$ for the
 analogous count at an ordinary middle and $R_f=\sum_v R_f(v)$.
-No triple of middles counts.
+A triple of three middles contributes zero.
 
 Let $L_v,H_v$ be the sources before $v$ and sinks after $v$.
 Use $\mathcal S_i,\mathcal T_i$ for the respective index prefixes.
@@ -330,42 +321,42 @@ For middles $v$ before $z$, the triple count with both equals
  |L_v\cap\mathcal S_{q_z}|+|H_z\cap\mathcal T_{j_v}|
  =\underbrace{\min(q_v,q_z)+\min(j_v,j_z)}_{p(v,z)}+\delta(v,z).
 \]
-Indeed the intervening job is $v$ for a triple starting at a source,
+Indeed the intervening vertex is $v$ for a triple starting at a source,
 and $z$ for one ending at a sink. The inclusions
 $\mathcal S_{q_v}\subseteq L_v$ and $\mathcal T_{j_z}\subseteq H_z$
 give $\delta\ge0$. Over unordered middle pairs,
 put $B=\rho+2a\binom a2+K\binom{2a}2+\sum p$. Thus
 $\mathcal L(f)=B+R_f+\sum\delta$.
 
-Cut at any special $Z$, labeling ordinary jobs before it left and
+Cut at any special $Z$, labeling ordinary vertices before it left and
 the rest right. We claim that the cost of this labeling lies between $T^2E$
 and $\sum\delta$. In the new coordinates interactions require opposite
 strict orders in $q,j$, costing $|\Delta j|$ on the left and
 $|\Delta q|$ on the right.
 On the left $\delta(v,Z)=|L_v|-q_v$, on the right it is $|H_v|-j_v$.
-For two left jobs $v$ before $z$, all sinks follow both, giving
+For two left vertices $v$ before $z$, all sinks follow both, giving
 $\delta(v,z)\ge(j_v-j_z)_+$, where $x_+=\max(x,0)$.
 If $q_v\le q_z$ this covers the pair cost, including ties.
 Otherwise $q_z<q_v\le |L_z|$ since the required sources of $v$
 also precede $z$.
-Charge any shortfall to $z$. At most $D\delta(z,Z)$ jobs have
+Charge any shortfall to $z$. At most $D\delta(z,Z)$ vertices have
 $q_v$ in this interval. Reversing the order and exchanging $q,j$
 gives the right case. Explicitly, if $v$ precedes $z$ on the right,
 the bound is $(q_z-q_v)_+$ and a shortfall requires
 $j_v<j_z\le |H_v|$, so we charge $v$. Opposite labels cost zero. Each charge is at
 most $a$. For any special $Z'$ we have $\delta(v,Z)\le2\delta(v,Z')$. The excesses agree unless the specials straddle $v$, when both lie
 in $[a/2,a]$. Hence all charges to $v$ cost at most
-$aD\delta(v,Z)\le\sum_{Z'}\delta(v,Z')$, proving the claim by summing over ordinary jobs.
+$aD\delta(v,Z)\le\sum_{Z'}\delta(v,Z')$, proving the claim by summing over ordinary vertices.
 
 Conversely, realize any labeling by listing sources increasingly,
-specials, then sinks decreasingly. Insert left jobs just after $S_{q_v}$
-by increasing $j_v$, right jobs just before $T_{j_v}$ by decreasing
+specials, then sinks decreasingly. Insert left vertices just after $S_{q_v}$
+by increasing $j_v$, right vertices just before $T_{j_v}$ by decreasing
 $q_v$. In this canonical extension the pair formula gives zero excess
 for opposite labels and specials, and exactly the pair cost otherwise,
 including ties. Thus $\sum\delta=T^2E$ is attainable.
 
-\emph{Counting single middles.}
-At site $i$ put $t=32i$. For a core offset $(x',y')$ we have
+\par\newpage\noindent\emph{Counting single middles.}\enspace
+At site $i$ put $t=32i<a/2$. For a core offset $(x',y')$ we have
 $(q,j)=(t+1+x',t+65-y')$, so both indices lie in $[t,t+65]$.
 Define
 \[
@@ -376,30 +367,33 @@ Define
 We show $R_f\ge TR$ if $\mathcal L(f)<B+W^2/8$, and
 $R_f\le T(R+\Delta_1)$ for canonical extensions.
 
-In the first case fewer than $W/8$ ordinary jobs have $\delta(v,Z)>0$,
+In the first case fewer than $W/8$ ordinary vertices have $\delta(v,Z)>0$,
 since at every special $Z'$ the integer $\delta(v,Z')$ is then at
 least $\delta(v,Z)/2>0$ and $K\ge W$.
-At each site the groups $B_i,C_i$ each retain at least $W/2$ zero-excess jobs.
+At each site the groups $B_i,C_i$ each retain at least $W/2$ zero-excess vertices.
 The groups interact, so one common label would cost at least
 $2(W/2)^2$ across them alone. Yet the cut costs at most
 $\sum\delta<W^2/8$.
-Thus some left job has exactly a source prefix before it and some right
-job exactly a sink prefix after it, of respective lengths $h,\ell\in[t,t+65]$.
+Thus $B_i\cup C_i$ contains a zero-excess vertex of each label.
+The left one has exactly a source prefix before it, the right one a sink
+prefix after it, of lengths $h,\ell\in[t,t+65]$, respectively.
 
 The two prefixes control the boundary order even if neither layer
-is sorted. For any core job $v$ at this site, triples with $v$ between the boundary jobs
-number $|L_v||H_v|\ge at$ since one factor equals $a$, and at most
-$a(t+65)$ canonically. For the other triples count by the intervening
-boundary job. Before $v$ it contributes the number of required sources
+is sorted. For a core vertex $v$ at this site, the number of triples
+with $v$ between two boundary vertices is $\lvert L_v\rvert\,\lvert H_v\rvert$.
+One factor equals $a$ and the other is at least $t$, giving a lower
+bound of $at$. In the canonical extension the product is at most
+$a(t+65)$. For the other triples count by the intervening
+boundary vertex. Before $v$ it contributes the number of required sources
 before it. After $v$ it contributes the number of required sinks after it.
 In each layer every pair with indices at most $t$ counts once,
-regardless of order. For the upper bound each of these $2t$ jobs
-contributes at most $65$ extra and each remaining job at most $t+65$.
+regardless of order. For the upper bound each of these $2t$ vertices
+contributes at most $65$ extra and each remaining vertex at most $t+65$.
 For the lower bound any source outside $\mathcal S_h$ follows
-$\mathcal S_t$ by the left job and precedes all sinks. Dually any
+$\mathcal S_t$ by the left vertex and precedes all sinks. Dually any
 sink outside $\mathcal T_\ell$ precedes $\mathcal T_t$ and follows
 all sources. Each therefore contributes at least $t$ on either side
-of $v$. Only $(h-t)+(\ell-t)\le130$ remaining jobs can fall short. The lower and canonical
+of $v$. Only $(h-t)+(\ell-t)\le130$ remaining vertices can fall short. The lower and canonical
 upper estimates, respectively, are therefore
 \[
 \begin{aligned}
@@ -409,10 +403,11 @@ upper estimates, respectively, are therefore
 \]
 Consequently the first estimate guarantees $(J(t)-1024a)_+$ and
 the second exceeds this allowance by at most $2048a$.
-Summing over the $6W$ core jobs per site and allowing $\binom{2a}2\le5a^2$
-per auxiliary job proves both estimates.
+For each auxiliary vertex, a pair of boundary vertices determines at most
+one triple, giving at most $\binom{2a}2\le5a^2$. Summing over the $6W$ core
+vertices per site and $TP$ auxiliary vertices proves both estimates.
 
-\emph{One threshold.}
+\par\smallskip\noindent\emph{One threshold.}\enspace
 Set $C=B+TR+T^2b_k$. Since $a\le132s$ and $J(t)\le4a^2$,
 $R\le24nMa^2<M^2/32$. Thus $C<B+W^2/8$.
 The two counts give
@@ -427,12 +422,82 @@ $E\le b_k$ the score test recovers an independent set, which gives
 a labeling with enough room to pay for the canonical extension.
 Finally $N=2a+513m=\Theta((r+e)^5)$ because $M$ is cubic and $T$
 linear in $n$. Listing all pairs computes the order and threshold
-in polynomial time with $O(\log N)$-bit integers. For subcubic inputs
+in polynomial time with $O(\log N)$-bit integers. For \mbox{subcubic} inputs
 Independent Set remains NP-complete \citep{lmr} and $N=\Theta(r^5)$.
 This proves Theorem~\ref{thm:minla}.
 
 
-\section{Dimension}\label{sec:dimension}
+\section{Two scheduling consequences of the same arrangement}\label{sec:scheduling}
+The intervals in Section~\ref{sec:transfer} give a second interpretation
+of our graph. Each vertex is a job and $u$ must precede $v$ precisely
+when the interval of $u$ ends strictly before that of $v$ begins.
+This defines an \emph{interval order} $P$ \citep{fish}. Its comparable
+pairs are the arcs of $H$. The intervals impose no release dates or
+deadlines. Sargsyan \citep[p.~19]{thesis} already noted the connection
+between directed MinLA and weighted completion time.
+
+\subsection{The open questions in the 2018 survey}
+On a single machine all jobs are available at time zero and run without
+preemption. Job $v$ has positive integer duration $p_v$, positive integer
+weight $w_v$ and completion time $C_v$. The objective is $\sum_v w_v C_v$.
+For general precedences this problem is NP-hard \citep{lawler}.
+It is polynomially solvable for orders of dimension at most two
+\citep{cs,am}. For interval orders, Amb\"uhl et al.~\citep{amms}
+proved NP-hardness with unrestricted durations and weights. Their
+construction uses powers with growing exponents, so replacing a job
+by as many unit jobs as its duration need not be polynomial.
+Sitters \citep{sitters} gave a polynomial-time approximation scheme.
+
+Prot and Bellenguez-Morineau \citep[Section~4.3]{prot} identified two
+questions about exact optimization. Could equal weights make the
+problem polynomial on interval orders? How hard is minimizing total weighted completion time when
+the fractional dimension of the precedence order lies strictly between
+two and three? We answer both questions on the same family. In
+Graham's three-field notation the two problems we treat are
+\[
+ 1\mid\text{interval-order}\mid\sum_j C_j
+ \qquad\text{and}\qquad
+ 1\mid\text{interval-order},\,p_j=1\mid\sum_j w_j C_j.
+\]
+
+\begin{theorem}\label{thm:main}
+On interval orders of height three, minimizing $\sum_v C_v$ with
+arbitrary durations and minimizing $\sum_v w_v C_v$ with unit durations
+are both strongly NP-hard. This holds when all minima precede all
+maxima and $\odim(P)=3$, $7/3\le\fdim(P)\le8/3$. For $N$ jobs the
+variable data are at most $2N-1$ and the decision threshold at most $2N^3$.
+\end{theorem}
+
+The first objective settles the equal-weight question. Both objectives
+give hardness for $2<\fdim(P)<3$. More precisely, the proof works
+under every cap $\fdim(P)\le c$ with $8/3\le c<3$. It leaves the
+smaller caps $2<c<8/3$ undecided.
+
+\subsection{Why the same proof works}
+Let $b_v=d^-(v)-d^+(v)$. Each arc contributes once at its head and
+once with opposite sign at its tail. Therefore $\sum_v b_v=0$ and
+$\sum_v b_v f(v)=\mathcal L(f)$. Removing idle time never increases completion times.
+With unit durations, job $v$ then finishes at $f(v)$. With unit
+weights, its duration enters $N+1-f(v)$ completion times.
+Thus, for $\Delta=N^2(N+1)/2$,
+\[
+ \underbrace{\sum_v(N-b_v)(N+1-f(v))}_{\text{unit weights}}
+ =\Delta+\mathcal L(f)
+ =\underbrace{\sum_v(N+b_v)f(v)}_{\text{unit durations}} .
+\]
+Since $\mathcal L(f)\le N^3$, let $C^*=\Delta+\min(C,N^3)$.
+An arrangement of length at most $C$ exists if and only if the
+unit-weight instance with durations $N-b_v$ has a schedule of cost at
+most $C^*$. The same equivalence holds for the unit-duration instance
+with weights $N+b_v$. Both use the original order $P$ represented by $H$.
+Equivalently, for unit weights reverse both the order and sequence and
+use durations $\lambda_v=N+b_v$ \citep[Proposition~4]{woe}.
+As $|b_v|\le N-1$ and $\Delta\le N^3$, all data and the threshold satisfy
+the stated bounds. Writing them in unary takes polynomial time. It remains to check the dimension
+of the orders constructed for Theorem~\ref{thm:minla}.
+
+
+\section{Dimension of the constructed orders}\label{sec:dimension}
 Among multisets of $m'$ linear extensions realizing each direction of
 every incomparable pair at least $\kappa$ times, $\odim$ minimizes $m'$ for
 $\kappa=1$ and $\fdim$ takes the infimum of $m'/\kappa$ over integers $\kappa\ge1$
@@ -466,13 +531,23 @@ In eighths each boundary layer splits $5:3$ between
 orientations, and each such $v<S_i$ or $T_i<v$ has mass $1+2$.
 The first unit comes from a fixed rule and two from the random rule.
 For $x$ before $y$ in $Q$, let $b$ indicate agreement in $J$.
-Then $x<y$ has mass $(1+b)+(2+b)$, counting early--early,
-early--late and, if $b=1$, late--late in the random part.
+The fixed rules give $x<y$ mass $1+b$. In the random rule,
+early--early and early--late each add one unit, and late--late
+adds one more if $b=1$. The total is $3+2b$.
 Thus every required mass is three or five, proving $\fdim\le8/3$.
 
-Take copies $u,v,w$ of $X_0,A_0,C_0$ ($h_0\ge16$), with $q$ strictly
-increasing and $j$ strictly decreasing. Put $s=S_{q_u+1}$,
-$s'=S_{q_v+1}$, $t=T_{j_v+1}$ and $t'=T_{j_w+1}$. Consider
+\par\smallskip\noindent\emph{The lower bound.}\enspace
+Take copies $u,v,w$ of $X_0,A_0,C_0$, respectively ($h_0\ge16$).
+At $c_0=(0,32n)$ an offset $(x',y')$ gives
+$(q,j)=(x'+1,U+1-32n-y')=(x'+1,65-y')$. Hence
+\[
+ (q_u,j_u)=(26,65),\qquad (q_v,j_v)=(28,62),\qquad
+ (q_w,j_w)=(31,56).
+\]
+Thus $q_u<q_v<q_w$ and $j_u>j_v>j_w$. Since $q_w+1=32$ and
+$j_u+1=66$ are both at most $a=2(U+2)$, we can take
+$s=S_{27}$, $s'=S_{29}$, $t=T_{63}$ and $t'=T_{57}$.
+Consider the seven events
 \[
  u<s,\quad v<u,\quad t<v,\quad v<s',\quad w<v,\quad t'<w,\quad w<u.
 \]
@@ -497,6 +572,12 @@ $N-b_v$ on the original order are verified separately in
 \texttt{SameOrder.lean}. Both scheduling equivalences allow arbitrary
 nonnegative real starts, modeled by Dedekind cuts.
 
+\emph{Reproduction.}
+The \href{https://github.com/hsimprovis/gamma-minla/tree/7a469bda82ab1353be374f69d5d232f9b8a9dfe7/lean/three-partite}{\underline{Lean sources and build guide}}
+are available at commit \texttt{7a469bd} of \texttt{hsimprovis/gamma-minla}.
+With Lean~4.24.0 run \texttt{lake build} in the project directory,
+then \texttt{python checks/audit.py} to inspect the axioms used.
+
 \emph{Proof correspondence.}
 Theorem \texttt{Gamma.Transfer.every\_cut} covers any special cut,
 so \texttt{exists\_good\_cut} can use the first listed special.
@@ -514,7 +595,7 @@ linear-size fractional realizers as separate certificates, and
 $N=O((r+e)^5)$, hence $O(r^5)$ for $e\le2r$.
 The matching lower bound in \texttt{Quintic.lean} applies to this
 construction. The matrices have $2N^2$ entries, $\Theta(r^{10})$
-for subcubic inputs and $\Theta(r^{20})$ for dense inputs.
+for \mbox{subcubic} inputs and $\Theta(r^{20})$ for dense inputs.
 Even $r=1$ gives $2a+513T(30M+80)\approx2.25\times10^{22}$ jobs.
 Thus \texttt{checks/direct.py} compares compressed blocks, counts
 and thresholds with independent formulas on all 360 labeled inputs
@@ -543,7 +624,7 @@ were directed to seek counterexamples, test tied coordinates and
 arbitrary linear extensions, separate formal statements from complexity
 claims, and check the scope of the results against earlier work.
 
-
+\clearpage\small\setlength{\bibsep}{4pt}
 \begin{thebibliography}{99}
 \bibitem{am} Amb\"uhl C, Mastrolilli M (2009) Single machine precedence constrained scheduling is a vertex cover problem. \emph{Algorithmica} 53(4):488--503.
 \bibitem{amms} Amb\"uhl C, Mastrolilli M, Mutsanas N, Svensson O (2011)
@@ -551,6 +632,7 @@ claims, and check the scope of the results against earlier work.
 \bibitem{bz} Bier T, Zaguia I (2018) \href{https://doi.org/10.55016/ojs/cdm.v13i1.62554}{Some inequalities for orderings of acyclic digraphs}. \emph{Contrib. Discrete Math.} 13(1):150--160.
 \bibitem{bp} Brightwell G, Patel V (2010) \href{https://doi.org/10.1016/j.disc.2009.10.016}{Average relational distance in linear extensions of posets}. \emph{Discrete Math.} 310(5):1016--1021.
 \bibitem{bs} Brightwell G, Scheinerman ER (1992) Fractional dimension of partial orders. \emph{Order} 9:139--158.
+\bibitem{cohen} Cohen J, Fomin FV, Heggernes P, Kratsch D, Kucherov G (2006) \href{https://doi.org/10.1007/11821069_24}{Optimal linear arrangement of interval graphs}. \emph{Mathematical Foundations of Computer Science 2006}, LNCS 4162 (Springer), 267--279.
 \bibitem{cs} Correa JR, Schulz AS (2005) \href{https://doi.org/10.1287/moor.1050.0158}{Single-machine scheduling with precedence constraints}. \emph{Math. Oper. Res.} 30(4):1005--1021.
 \bibitem{fish} Fishburn PC (1970) \href{https://doi.org/10.1016/0022-2496(70)90062-3}{Intransitive indifference with unequal indifference intervals}. \emph{J. Math. Psych.} 7(1):144--149.
 \bibitem{karp} Karp RM (1972) \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{Reducibility among combinatorial problems}. Miller RE, Thatcher JW, eds. \emph{Complexity of Computer Computations} (Plenum Press, New York), 85--103.
@@ -560,6 +642,8 @@ claims, and check the scope of the results against earlier work.
 \bibitem{raf} Rafayelyan LR (2009) \href{https://mpcs.sci.am/index.php/mpcs/article/view/356}{The minimum linear arrangement problem on bipartite $\Gamma$-oriented graphs}. \emph{Math. Probl. Comput. Sci.} 32:23--26.
 \bibitem{csit} Sargsyan H (2013) \href{https://csit.am/2013/proceedings/DMCA15.pdf}{On an approximation algorithm for MINLA problem restricted to some classes of graphs}. \emph{Proc. Computer Science and Information Technologies (CSIT 2013)} (Yerevan, Armenia), 94--96.
 \bibitem{rec} Sargsyan HE (2014) \href{https://doi.org/10.46991/PYSUA.2014.48.1.048}{On a recursive approach to the solution of MINLA problem}. \emph{Proc. Yerevan State Univ. Phys. Math. Sci.} 48(1):48--50.
+\bibitem{thesis} Sargsyan H (2014) \href{https://www.alexara.am/council044/H\%20Sargsyan\%20698kb.pdf}{Numbering of vertices of directed graphs}. Dissertation abstract, Yerevan State University, Yerevan, Armenia.
+\bibitem{sm} Sargsyan HE, Markosyan SY (2012) \href{https://doi.org/10.46991/PYSUA.2012.46.2.050}{Minimum linear arrangement of the transitive oriented, bipartite graphs}. \emph{Proc. Yerevan State Univ. Phys. Math. Sci.} 46(2):50--54.
 \bibitem{sitters} Sitters R (2021) \href{https://doi.org/10.1137/19M126918X}{Polynomial time approximation schemes for the traveling repairman and other minimum latency problems}. \emph{SIAM J. Comput.} 50(5):1580--1602.
 \bibitem{woe} Woeginger GJ (2003) \href{https://doi.org/10.1016/S0166-218X(02)00427-4}{On the approximability of average completion time scheduling under precedence constraints}. \emph{Discrete Appl. Math.} 131(1):237--252.
 \end{thebibliography}

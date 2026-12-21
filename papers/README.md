@@ -4,7 +4,8 @@ The directed problem asks for a topological numbering that minimizes the sum of 
 
 | Document | Contents |
 | --- | --- |
-| [Main research manuscript](Three-partite-Gamma-MinLA.pdf) | Reduction from Independent Set, the NP-completeness theorem at height three, and drawings of the chain and square. [Typst source](src/Three-partite-Gamma-MinLA.typ) |
+| [MinLA and single-machine scheduling](Gamma-Scheduling-Preprint.pdf) | Theorem 1 proves NP-completeness for three-partite Γ-oriented graphs. Theorem 2 applies the same construction to two scheduling problems on height-three interval orders. [LaTeX source](src/Gamma-Scheduling-Preprint.tex) |
+| [Earlier graph manuscript](Three-partite-Gamma-MinLA.pdf) | Reduction from Independent Set, the NP-completeness theorem at height three, and drawings of the chain and square. [Typst source](src/Three-partite-Gamma-MinLA.typ) |
 | [Height-three technical supplement](Height-three-proof.pdf) | Calculations for the reduction, error bounds, and the separate example with exactly two sources. [Typst source](src/Height-three-proof.typ) |
 | [Audit of the 2012 bipartite transitive reduction](MinLA-2012-proof-audit.pdf) | A sign counterexample, shift counterexamples, and a replacement argument preserving the construction and threshold of H. E. Sargsyan and S. Ye. Markosyan. [Typst source](src/MinLA-2012-proof-audit.typ) · [Journal article](https://doi.org/10.46991/PYSUA.2012.46.2.050) |
 | [Annotated excerpts and worked graph examples](MinLA-2012-annotated-excerpts.pdf) | The first three sheets place selected lines of the 2012 proof beside the corrections. The last three draw small Γ graphs and the actual grouped reductions of a three-vertex path, a three-edge path and a four-cycle. [Typst source](src/MinLA-2012-annotated-excerpts.typ) · [Complete example data](../examples/Gamma-path-cycle-instances.json) |
@@ -13,6 +14,8 @@ The directed problem asks for a topological numbering that minimizes the sum of 
 The formal developments are in [lean/three-partite](../lean/three-partite/) and [lean/audit-2012](../lean/audit-2012/).
 
 ## Rebuild
+
+For the scheduling preprint, run `tectonic -o papers papers/src/Gamma-Scheduling-Preprint.tex` from the repository root. The remaining five documents use Typst.
 
 Run `python papers/build.py` from the repository root with Typst 0.15 available as a command or the Python `typst` binding installed. The published render used `typst` Python package 0.15.2 on Windows. Matching the original typography requires Libertinus Serif, Segoe UI, and Arial. Typst can select fallbacks on other systems. The map embeds the built main manuscript. The illustrated sheets embed the repository’s example JSON.
 

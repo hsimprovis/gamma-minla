@@ -1,6 +1,8 @@
 # Minimum Linear Arrangement on Γ-oriented graphs
 
-This is the first publication candidate from members of the **Improvis Olympic Center (IOC)** on the classical Minimum Linear Arrangement (MinLA) problem. [Read the research manuscript](papers/Three-partite-Gamma-MinLA.pdf)
+**[Minimum Linear Arrangement on Three-Partite Γ-Oriented Graphs and Single-Machine Scheduling](papers/Gamma-Scheduling-Preprint.pdf)**
+
+Dr. Hovhannes Sargsyan, Improvis Olympic Center (IOC), Gyumri, Armenia
 
 For a directed graph, a feasible arrangement numbers the vertices so that every arc points forward. Its cost is the sum of the lengths of **all** arcs, including transitive arcs. A graph is Γ-oriented when its out-neighborhoods are nested by inclusion.
 
@@ -8,7 +10,7 @@ For a directed graph, a feasible arrangement numbers the vertices so that every 
 
 ## Height-three scheduling and the direct reduction
 
-[Anonymous preprint](papers/Gamma-Scheduling-Preprint.pdf) · [LaTeX source](papers/src/Gamma-Scheduling-Preprint.tex) · [Lean proof guide](lean/three-partite/README.md)
+[Theorem 1 on MinLA](papers/Gamma-Scheduling-Preprint.pdf#page=2) · [Theorem 2 on scheduling](papers/Gamma-Scheduling-Preprint.pdf#page=7) · [LaTeX source](papers/src/Gamma-Scheduling-Preprint.tex) · [Lean proof guide](lean/three-partite/README.md)
 
 For a source graph with r vertices and e edges, the reduction produces **Θ((r+e)⁵) vertices or jobs**. This is Θ(r⁵) on graphs with O(r) edges, including the NP-hard family of maximum degree three. For e = Θ(r²) the output has Θ(r¹⁰) vertices.
 
