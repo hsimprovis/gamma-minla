@@ -120,6 +120,10 @@ The three-partite project checks the decision equivalence, the target graph prop
 
 The 2012 paper addresses the larger family of transitively oriented bipartite graphs. Its printed condition (2) reverses the sign of the arc length. The independent audit uses the positive length and one arc from each edge predecessor to each endpoint. It proves both directions with the published threshold and gives concrete counterexamples to two printed shift counts. [Sargsyan and Markosyan (2012)](https://doi.org/10.46991/PYSUA.2012.46.2.050)
 
+## Contributors
+
+Hovhannes Sargsyan thanks the [project contributors](CONTRIBUTORS.md) for their work on this research.
+
 ## About the Improvis Olympic Center
 
 The Improvis Olympic Center opened in 2020 in Gyumri, Armenia. It offers free advanced courses in mathematics, programming and physics. Former Olympiad medalists are among the instructors who prepare students for national and international competitions.
